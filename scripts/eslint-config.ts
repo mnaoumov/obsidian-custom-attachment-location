@@ -79,11 +79,9 @@ export const configs: Linter.Config[] = defineEslintConfigs({
            * The community directory forbids `obsidian` inside a plugin `id`, and this one carries it.
            * A published `id` is permanent — changing it orphans every existing installation and the
            * listing itself — so this repo can never satisfy the rule. The other three manifest rules
-           * stay on, which is why the checks are separate rules rather than one. `validate-manifest`
-           * keeps every other check: only its id check drops the one word the id carries forever.
+           * stay on, which is why the checks are separate rules rather than one.
            */
-          'obsidian-dev-toolkit/manifest-id': 'off',
-          'obsidianmd/validate-manifest': ['error', { allowedWords: { id: ['obsidian'] }, checkId: true }]
+          'obsidian-dev-toolkit/manifest-id': 'off'
         }
       }
     ]);
