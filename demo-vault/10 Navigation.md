@@ -36,7 +36,7 @@ caption: Set up the navigation demo
 await require('/demoSetup.ts').setUpNavigationDemo(app);
 ```
 
-Run **Go to attachment folder** on the note. The file explorer highlights `Materials/10 Navigation/assets/Navigation demo/`.
+Run `Go to attachment folder` on the note. The file explorer highlights `Materials/10 Navigation/assets/Navigation demo/`.
 
 ```code-button
 ---
@@ -45,7 +45,7 @@ caption: Go to the attachment folder of Navigation demo
 await require('/demoSetup.ts').goToNavigationDemoAttachmentFolder(app);
 ```
 
-Open the image and run **Go to owning note** on it. You are back in `Navigation demo`.
+Open the image and run `Go to owning note` on it. You are back in `Navigation demo`.
 
 ```code-button
 ---
