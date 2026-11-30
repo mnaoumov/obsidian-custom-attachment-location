@@ -61,18 +61,6 @@ export const configs: Linter.Config[] = defineEslintConfigs({
         }
       },
       {
-        files: ['src/**/*.integration.test.ts'],
-        rules: {
-          /**
-           * An integration suite's `evalInObsidian` closures run inside the Obsidian renderer, where
-           * `window` and `document` always exist. The rule reads the file's Node test environment,
-           * which declares neither, so it reports every `window.x?.` and `document.x?.` in those
-           * closures although none of them can throw.
-           */
-          'unicorn/no-optional-chaining-on-undeclared-variable': 'off'
-        }
-      },
-      {
         files: [ObsidianPluginRepoPaths.ManifestJson],
         rules: {
           /**
