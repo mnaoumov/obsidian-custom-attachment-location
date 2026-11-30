@@ -32,7 +32,7 @@ A folder template on a new-attachment page wins over `shouldFollowObsidianAttach
 - `renamedAttachmentFileName`
   - the name pattern used when an attachment is renamed alongside its note.
 - `manuallyRenamedAttachmentFileName`
-  - the name pattern the **Rename attachments in current note** command gives each attachment of the note, in the folder it already sits in. Empty by default, which means `generatedAttachmentFileName`. See [02 Attachment file naming](<./02 Attachment file naming.md#rename-a-notes-attachments-where-they-are>).
+  - the name pattern the `Rename attachments in current note` command gives each attachment of the note, in the folder it already sits in. Empty by default, which means `generatedAttachmentFileName`. See [02 Attachment file naming](<./02 Attachment file naming.md#rename-a-notes-attachments-where-they-are>).
 - `attachmentRenameMode`
   - which attachments get renamed on paste: none, only pasted images, or all.
 - `shouldKeepNamesOfPastedNonScreenshotFiles`
@@ -74,17 +74,17 @@ A folder template on a new-attachment page wins over `shouldFollowObsidianAttach
 - `shouldCollectAttachmentsAutomatically`
   - collect a note's attachments each time the note changes, without asking. Default off. See [05 Collect attachments](<./05 Collect attachments.md>).
 - `shouldRenameCollectedAttachments`
-  - rename attachments processed by the **Collect attachments** commands.
+  - rename attachments processed by the `Collect attachments` commands.
 - `collectedAttachmentFileName`
   - the name pattern used for collected attachments. `{{originalAttachmentFileName}}` in it is the name the attachment arrived with, so a pattern that prepends the note name does not stack on the next collect; `{{attachmentFileName}}` is the current name. See [05 Collect attachments](<./05 Collect attachments.md#original-attachment-names>).
 - `shouldWarnWhenOriginalAttachmentNameIsUnknown`
   - **On by default.** When a pattern reads `{{originalAttachmentFileName}}` for an attachment whose arrival name was never recorded - it predates the record, was renamed outside Obsidian, or was synced from another device - its current name is used and remembered from then on. This setting shows one notice per operation saying how many attachments that was, with a **Details** list. Turn it off to keep the fallback and lose the notice. Each fallback is still logged to the debug console.
 - `collectedAttachmentFolderPath`
-  - the folder the **Collect attachments** commands put an attachment into (a pattern), when that is not where *new* attachments go. Empty by default, which means collecting uses `attachmentFolderPath` exactly as it always has. Set it to decouple the two destinations - a shared `_Attachments` folder while you are working on a note, and `./{{noteFileName}}.assets` beside the note once you collect it for export. Only the collecting commands read it; **Move attachment to proper folder** keeps using `attachmentFolderPath`, because it answers where an attachment *belongs*, which is the new-attachment location. See [05 Collect attachments](<./05 Collect attachments.md>).
+  - the folder the `Collect attachments` commands put an attachment into (a pattern), when that is not where *new* attachments go. Empty by default, which means collecting uses `attachmentFolderPath` exactly as it always has. Set it to decouple the two destinations - a shared `_Attachments` folder while you are working on a note, and `./{{noteFileName}}.assets` beside the note once you collect it for export. Only the collecting commands read it; **Move attachment to proper folder** keeps using `attachmentFolderPath`, because it answers where an attachment *belongs*, which is the new-attachment location. See [05 Collect attachments](<./05 Collect attachments.md>).
 - `collectAttachmentUsedByMultipleNotesMode`
   - what to do when a collected attachment is referenced by several notes: cancel, copy, move, prompt, or skip.
 - `moveAttachmentToProperFolderUsedByMultipleNotesMode`
-  - the same choice for the **Move attachment to proper folder** command.
+  - the same choice for the `Move attachment to proper folder` command.
 - `attachmentUnitFolderPaths`
   - folders whose whole hierarchy is one attachment, so collecting moves the entire folder rather than the single linked file. Use it for a saved page next to its `_files/` folder or a drawing next to the images it references. See [05 Collect attachments](<./05 Collect attachments.md>).
 - `excludePathsFromAttachmentCollecting`
