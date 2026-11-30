@@ -86,7 +86,7 @@ Related settings you can explore: `renamedAttachmentFileName`, `manuallyRenamedA
 
 ## Rename a note's attachments where they are
 
-An attachment that kept the name it was pasted or dropped with can be renamed later. Open the note and run **`Custom Attachment Location`: Rename attachments in current note**, or pick **Rename attachments in file** from the note's file menu. Each attachment the note links gets the name **Manually renamed attachment file name** (`manuallyRenamedAttachmentFileName`) makes for it, and the note's links follow.
+An attachment that kept the name it was pasted or dropped with can be renamed later. Open the note and run `Custom Attachment Location: Rename attachments in current note`, or pick **Rename attachments in file** from the note's file menu. Each attachment the note links gets the name **Manually renamed attachment file name** (`manuallyRenamedAttachmentFileName`) makes for it, and the note's links follow.
 
 - **Nothing moves to another folder.** Only the names change, which is what tells this command apart from **Collect attachments**.
 - **Left empty, the pattern is Generated attachment file name**, so a run gives old attachments the names new ones get. A pattern holding `{{random}}` gives every attachment a fresh unique name on each run.

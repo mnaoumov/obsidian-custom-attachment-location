@@ -54,4 +54,4 @@ caption: Open the image and go to its owning note
 await require('/demoSetup.ts').goToNavigationDemoOwningNote(app);
 ```
 
-Manual equivalent: paste an image into a note and run **`Custom Attachment Location`: Go to attachment folder**, then click the image to open it and run **`Custom Attachment Location`: Go to owning note**. Both commands are on the file explorer's right-click menu too: right-click the note for the first and the image for the second.
+Manual equivalent: paste an image into a note and run `Custom Attachment Location: Go to attachment folder`, then click the image to open it and run `Custom Attachment Location: Go to owning note`. Both commands are on the file explorer's right-click menu too: right-click the note for the first and the image for the second.
