@@ -325,7 +325,7 @@ export async function collectPrioritiesTie(app: App): Promise<TieDemoReport> {
 /**
  * Opens the navigation demo's note and runs **Go to attachment folder** on it.
  *
- * Manual equivalent: open `Navigation demo` and run **`Custom Attachment Location`: Go to attachment folder**.
+ * Manual equivalent: open `Navigation demo` and run `Custom Attachment Location: Go to attachment folder`.
  */
 export async function goToNavigationDemoAttachmentFolder(app: App): Promise<void> {
   await openFile(app, `${NAVIGATION_FOLDER_PATH}/Navigation demo.md`);
