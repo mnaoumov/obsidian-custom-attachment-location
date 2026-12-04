@@ -5,6 +5,11 @@ import { LocalDataStore } from '@mnaoumov/obsidian-lib/data-stores/local-data-st
 import { SharedDataStore } from '@mnaoumov/obsidian-lib/data-stores/shared-data-store';
 import { initI18N } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { alert } from '@mnaoumov/obsidian-lib/modals/alert';
+import {
+  drainCollectedUnhandledAsyncErrors,
+  errorToString,
+  registerAsyncErrorEventHandler
+} from '@mnaoumov/typescript-lib/error';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import { IDBFactory } from 'fake-indexeddb';
@@ -515,6 +520,47 @@ describe('OriginalAttachmentNamesComponent', () => {
       const reloaded = await createComponent();
       expect(reloaded.get('assets/a.png')).toBe('first.png');
       reloaded.unload();
+    });
+
+    it('warns about a timed-out background publication and publishes it on the next synchronization', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const publish = vi.spyOn(SharedDataStore.prototype, 'setMany').mockRejectedValueOnce(
+        new Error('publication failed', { cause: new Error('File system operation timed out.') })
+      );
+      component.set('assets/a.png', 'first.png');
+      await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_IN_MILLISECONDS);
+      await vi.waitFor(() => {
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('1 pending record(s)'), expect.any(Error));
+      });
+      expect(error).not.toHaveBeenCalled();
+      document.dispatchEvent(new Event('visibilitychange'));
+      await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_IN_MILLISECONDS);
+      await component.flush();
+      expect(publish).toHaveBeenCalledTimes(2);
+      const reloaded = await createComponent();
+      expect(reloaded.get('assets/a.png')).toBe('first.png');
+      reloaded.unload();
+    });
+
+    it('still reports a background publication failure other than a timeout', async () => {
+      const asyncErrors: unknown[] = [];
+      const handler = registerAsyncErrorEventHandler((asyncError) => {
+        asyncErrors.push(asyncError);
+      });
+      try {
+        vi.spyOn(SharedDataStore.prototype, 'setMany').mockRejectedValueOnce(new Error('disk full'));
+        component.set('assets/a.png', 'first.png');
+        await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_IN_MILLISECONDS);
+        await vi.waitFor(() => {
+          expect(asyncErrors).toHaveLength(1);
+        });
+        expect(errorToString(asyncErrors[0])).toContain('disk full');
+      } finally {
+        handler.dispose();
+        // The collector the test setup installs would fail this test for the very error it asserts.
+        drainCollectedUnhandledAsyncErrors();
+      }
     });
 
     it('preserves a synchronous import made while publication is in progress', async () => {

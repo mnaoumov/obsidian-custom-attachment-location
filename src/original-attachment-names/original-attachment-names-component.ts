@@ -57,6 +57,7 @@ import type { ActionContext } from '../tokens/token-evaluator-context.ts';
 import type { OriginalAttachmentNameOperation } from './original-attachment-name-history.ts';
 
 import { isNonInteractiveActionContext } from '../tokens/token-evaluator-context.ts';
+import { isFileSystemTimeoutError } from './file-system-timeout.ts';
 import {
   isRetiredSourcePathOperation,
   OriginalAttachmentNameHistory
@@ -270,7 +271,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
         if (this.isStoreClosed()) {
           return;
         }
-        invokeAsyncSafely(() => this.flush());
+        invokeAsyncSafely(() => this.flushInBackground());
       },
       SAVE_DEBOUNCE_IN_MILLISECONDS,
       true
@@ -805,6 +806,21 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
 
     await shared.compact();
     this.publishedSinceCompaction = 0;
+  }
+
+  /**
+   * The debounced flush. A file-system timeout means the vault is busy, not broken: the records stay pending and the
+   * next synchronization (at most a minute away) publishes them, so it is a warning rather than an unhandled error.
+   */
+  private async flushInBackground(): Promise<void> {
+    try {
+      await this.flush();
+    } catch (error) {
+      if (!isFileSystemTimeoutError(error)) {
+        throw error;
+      }
+      console.warn(`Original name history: a file-system operation timed out, so ${String(this.pending.size)} pending record(s) wait for the next synchronization.`, error);
+    }
   }
 
   /**
