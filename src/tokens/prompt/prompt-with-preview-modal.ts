@@ -23,6 +23,8 @@ import type { TokenEvaluatorContext } from '../token-evaluator-context.ts';
 import { selfWriteRegistry } from '../../externally-created-attachments/self-write-registry.ts';
 import { TemplatePart } from '../token-evaluator-context.ts';
 
+const VALIDATION_MESSAGE_CSS_CLASS = 'prompt-validation-message';
+
 interface PromptWithPreviewModalConstructorParams {
   readonly context: TokenEvaluatorContext;
   readonly defaultValue: string;
@@ -103,6 +105,7 @@ class PromptWithPreviewModal extends Modal {
   private readonly defaultValue: string;
   private isOkClicked = false;
   private readonly promiseResolve: PromiseResolve<null | string>;
+  private validationMessageEl: HTMLElement | null = null;
 
   private value = '';
   private readonly valueValidator: (this: void, value: string) => Promise<null | string>;
@@ -150,6 +153,8 @@ class PromptWithPreviewModal extends Modal {
   private handleOk($event: Event, textComponent: TextComponent): void {
     $event.preventDefault();
     if (!textComponent.inputEl.checkValidity()) {
+      this.validationMessageEl?.setText(textComponent.inputEl.validationMessage);
+      textComponent.inputEl.reportValidity();
       return;
     }
 
@@ -174,10 +179,20 @@ class PromptWithPreviewModal extends Modal {
     const textComponent = new TextComponent(this.contentEl);
     const inputEl = textComponent.inputEl;
 
+    /*
+     * A persistent line under the input, like core's `.form-field-error` and the `prompt()` in
+     * `@mnaoumov/obsidian-lib`: the browser's `reportValidity` bubble fades after a few seconds, so it
+     * is kept for a refused OK only. `setCustomValidity` still carries the constraint state, so
+     * `checkValidity()` and the `:invalid` styling keep working.
+     */
+    const validationMessageEl = this.contentEl.createDiv();
+    addPluginCssClasses(validationMessageEl, VALIDATION_MESSAGE_CSS_CLASS);
+    this.validationMessageEl = validationMessageEl;
+
     const validate = async (): Promise<void> => {
       const errorMessage = await this.valueValidator(inputEl.value) as string | undefined;
       inputEl.setCustomValidity(errorMessage ?? '');
-      inputEl.reportValidity();
+      validationMessageEl.setText(inputEl.validationMessage);
     };
 
     textComponent.setValue(this.value);
@@ -204,7 +219,6 @@ class PromptWithPreviewModal extends Modal {
       }
     });
     inputEl.addEventListener('input', convertAsyncToSync(validate));
-    inputEl.addEventListener('focus', convertAsyncToSync(validate));
     invokeAsyncSafely(validate);
     const okButton = new ButtonComponent(this.contentEl);
     okButton.setButtonText(t(($) => $.obsidianLib.buttons.ok));
@@ -233,8 +247,8 @@ class PromptWithPreviewModal extends Modal {
      * Focus LAST, once the whole modal is built. The input does not exist when `Modal` focuses its
      * first field — this modal fills its content in `onOpenAsync`, after `onOpen` has returned — so
      * the focus has to be explicit, unlike the upstream `@mnaoumov/obsidian-lib` prompt, which builds
-     * synchronously. It also has to come after the rest of the build: `reportValidity()` and the
-     * button construction above both drop the focus if they run afterwards. `select()` then
+     * synchronously. It also has to come after the rest of the build: the button construction above
+     * drops the focus if it runs afterwards. `select()` then
      * pre-selects the default value, so typing replaces the name instead of appending to it
      * (issue #59).
      */

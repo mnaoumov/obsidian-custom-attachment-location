@@ -7,6 +7,7 @@ import type {
 } from 'obsidian';
 
 import { initI18N } from '@mnaoumov/obsidian-lib/i18n/i18n';
+import { addPluginCssClasses } from '@mnaoumov/obsidian-lib/plugin/plugin-context';
 import { noopAsync } from '@mnaoumov/typescript-lib/function';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
@@ -114,6 +115,11 @@ function getButtonText(button: ButtonComponent): string {
 
 function getInputEl(textComponent: TextComponent | undefined): HTMLInputElement | null {
   return textComponent ? TextComponentClass.fromOriginalType4__(textComponent).inputEl : null;
+}
+
+function getValidationMessageEl(): HTMLElement | null {
+  const calls = vi.mocked(addPluginCssClasses).mock.calls.filter(([, cssClasses]) => cssClasses === 'prompt-validation-message');
+  return calls.at(-1)?.[0] ?? null;
 }
 
 function isButtonDisabled(button: ButtonComponent | undefined): boolean {
@@ -285,6 +291,59 @@ describe('promptWithPreview', () => {
     await vi.advanceTimersByTimeAsync(0);
     const result = await promise;
     expect(result).toBeNull();
+  });
+
+  it('should show the validation message persistently under the input, without the browser bubble', async () => {
+    const reportValidityCalls = vi.spyOn(HTMLInputElement.prototype, 'reportValidity').mock.calls;
+    const valueValidator = vi.fn((value: string): Promise<null | string> => Promise.resolve(value === 'bad' ? 'Bad value' : null));
+    const promise = promptWithPreview({
+      context: createContext({}),
+      defaultValue: 'default-value',
+      valueValidator
+    });
+    await flushOnOpen();
+
+    const messageEl = getValidationMessageEl();
+    expect(messageEl?.textContent).toBe('');
+
+    const inputEl = getInputEl(captured.textComponents[0]);
+    captured.textComponents[0]?.setValue('bad');
+    inputEl?.dispatchEvent(new Event('input'));
+    await flushOnOpen();
+    expect(messageEl?.textContent).toBe('Bad value');
+    expect(inputEl?.checkValidity()).toBe(false);
+
+    // The message stays while the value stays wrong, however much time passes.
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(messageEl?.textContent).toBe('Bad value');
+
+    captured.textComponents[0]?.setValue('good');
+    inputEl?.dispatchEvent(new Event('input'));
+    await flushOnOpen();
+    expect(messageEl?.textContent).toBe('');
+    expect(reportValidityCalls).toHaveLength(0);
+
+    inputEl?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await promise;
+  });
+
+  it('should report the validity and show the message when OK is refused', async () => {
+    const reportValidityCalls = vi.spyOn(HTMLInputElement.prototype, 'reportValidity').mock.calls;
+    const promise = promptWithPreview({
+      context: createContext({}),
+      defaultValue: 'default-value',
+      valueValidator: vi.fn((): Promise<null | string> => Promise.resolve('Bad value'))
+    });
+    await flushOnOpen();
+    expect(getValidationMessageEl()?.textContent).toBe('Bad value');
+    expect(reportValidityCalls).toHaveLength(0);
+
+    clickButton(captured.buttons[0]);
+    expect(reportValidityCalls).toHaveLength(1);
+    expect(getValidationMessageEl()?.textContent).toBe('Bad value');
+
+    getInputEl(captured.textComponents[0])?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(await promise).toBeNull();
   });
 
   it('should resolve with the updated value when the input changes and OK is clicked', async () => {

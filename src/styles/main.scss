@@ -42,6 +42,18 @@
     }
   }
 
+  // The persistent message under the prompt's input, styled like core's `.form-field-error`.
+  &.prompt-validation-message {
+    color: var(--text-error);
+    font-size: var(--font-ui-smaller);
+    line-height: var(--line-height-tight);
+    margin-top: var(--size-4-1);
+
+    &:empty {
+      display: none;
+    }
+  }
+
   &.preview-modal .preview-container {
     overflow: auto;
 
