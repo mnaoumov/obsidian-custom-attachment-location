@@ -1,4 +1,156 @@
 export const zh = {
+  attachmentCollector: {
+    confirm: '是否要递归收集以下文件夹中所有笔记的附件？\n{{folders}}\n此操作无法撤销。',
+    plan: {
+      conflict: {
+        destinationTaken: '{{target}} 已被其他文件占用，因此 {{attachment}} 会加上重名后缀。',
+        sameDestination: '{{attachment}} 和 {{otherAttachment}} 都计划移到 {{target}}，后一个会加上重名后缀。'
+      },
+      conflictsHeading: '冲突：{{count}} 项',
+      kind: {
+        copy: '复制',
+        merge: '合并到相同文件',
+        move: '移动',
+        rename: '重命名',
+        shared: '被多个笔记引用，执行计划时询问',
+        skip: '跳过'
+      },
+      moreEntries: '还有 {{count}} 项未显示。',
+      noChanges: '没有附件需要移动、重命名或复制。',
+      ownerNote: '收集到 {{note}}，它是优先级最高的笔记',
+      planningNotice: '正在计划收集 {{count}} 篇笔记的附件…',
+      previewNote: '这是预览。真正执行收集时会重新判断每个附件，因此期间被其他插件或同步改动过的文件可能落到别处。',
+      skipReason: {
+        excluded: '已从收集中排除',
+        rawPath: '通过原始路径引用',
+        shared: '被多个笔记引用',
+        unitFolderShared: '其附件单元文件夹被多个笔记引用'
+      },
+      summary: '计划：移动 {{moveCount}} 项，重命名 {{renameCount}} 项，复制 {{copyCount}} 项，合并 {{mergeCount}} 项，待询问 {{sharedCount}} 项，已就位 {{keepCount}} 项，跳过 {{skipCount}} 项。',
+      title: '附件收集计划'
+    },
+    progressBar: {
+      message: '正在收集附件 {{iterationString}} - \'{{noteFilePath}}\'。',
+      title: '正在收集附件...'
+    }
+  },
+  buttons: {
+    applyPlan: '执行计划',
+    copy: '复制',
+    copyAll: '全部复制',
+    create: '创建',
+    move: '移动',
+    previewAttachmentFile: '预览附件文件',
+    select: '选择',
+    skip: '跳过'
+  },
+  collectAttachmentUsedByMultipleNotesModal: {
+    content: '附件 {{attachment}} 被多个笔记引用。',
+    heading: '正在收集被多个笔记使用的附件',
+    noPriorityWinnerReason: {
+      EmptyList: '未移动，因为 {{settingName}} 设置为空，没有依据判断这些笔记中哪一个拥有它。',
+      NoMatch: '未移动，因为这些笔记均不匹配 {{settingName}} 设置中的任何条目。',
+      Tie: '未移动，因为这些笔记中有多个与 {{settingName}} 设置匹配程度相同，无法确定唯一的所有者。'
+    },
+    shouldUseSameActionForOtherProblematicAttachmentsToggle: '是否对其他有问题的附件使用相同操作'
+  },
+  commands: {
+    collectAttachmentsCurrentFolder: '收集当前文件夹中的附件',
+    collectAttachmentsCurrentNote: '收集当前笔记中的附件',
+    collectAttachmentsEntireVault: '收集整个库中的附件',
+    copyOriginalFileName: '复制原始文件名',
+    deleteUnusedAttachmentsCurrentNote: '删除当前笔记中未使用的附件',
+    deleteUnusedAttachmentsEntireVault: '删除整个库中未使用的附件',
+    goToAttachmentFolder: '前往附件文件夹',
+    goToOwningNote: '前往所属笔记',
+    moveAttachmentToProperFolder: '将附件移动到合适的位置',
+    pruneOriginalAttachmentNames: '清理原始附件名称',
+    rememberCurrentNameAsOriginal: '将当前名称记为原始名称',
+    renameAttachmentsCurrentNote: '重命名当前笔记中的附件',
+    showOriginalAttachmentNames: '显示原始附件名称'
+  },
+  coreFilesSettingTab: {
+    controlledByPlugin: '由 {{pluginName}} 控制，此处保存的值不会生效。若要恢复由本设置决定，请在该插件中打开「跟随 Obsidian 的附件位置」。',
+    openPluginSettings: '打开'
+  },
+  deleteUnusedAttachments: {
+    confirm: {
+      andMore: '…以及另外 {{count}} 项。',
+      attachments: '以下未使用的附件将被移到回收站：',
+      cannotBeUndone: '此操作无法撤销。',
+      count: '{{count}} 个附件将被移到回收站。',
+      unitFolderCount: '{{count}} 个附件单元文件夹将连同其中所有内容一起被移到回收站。',
+      unitFolders: '以下附件单元文件夹之外没有任何东西引用其中的内容，因此每个文件夹都会被整体移到回收站：'
+    },
+    orphanProgressBar: {
+      message: '正在扫描没有笔记归属的附件 {{iterationString}} - \'{{attachmentFilePath}}\'。',
+      title: '正在扫描没有笔记归属的附件…'
+    },
+    progressBar: {
+      message: '正在扫描未使用的附件 {{iterationString}} - \'{{noteFilePath}}\'。',
+      title: '正在扫描未使用的附件…'
+    }
+  },
+  goToAttachmentFolder: {
+    doesNotExist: '附件文件夹 {{folder}} 还不存在。'
+  },
+  goToOwningNote: {
+    noPriorityWinnerReason: {
+      EmptyList: '{{settingName}} 设置为空，没有依据判断这些笔记中哪一个拥有它。',
+      NoMatch: '这些笔记均不匹配 {{settingName}} 设置中的任何条目。',
+      Tie: '这些笔记中有多个与 {{settingName}} 设置匹配程度相同，无法确定唯一的所有者。'
+    },
+    selectPlaceholder: '哪篇笔记拥有 \'{{attachmentPath}}\'？'
+  },
+  links: {
+    documentation: '文档',
+    tokens: '令牌'
+  },
+  menuItems: {
+    collectAttachmentsInFile: '在文件中收集附件',
+    collectAttachmentsInFiles: '在多个文件中收集附件',
+    deleteUnusedAttachmentsInFile: '删除该文件中未使用的附件',
+    deleteUnusedAttachmentsInFiles: '删除这些文件中未使用的附件',
+    goToAttachmentFolder: '前往附件文件夹',
+    goToOwningNote: '前往所属笔记',
+    rememberCurrentNameAsOriginal: '将当前名称记为原始名称',
+    rememberCurrentNamesAsOriginals: '将当前名称记为原始名称',
+    renameAttachmentsInFile: '重命名该文件中的附件',
+    showOriginalFileName: '显示原始文件名'
+  },
+  moveAttachmentToProperFolder: {
+    progressBar: {
+      message: '正在将附件移动到合适的位置 {{iterationString}} - \'{{attachmentFilePath}}\'。',
+      title: '正在将附件移动到合适的位置…'
+    },
+    unusedAttachment: '附件 {{attachmentPath}} 没有被任何笔记使用，不会移动。'
+  },
+  moveAttachmentToProperFolderUsedByMultipleNotesModal: {
+    content: '附件 {{attachment}} 被多个笔记引用。\n选择要复制到哪些笔记。',
+    heading: '正在收集被多个笔记使用的附件',
+    shouldUseSameActionForOtherProblematicAttachmentsToggle: '是否对其他有问题的附件使用相同操作'
+  },
+  notice: {
+    attachmentFileNameShortened: 'The attachment file name was too long for the file system, so it was shortened to \'{{fileName}}\'. To choose how a long name is shortened, use the `trim` format option in your file name template.',
+    attachmentFolderDependsOnAttachment: '\'{{notePath}}\' 的附件文件夹取决于正在保存的附件本身，因此没有唯一可跳转的文件夹。',
+    attachmentReferencedByHigherPriorityNotes: '附件 {{attachment}} 也被优先级更高的笔记引用：',
+    attachmentReferencedByRawPath: '跳过收集附件 \'{{attachmentPath}}\'，因为 \'{{noteFilePath}}\' 以原始路径引用了它。',
+    attachmentUnitFolderUsedByMultipleNotes: '跳过收集附件 \'{{attachmentPath}}\'，因为它的附件单元文件夹 \'{{unitFolderPath}}\' 被多个笔记引用。',
+    collectingAttachments: '正在为 \'{{noteFilePath}}\' 收集附件',
+    collectingAttachmentsCancelled: '附件收集已取消。详情请查看控制台。',
+    couldNotResolveTemplatePath: '无法解析模板路径 \'{{template}}\'，详情请查看控制台。',
+    fileExplorerDisabled: '无法定位 \'{{path}}\'，因为核心插件「文件浏览器」已关闭。',
+    generatedAttachmentFileNameIsInvalid: '生成的附件文件名 \'{{path}}\' 无效。\n{{validationMessage}}\n请检查 {{settingName}} 设置。',
+    noOwningNote: '没有笔记引用附件 \'{{attachmentPath}}\'。',
+    notePathIsIgnored: '笔记路径已被忽略',
+    nothingToCollect: {
+      emptyFileNameTemplate: '收集的附件设置为重命名，但 {{settingName}} 为空，会保留每个附件的当前名称，因此收集没有可改动的内容。',
+      message: '\'{{noteFilePath}}\' 中没有可收集的内容：它能移动的附件都已经在目标文件夹里了。'
+    },
+    noUnusedAttachments: '没有找到未使用的附件。',
+    sidecarBaseMissing: '保留附属文件 \'{{path}}\' 不变：它的主文件缺失或存在歧义。',
+    sidecarDestinationExists: '无法移动附件组：附属文件目标 \'{{path}}\' 已存在。'
+  },
   obsidianLib: {
     asyncWithNotice: {
       operation: '操作',
@@ -210,158 +362,6 @@ export const zh = {
     vault: {
       processFile: '处理文件 {{filePath}}'
     }
-  },
-  attachmentCollector: {
-    confirm: '是否要递归收集以下文件夹中所有笔记的附件？\n{{folders}}\n此操作无法撤销。',
-    plan: {
-      conflict: {
-        destinationTaken: '{{target}} 已被其他文件占用，因此 {{attachment}} 会加上重名后缀。',
-        sameDestination: '{{attachment}} 和 {{otherAttachment}} 都计划移到 {{target}}，后一个会加上重名后缀。'
-      },
-      conflictsHeading: '冲突：{{count}} 项',
-      kind: {
-        copy: '复制',
-        merge: '合并到相同文件',
-        move: '移动',
-        rename: '重命名',
-        shared: '被多个笔记引用，执行计划时询问',
-        skip: '跳过'
-      },
-      moreEntries: '还有 {{count}} 项未显示。',
-      noChanges: '没有附件需要移动、重命名或复制。',
-      ownerNote: '收集到 {{note}}，它是优先级最高的笔记',
-      planningNotice: '正在计划收集 {{count}} 篇笔记的附件…',
-      previewNote: '这是预览。真正执行收集时会重新判断每个附件，因此期间被其他插件或同步改动过的文件可能落到别处。',
-      skipReason: {
-        excluded: '已从收集中排除',
-        rawPath: '通过原始路径引用',
-        shared: '被多个笔记引用',
-        unitFolderShared: '其附件单元文件夹被多个笔记引用'
-      },
-      summary: '计划：移动 {{moveCount}} 项，重命名 {{renameCount}} 项，复制 {{copyCount}} 项，合并 {{mergeCount}} 项，待询问 {{sharedCount}} 项，已就位 {{keepCount}} 项，跳过 {{skipCount}} 项。',
-      title: '附件收集计划'
-    },
-    progressBar: {
-      message: '正在收集附件 {{iterationString}} - \'{{noteFilePath}}\'。',
-      title: '正在收集附件...'
-    }
-  },
-  buttons: {
-    applyPlan: '执行计划',
-    copy: '复制',
-    copyAll: '全部复制',
-    create: '创建',
-    move: '移动',
-    previewAttachmentFile: '预览附件文件',
-    select: '选择',
-    skip: '跳过'
-  },
-  collectAttachmentUsedByMultipleNotesModal: {
-    content: '附件 {{attachment}} 被多个笔记引用。',
-    heading: '正在收集被多个笔记使用的附件',
-    noPriorityWinnerReason: {
-      EmptyList: '未移动，因为 {{settingName}} 设置为空，没有依据判断这些笔记中哪一个拥有它。',
-      NoMatch: '未移动，因为这些笔记均不匹配 {{settingName}} 设置中的任何条目。',
-      Tie: '未移动，因为这些笔记中有多个与 {{settingName}} 设置匹配程度相同，无法确定唯一的所有者。'
-    },
-    shouldUseSameActionForOtherProblematicAttachmentsToggle: '是否对其他有问题的附件使用相同操作'
-  },
-  commands: {
-    collectAttachmentsCurrentFolder: '收集当前文件夹中的附件',
-    collectAttachmentsCurrentNote: '收集当前笔记中的附件',
-    collectAttachmentsEntireVault: '收集整个库中的附件',
-    copyOriginalFileName: '复制原始文件名',
-    deleteUnusedAttachmentsCurrentNote: '删除当前笔记中未使用的附件',
-    deleteUnusedAttachmentsEntireVault: '删除整个库中未使用的附件',
-    goToAttachmentFolder: '前往附件文件夹',
-    goToOwningNote: '前往所属笔记',
-    moveAttachmentToProperFolder: '将附件移动到合适的位置',
-    pruneOriginalAttachmentNames: '清理原始附件名称',
-    rememberCurrentNameAsOriginal: '将当前名称记为原始名称',
-    renameAttachmentsCurrentNote: '重命名当前笔记中的附件',
-    showOriginalAttachmentNames: '显示原始附件名称'
-  },
-  coreFilesSettingTab: {
-    controlledByPlugin: '由 {{pluginName}} 控制，此处保存的值不会生效。若要恢复由本设置决定，请在该插件中打开「跟随 Obsidian 的附件位置」。',
-    openPluginSettings: '打开'
-  },
-  deleteUnusedAttachments: {
-    confirm: {
-      andMore: '…以及另外 {{count}} 项。',
-      attachments: '以下未使用的附件将被移到回收站：',
-      cannotBeUndone: '此操作无法撤销。',
-      count: '{{count}} 个附件将被移到回收站。',
-      unitFolderCount: '{{count}} 个附件单元文件夹将连同其中所有内容一起被移到回收站。',
-      unitFolders: '以下附件单元文件夹之外没有任何东西引用其中的内容，因此每个文件夹都会被整体移到回收站：'
-    },
-    orphanProgressBar: {
-      message: '正在扫描没有笔记归属的附件 {{iterationString}} - \'{{attachmentFilePath}}\'。',
-      title: '正在扫描没有笔记归属的附件…'
-    },
-    progressBar: {
-      message: '正在扫描未使用的附件 {{iterationString}} - \'{{noteFilePath}}\'。',
-      title: '正在扫描未使用的附件…'
-    }
-  },
-  goToAttachmentFolder: {
-    doesNotExist: '附件文件夹 {{folder}} 还不存在。'
-  },
-  goToOwningNote: {
-    noPriorityWinnerReason: {
-      EmptyList: '{{settingName}} 设置为空，没有依据判断这些笔记中哪一个拥有它。',
-      NoMatch: '这些笔记均不匹配 {{settingName}} 设置中的任何条目。',
-      Tie: '这些笔记中有多个与 {{settingName}} 设置匹配程度相同，无法确定唯一的所有者。'
-    },
-    selectPlaceholder: '哪篇笔记拥有 \'{{attachmentPath}}\'？'
-  },
-  links: {
-    documentation: '文档',
-    tokens: '令牌'
-  },
-  menuItems: {
-    collectAttachmentsInFile: '在文件中收集附件',
-    collectAttachmentsInFiles: '在多个文件中收集附件',
-    deleteUnusedAttachmentsInFile: '删除该文件中未使用的附件',
-    deleteUnusedAttachmentsInFiles: '删除这些文件中未使用的附件',
-    goToAttachmentFolder: '前往附件文件夹',
-    goToOwningNote: '前往所属笔记',
-    rememberCurrentNameAsOriginal: '将当前名称记为原始名称',
-    rememberCurrentNamesAsOriginals: '将当前名称记为原始名称',
-    renameAttachmentsInFile: '重命名该文件中的附件',
-    showOriginalFileName: '显示原始文件名'
-  },
-  moveAttachmentToProperFolder: {
-    progressBar: {
-      message: '正在将附件移动到合适的位置 {{iterationString}} - \'{{attachmentFilePath}}\'。',
-      title: '正在将附件移动到合适的位置…'
-    },
-    unusedAttachment: '附件 {{attachmentPath}} 没有被任何笔记使用，不会移动。'
-  },
-  moveAttachmentToProperFolderUsedByMultipleNotesModal: {
-    content: '附件 {{attachment}} 被多个笔记引用。\n选择要复制到哪些笔记。',
-    heading: '正在收集被多个笔记使用的附件',
-    shouldUseSameActionForOtherProblematicAttachmentsToggle: '是否对其他有问题的附件使用相同操作'
-  },
-  notice: {
-    attachmentFileNameShortened: 'The attachment file name was too long for the file system, so it was shortened to \'{{fileName}}\'. To choose how a long name is shortened, use the `trim` format option in your file name template.',
-    attachmentFolderDependsOnAttachment: '\'{{notePath}}\' 的附件文件夹取决于正在保存的附件本身，因此没有唯一可跳转的文件夹。',
-    attachmentReferencedByHigherPriorityNotes: '附件 {{attachment}} 也被优先级更高的笔记引用：',
-    attachmentReferencedByRawPath: '跳过收集附件 \'{{attachmentPath}}\'，因为 \'{{noteFilePath}}\' 以原始路径引用了它。',
-    attachmentUnitFolderUsedByMultipleNotes: '跳过收集附件 \'{{attachmentPath}}\'，因为它的附件单元文件夹 \'{{unitFolderPath}}\' 被多个笔记引用。',
-    collectingAttachments: '正在为 \'{{noteFilePath}}\' 收集附件',
-    collectingAttachmentsCancelled: '附件收集已取消。详情请查看控制台。',
-    couldNotResolveTemplatePath: '无法解析模板路径 \'{{template}}\'，详情请查看控制台。',
-    fileExplorerDisabled: '无法定位 \'{{path}}\'，因为核心插件「文件浏览器」已关闭。',
-    generatedAttachmentFileNameIsInvalid: '生成的附件文件名 \'{{path}}\' 无效。\n{{validationMessage}}\n请检查 {{settingName}} 设置。',
-    noOwningNote: '没有笔记引用附件 \'{{attachmentPath}}\'。',
-    notePathIsIgnored: '笔记路径已被忽略',
-    nothingToCollect: {
-      emptyFileNameTemplate: '收集的附件设置为重命名，但 {{settingName}} 为空，会保留每个附件的当前名称，因此收集没有可改动的内容。',
-      message: '\'{{noteFilePath}}\' 中没有可收集的内容：它能移动的附件都已经在目标文件夹里了。'
-    },
-    noUnusedAttachments: '没有找到未使用的附件。',
-    sidecarBaseMissing: '保留附属文件 \'{{path}}\' 不变：它的主文件缺失或存在歧义。',
-    sidecarDestinationExists: '无法移动附件组：附属文件目标 \'{{path}}\' 已存在。'
   },
   originalAttachmentNames: {
     forgotAllNotice: '已忘记 {{count}} 个原始附件名称。',
