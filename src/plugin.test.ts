@@ -276,7 +276,7 @@ vi.mock('./delete-unused-attachments/unused-attachments-remover.ts', () => ({
   UnusedAttachmentsRemover: vi.fn()
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede the import of the module under test.
+// eslint-disable-next-line import-x/first -- vi.mock must precede the import of the module under test.
 import { Plugin } from './plugin.ts';
 
 // The base pre-wires `commandHandlerComponent`; stub its `registerCommandHandlers` so the plugin's registration is asserted without exercising the mocked command handlers.
