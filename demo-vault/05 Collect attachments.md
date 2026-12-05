@@ -4,7 +4,7 @@ Changing your location or naming pattern only affects *new* attachments. To brin
 
 ## Commands
 
-Open the Command Palette (`Ctrl`/`Cmd` + `P`) and search for *`Custom Attachment Location`*:
+Open the Command Palette (`Ctrl/Cmd + P`) and search for *`Custom Attachment Location`*:
 
 - **Collect attachments in current note**
   - reorganizes only the attachments used by the active note.
