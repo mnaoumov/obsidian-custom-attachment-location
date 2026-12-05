@@ -12,7 +12,7 @@ vi.mock('@obsidian-typings/obsidian-public-latest/implementations', () => ({
   loadPrism: vi.fn()
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   createTokenizedStringLanguageComponent,
   TOKENIZED_STRING_FORMAT_PATTERN,

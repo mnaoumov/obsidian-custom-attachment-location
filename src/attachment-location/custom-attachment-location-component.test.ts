@@ -168,10 +168,10 @@ vi.mock('../pasted-images/web-utils-get-path-for-file-patch-component.ts', async
   WebUtilsGetPathForFilePatchComponent: await createChildStub('WebUtilsGetPathForFilePatchComponent')
 }));
 
-/* eslint-disable import-x/first, import-x/imports-first -- vi.mock must precede imports. */
+/* eslint-disable import-x/first -- vi.mock must precede imports. */
 import { Substitutions } from '../tokens/substitutions.ts';
 import { CustomAttachmentLocationComponent } from './custom-attachment-location-component.ts';
-/* eslint-enable import-x/first, import-x/imports-first -- vi.mock must precede imports. */
+/* eslint-enable import-x/first -- vi.mock must precede imports. */
 
 interface ComponentContext {
   readonly app: AppOriginal;

@@ -28,12 +28,12 @@ vi.mock('@mnaoumov/obsidian-lib/plugin/plugin-api', async (importOriginal) => ({
   watchPluginApi: mockWatchPluginApi
 }));
 
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   ADVANCED_RENAME_AND_DELETE_HANDLER_READ_BACK_API_CONTRACT,
   DEFAULT_HANDED_OVER_SETTINGS
 } from './advanced-rename-and-delete-handler.ts';
-// eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
+// eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { HandedOverSettingsComponent } from './handed-over-settings-component.ts';
 
 const PROVIDER_SETTINGS: HandedOverSettings = {
