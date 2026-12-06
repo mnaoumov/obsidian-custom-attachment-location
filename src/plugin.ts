@@ -332,21 +332,6 @@ export class Plugin extends PluginBase {
       })
     );
 
-    this.addChild(
-      new PluginSettingsTabComponent({
-        commandHandlerComponent: this.commandHandlerComponent,
-        plugin: this,
-        pluginSettingsTab: new PluginSettingsTab({
-          getAttachmentPathManager: (): AttachmentPathManager => attachmentPathManager,
-          getOriginalAttachmentNamesComponent: (): OriginalAttachmentNamesComponent => originalAttachmentNamesComponent,
-          // Deliberately lazy: the gate is what loads this method, so the base has not assigned it yet.
-          getPluginGateComponent: (): PluginGateComponent => this.pluginGateComponent,
-          plugin: this,
-          pluginSettingsComponent
-        })
-      })
-    );
-
     const networkImageDownloader = new NetworkImageDownloader({
       abortSignalComponent: this.abortSignalComponent,
       app: this.app,
@@ -522,6 +507,23 @@ export class Plugin extends PluginBase {
         pluginVersion: this.manifest.version
       })
     ]);
+
+    // After the commands: Obsidian builds the tab's definitions as the tab is added, and the command switches list
+    // only the context-menu commands registered by then.
+    this.addChild(
+      new PluginSettingsTabComponent({
+        commandHandlerComponent: this.commandHandlerComponent,
+        plugin: this,
+        pluginSettingsTab: new PluginSettingsTab({
+          getAttachmentPathManager: (): AttachmentPathManager => attachmentPathManager,
+          getOriginalAttachmentNamesComponent: (): OriginalAttachmentNamesComponent => originalAttachmentNamesComponent,
+          // Deliberately lazy: the gate is what loads this method, so the base has not assigned it yet.
+          getPluginGateComponent: (): PluginGateComponent => this.pluginGateComponent,
+          plugin: this,
+          pluginSettingsComponent
+        })
+      })
+    );
 
     this.addChild(
       new AppSaveAttachmentPatchComponent({
