@@ -55,6 +55,7 @@ const EXPECTED_COMMAND_SWITCH_ROW_NAMES = [
     'Go to attachment folder',
     'Go to owning note',
     'Remember current name as original'
+    // TODO: Drop the prefix on the obsidian-lib release that reads the command name before `addCommand` prefixes it.
   ].map((commandName) => `Custom Attachment Location: ${commandName}`)
 ];
 
