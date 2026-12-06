@@ -1,5 +1,54 @@
 # CHANGELOG
 
+## 17.5.0
+
+This release has 8 new features, 14 fixes, 1 improvement and 10 documentation changes. 24 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **i18n:** complete the Chinese translation
+- **settings:** add the command switches for the context-menu commands
+- **settings:** preview where a new attachment goes as the templates are typed
+- **collect:** preview a folder or vault collect as a plan before it applies
+- **original-attachment-names:** add the Copy original file name command
+- **original-attachment-names:** show the original file name in a dialog with a copy button
+- **original-names:** make Apply folder move the history instead of copying it
+- **original-names:** follow a moved history folder that holds relocation records
+
+### Fixed
+
+- **prompt:** keep the prompt's validation message under the input instead of a fading bubble
+- **original-names:** a timed-out background save of the original-name history warns and retries
+- mobile name editor in settings works strangely (#109)
+- Windows: very long file names produce corrupted files on paste image (200 chars), or stop pasting altogether (256 chars) (#108)
+- **markdown-links:** keep inserted link text when another plugin patches generateMarkdownLink later
+- **pasted-images:** drop files above the frontmatter no more; keep the cursor
+- Error: Resolved path ... is invalid: File name "`filename with "...`" contains invalid symbols when renaming with `{{heading}}` that contains double quotes `"` (not sanitized to `-` like `:`) (#106)
+- **original-names:** take `obsidian-lib` 11 and skip flushes on a store the browser closed
+- Make the hardcoded `Plugin data/` folder location configurable (#99)
+- Some image alt text does not update when renaming a note after automatic attachment collection (#104)
+- **original-names:** stop flushing a closed store after a failed load or unload
+- **original-names:** leave a user folder used for plugin data alone (#99)
+- **original-attachment-names:** follow moved history into a folder the vault index hides
+- **plugin-api:** load again after an update or Hot Reload
+
+### Improved
+
+- **pasted-images:** insert a batch of attachments with one editor write and one folder probe
+
+### Documentation
+
+- write each hotkey as one code span
+- **readme:** add the missing comma to the Debugging section
+- write the remaining command names as code
+- write bare command names as code
+- write command names as one code span
+- say the Open demo vault command is desktop-only
+- add seven plugins to the README See also table
+- switch the README badge line to Obsidian downloads and minimum Obsidian version
+- **changelog:** human-readable 16.0.0, 15.0.0 and 14.0.0 entries
+- **changelog:** regroup the raw release notes for readers
+
 ## 17.4.1
 
 This release has 1 fix. 5 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.

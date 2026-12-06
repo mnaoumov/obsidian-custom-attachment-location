@@ -1,8 +1,8 @@
 {
   "id": "obsidian-custom-attachment-location",
   "name": "Custom Attachment Location",
-  "version": "17.4.1",
-  "minAppVersion": "1.15.0",
+  "version": "17.5.0",
+  "minAppVersion": "1.15.1",
   "description": "Customize attachment location with variables({{noteFileName}}, {{date:format}}, etc) like typora.",
   "author": "mnaoumov (created by RainCat1998)",
   "authorUrl": "https://github.com/mnaoumov/",
