@@ -857,3 +857,59 @@ it('tells listeners about storage changes until they stop listening', async () =
   await component.setSyncEnabled(false);
   expect(callback).toHaveBeenCalledTimes(2);
 });
+
+it.each(['json', 'markdown'] as const)('gathers %s history that two copy relocations spread under one folder into the newest, and other devices follow', async (format) => {
+  // Two applies by 17.4.x or earlier: first `System`, then `System/Plugin data`, beside the user's own notes.
+  const systemFolder = 'System';
+  const destination = `${systemFolder}/Plugin data`;
+  const first = await createComponent();
+  first.set('assets/alpha.pdf', 'arrival.pdf');
+  await first.setSyncEnabled(true);
+  vi.stubGlobal('indexedDB', new IDBFactory());
+  const second = await createComponent();
+  await second.setSyncEnabled(true);
+  await app.vault.adapter.mkdir(systemFolder);
+  await app.vault.adapter.write(`${systemFolder}/notes.md`, 'mine');
+  const locations = new DataStoreLocations({ adapter: app.vault.adapter, folder: ANCHOR, format: 'markdown', pluginId: 'obsidian-custom-attachment-location', storeId: 'original-attachment-names-v1' });
+  await locations.relocate({ folder: systemFolder, format });
+  await locations.relocate({ folder: destination, format });
+  // Records written before they named their anchor.
+  const listing = await app.vault.adapter.list(`${ROOT}/locations-v1`);
+  expect(listing.files.length).toBeGreaterThan(0);
+  for (const path of listing.files) {
+    const document = JSON.parse(await app.vault.adapter.read(path)) as RelocationRecordDocument;
+    Reflect.deleteProperty(document.payload, 'anchor');
+    await app.vault.adapter.write(path, JSON.stringify(document));
+  }
+  // The other device writes through the same mock adapter, so its debounced flush must not race the move below.
+  first.set('assets/bravo.pdf', 'bravo.pdf');
+  await first.flush();
+  await second.flush();
+  expect(await first.getExistingStoreFolders()).toEqual([ANCHOR, systemFolder, destination]);
+
+  mockApp.vault.reconcile__();
+  await first.relocate(destination);
+  expect(await first.getExistingStoreFolders()).toEqual([destination]);
+  expect(await app.vault.adapter.exists(ANCHOR)).toBe(false);
+  expect(await app.vault.adapter.exists(`${systemFolder}/obsidian-custom-attachment-location`)).toBe(false);
+  expect(await app.vault.adapter.read(`${systemFolder}/notes.md`)).toBe('mine');
+  first.set('assets/charlie.pdf', 'charlie.pdf');
+  await first.flush();
+
+  second.set('assets/delta.pdf', 'delta.pdf');
+  await second.flush();
+  expect(second.get('assets/charlie.pdf')).toBe('charlie.pdf');
+  expect(await second.getExistingStoreFolders()).toEqual([destination]);
+  await first.flush();
+  expect(first.get('assets/delta.pdf')).toBe('delta.pdf');
+  expect(showNotice).not.toHaveBeenCalled();
+
+  vi.stubGlobal('indexedDB', new IDBFactory());
+  const newDevice = await createComponent();
+  await newDevice.setSyncEnabled(true);
+  expect(newDevice.get('assets/alpha.pdf')).toBe('arrival.pdf');
+  expect(newDevice.get('assets/bravo.pdf')).toBe('bravo.pdf');
+  expect(newDevice.get('assets/charlie.pdf')).toBe('charlie.pdf');
+  expect(newDevice.get('assets/delta.pdf')).toBe('delta.pdf');
+  expect(await newDevice.getExistingStoreFolders()).toEqual([destination]);
+});
