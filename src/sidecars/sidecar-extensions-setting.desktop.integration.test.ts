@@ -74,6 +74,25 @@ describe('Sidecar extensions setting', () => {
         }
 
         async function clickCenter(el: HTMLElement): Promise<void> {
+          // A trusted click lands wherever the pointer is when it arrives. The `Preview` row above fills in
+          // its description asynchronously and grows, pushing this row down, so a position read before it settles sends
+          // the click to the preview row. Click only once every preview has its description and the position holds still
+          // between two polls.
+          let previousPosition = '';
+          await waitUntil({
+            message: `the ${rowName} row to stop moving`,
+            predicate: () => {
+              const previewDescriptionEls = app.setting.modalEl.querySelectorAll(':scope .attachment-path-preview .setting-item-description');
+              if ([...previewDescriptionEls].some((descriptionEl) => descriptionEl.textContent.trim() === '')) {
+                return false;
+              }
+              const { left, top } = el.getBoundingClientRect();
+              const position = `${String(left)},${String(top)}`;
+              const isStill = position === previousPosition;
+              previousPosition = position;
+              return isStill;
+            }
+          });
           const rect = el.getBoundingClientRect();
           await clickMouse({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
         }
