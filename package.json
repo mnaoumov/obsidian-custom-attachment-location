@@ -23,6 +23,7 @@
     "build": "jiti scripts/build.ts",
     "build:clean": "jiti scripts/build-clean.ts",
     "build:compile": "jiti scripts/build-compile.ts",
+    "capture:films": "jiti scripts/capture-films.ts",
     "capture:screenshots": "jiti scripts/capture-screenshots.ts",
     "check:dependencies": "jiti scripts/check-dependencies.ts",
     "commit": "jiti scripts/commit.ts",
