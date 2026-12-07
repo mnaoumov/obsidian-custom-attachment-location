@@ -3,7 +3,7 @@
   "name": "Custom Attachment Location",
   "version": "17.5.0",
   "minAppVersion": "1.15.1",
-  "description": "Customize attachment location with variables({{noteFileName}}, {{date:format}}, etc) like typora.",
+  "description": "Choose where attachments go and how they are named, with patterns and tokens, then collect, rename and clean up the ones you already have.",
   "author": "mnaoumov (created by RainCat1998)",
   "authorUrl": "https://github.com/mnaoumov/",
   "isDesktopOnly": false,
