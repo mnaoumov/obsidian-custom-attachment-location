@@ -40,3 +40,6 @@ docs/src/content/docs/vault
 docs/src/generated-sidebar.json
 docs/public/vault-files
 docs/public/og
+
+# Demo film recordings (PNG frames); the encoded films in images/films are committed
+demo-films
