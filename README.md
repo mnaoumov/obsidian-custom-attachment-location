@@ -4,7 +4,7 @@
 
 Paste a screenshot into [Obsidian](https://obsidian.md/) and it lands in one shared folder as `Pasted image 20250101120000`. A year later that folder holds a thousand files whose names say nothing about which note they belong to.
 
-This plugin decides **where** each attachment is stored and **what** it is called, from a pattern of tokens such as `{{noteFileName}}` and `{{date:{momentJsFormat:'YYYYMMDD'}}}`. Keeping that true as notes are renamed, moved and deleted is the job of its companion, [Advanced Rename and Delete Handler](https://obsidian.md/plugins?id=advanced-rename-and-delete-handler), which this plugin requires and installs for you in one click.
+This plugin decides **where** each attachment is stored and **what** it is called, from a pattern of tokens such as `{{noteFileName}}` and `{{date:{momentJsFormat:'YYYYMMDD'}}}`. It also tidies the attachments you already have: it renames them in place, collects them into the folder your pattern names and deletes the ones nothing links any more. Keeping that true as notes are renamed, moved and deleted is the job of its companion, [Advanced Rename and Delete Handler](https://obsidian.md/plugins?id=advanced-rename-and-delete-handler), which this plugin requires and installs for you in one click.
 
 <!-- markdownlint-disable MD033 -->
 
