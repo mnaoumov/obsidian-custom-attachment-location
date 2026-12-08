@@ -30,9 +30,9 @@ Obsidian's `generateMarkdownLink` returns a string, while a token may be asynchr
 
 The Android arm of `inserted-link-text.cross-platform.integration.test.ts` imports a PDF through the real share receiver using a blob URI, then generates its link from the saved file. `shareReceiver.importFiles` saves the file without inserting an editor link; waiting for note text immediately after that call tests an insertion it does not promise. The test covers the receiver's pre-save renaming and original-name lookup, while an OS share intent remains outside the Appium fixture.
 
-## The README's `Tokens` headings are link targets, and the API detail lives in `docs/plugin-api.md`
+## The README's `#tokens`, `#custom-tokens` and `#markdown-url-format` anchors are link targets, and the API detail lives in `docs/plugin-api.md`
 
-`## Tokens`, `### Custom tokens` and `### Markdown URL format` hold only a pointer into the demo vault, but they stay: versions up to 17.4.0 link `?tab=readme-ov-file#tokens`, `#custom-tokens` and `#markdown-url-format` from the settings tab, the release notes and every locale's custom-token comment, and they stay installed. Current code links the demo-vault pages directly, through `src/documentation-links.ts` (issue #105); a new documentation link goes there too, never to a README stub. The README is a landing page, so the full plugin-API guide is `docs/plugin-api.md`, and `## For plugin developers` only links it.
+Versions up to 17.4.0 link `?tab=readme-ov-file#tokens`, `#custom-tokens` and `#markdown-url-format` from the settings tab, the release notes and every locale's custom-token comment, and they stay installed. The four-audience README allows no `## Tokens` section, so `#tokens` is the `### Tokens` feature of the `## Feature tour`, and the other two are bare `<a id>` anchors at the top of that feature, inside an `MD033` fence. Keep all three when the README changes. Current code links the demo-vault pages directly, through `src/documentation-links.ts` (issue #105); a new documentation link goes there too, never to a README anchor. The README is a landing page, so the full plugin-API guide is `docs/plugin-api.md`, and the README's `## Documentation` list only links it.
 
 ## Advanced Rename and Delete Handler is a declared dependency, so every test vault carries it
 
