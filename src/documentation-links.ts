@@ -1,16 +1,16 @@
-const DEMO_VAULT_URL = 'https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/main/demo-vault';
+const DOCS_SITE_URL = 'https://mnaoumov.dev/obsidian-custom-attachment-location';
 
 /**
- * The demo-vault page documenting custom tokens.
+ * The documentation-site page documenting custom tokens.
  */
-export const CUSTOM_TOKENS_DOCUMENTATION_URL = `${DEMO_VAULT_URL}/04%20Custom%20tokens.md`;
+export const CUSTOM_TOKENS_DOCUMENTATION_URL = `${DOCS_SITE_URL}/guides/custom-tokens/`;
 
 /**
- * The demo-vault section documenting the `markdownUrlFormat` setting.
+ * The documentation-site section documenting the `markdownUrlFormat` setting.
  */
-export const MARKDOWN_URL_FORMAT_DOCUMENTATION_URL = `${DEMO_VAULT_URL}/06%20Settings.md#markdown-url`;
+export const MARKDOWN_URL_FORMAT_DOCUMENTATION_URL = `${DOCS_SITE_URL}/guides/settings/#markdown-url`;
 
 /**
- * The demo-vault page listing every token.
+ * The documentation-site page listing every token.
  */
-export const TOKEN_REFERENCE_DOCUMENTATION_URL = `${DEMO_VAULT_URL}/09%20Token%20reference.md`;
+export const TOKEN_REFERENCE_DOCUMENTATION_URL = `${DOCS_SITE_URL}/guides/token-reference/`;
