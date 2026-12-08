@@ -2,71 +2,93 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-custom-attachment-location)](https://github.com/mnaoumov/obsidian-custom-attachment-location/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27obsidian-custom-attachment-location%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/obsidian-custom-attachment-location) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-custom-attachment-location?label=Obsidian)](https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-custom-attachment-location)
 
-Paste a screenshot into [Obsidian](https://obsidian.md/) and it lands in one shared folder as `Pasted image 20250101120000`. A year later that folder holds a thousand files whose names say nothing about which note they belong to.
-
-This plugin decides **where** each attachment is stored and **what** it is called, from a pattern of tokens such as `{{noteFileName}}` and `{{date:{momentJsFormat:'YYYYMMDD'}}}`. It also tidies the attachments you already have: it renames them in place, collects them into the folder your pattern names and deletes the ones nothing links any more. Keeping that true as notes are renamed, moved and deleted is the job of its companion, [Advanced Rename and Delete Handler](https://obsidian.md/plugins?id=advanced-rename-and-delete-handler), which this plugin requires and installs for you in one click.
+Choose where [Obsidian](https://obsidian.md/) saves each attachment and what it is called, from a pattern of tokens, then tidy the attachments you already have.
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-desktop-1.png"><img src="images/screenshots/screenshot-desktop-1.png" alt="Every pasted screenshot in one heap, named by the clock" width="600"></a>
-
-<details>
-<summary>More screenshots</summary>
-
-<div>
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="With the plugin: a folder of its own, beside the note" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="And named after the note it belongs to, not the clock" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="Rename the note and its attachments move with it" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="The embed still resolves — no broken links" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-mobile-1.png"><img src="images/screenshots/screenshot-mobile-1.png" alt="Every pasted screenshot in one heap, named by the clock" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-mobile-2.png"><img src="images/screenshots/screenshot-mobile-2.png" alt="With the plugin: a folder of its own, beside the note" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-mobile-3.png"><img src="images/screenshots/screenshot-mobile-3.png" alt="And named after the note it belongs to, not the clock" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-mobile-4.png"><img src="images/screenshots/screenshot-mobile-4.png" alt="Rename the note and its attachments move with it" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-mobile-5.png"><img src="images/screenshots/screenshot-mobile-5.png" alt="The embed still resolves — no broken links" width="270"></a>
-</div>
-
-</details>
+<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/films/paste-attachment.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-custom-attachment-location/HEAD/images/films/paste-attachment.png"><img src="images/films/paste-attachment.gif" alt="A screenshot pasted into a note is saved in a folder beside the note under the note's name, and its folder follows when the note is renamed" width="600"></picture></a>
 
 <!-- markdownlint-enable MD033 -->
 
-## Demo vault
+- Every pasted or dropped attachment goes into the folder your pattern names, such as a folder per note.
+- Its name says which note it belongs to, instead of `Pasted image 20250101120000`.
+- The attachments you already have can be renamed, collected into place, or deleted when nothing links them.
+- Attachments follow their note when it is renamed, moved or deleted.
 
-**The documentation is a demo vault.** Every feature has a note that explains what it does and why you would want it, and walks you through it with a file you supply.
+## Quick start
 
-**[Start reading here](<./demo-vault/00 Start.md>)** — it is plain markdown, so it works on `GitHub` with nothing installed.
+1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/obsidian-custom-attachment-location) and enable it. It asks for its companion, `Advanced Rename and Delete Handler`, and installs it in one click.
+2. In the plugin's settings, turn off **Follow Obsidian attachment location**, so the pattern `./assets/{{noteFileName}}` takes effect.
+3. Paste an image into a note, and find it in `assets/<note name>/` beside the note.
 
-A copy of the vault ships with every release. You can access it via any of the following:
+The documentation is an interactive demo vault, where every feature has a note to try it with. You can open it by:
 
-1. Running the `Custom Attachment Location: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
-2. Downloading `obsidian-custom-attachment-location-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-custom-attachment-location/releases). It unzips into a single `obsidian-custom-attachment-location-demo-vault-<version>` folder.
-3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
+1. [Browsing it online](https://mnaoumov.dev/obsidian-custom-attachment-location/), with nothing installed.
+2. Running the `Custom Attachment Location: Open demo vault` command, on desktop.
+3. Downloading `obsidian-custom-attachment-location-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-custom-attachment-location/releases).
 
-## What it does
+## Feature tour
 
-- **Choose the folder** each new attachment goes into, from a pattern: beside the note, a folder per note, a folder per year. A fresh install follows Obsidian's own setting until you pick a pattern. [01 Attachment folder location](<./demo-vault/01 Attachment folder location.md>)
-- **Choose the file name**, so an attachment says where it came from; by default only pasted images are renamed. Paired signatures and subtitles follow their base through copies and stay protected while the group is used. [02 Attachment file naming](<./demo-vault/02 Attachment file naming.md>)
-- **Patterns and tokens**, the vocabulary both are written in, including prompting at paste time, reading frontmatter and your own JavaScript tokens. [03 Tokens and patterns](<./demo-vault/03 Tokens and patterns.md>) · [04 Custom tokens](<./demo-vault/04 Custom tokens.md>) · [09 Token reference](<./demo-vault/09 Token reference.md>)
-- **Catch attachments other plugins create**, such as an image pasted into an `Excalidraw` drawing, and move and rename them too. [06 Settings](<./demo-vault/06 Settings.md>)
-- **Rename a note's attachments where they are**, by a pattern of their own, with the links following: one command, no folder moves. [02 Attachment file naming](<./demo-vault/02 Attachment file naming.md#rename-a-notes-attachments-where-they-are>)
-- **Collect attachments** a note already has into the folder your settings say, for a note, a folder or the whole vault, optionally merging identical files. A folder or vault run shows its plan first (each move, rename and copy, and every conflict), and applies it only when you say so. [05 Collect attachments](<./demo-vault/05 Collect attachments.md>)
-- **Delete unused attachments**, after a confirmation, optionally including folders whose note is gone. [08 Delete unused attachments](<./demo-vault/08 Delete unused attachments.md>)
-- **Undo a bulk command with `git`**: in a vault kept in `git`, each collect, delete, move or prune run can be recorded as its own commit, so one revert undoes it. Off by default, desktop only. [06 Settings](<./demo-vault/06 Settings.md#undoing-bulk-commands-with-git>)
-- **Keep it true over time**: attachments follow their note on rename, move and delete, through `Advanced Rename and Delete Handler`. [06 Settings](<./demo-vault/06 Settings.md>)
-- **Link display text**: show an attachment's name or its original arrival name after renaming, using a token template. [07 Link display text](<./demo-vault/07 Link display text.md>)
-- **Jump between a note and its attachments**, both ways. [10 Navigation](<./demo-vault/10 Navigation.md>)
-- **Remember original file names**, locally by default, with optional cross-device synchronization in a configurable `@Plugin sync data (DO NOT REMOVE)` folder, which the plugin explains with a `README.md` and lists in Obsidian's **Excluded files**. [Original name storage](./docs/original-name-storage.md) covers setup, hidden folders and safe relocation. **Show original file name** on an attachment's menu shows it, and the `Copy original file name` command copies it for a hotkey you bind, from an open attachment or a link under the cursor. [05 Collect attachments](<./demo-vault/05 Collect attachments.md#original-attachment-names>)
+### Attachment folder
 
-## Tokens
+Each new attachment is saved into the folder a pattern names: beside the note, a folder per note, a folder per year, or any mix. Pasted screenshots, pasted files, dropped files and attachments other plugins save can each have a pattern of their own.
 
-Moved to [09 Token reference](<./demo-vault/09 Token reference.md>). For what a pattern is, start at [03 Tokens and patterns](<./demo-vault/03 Tokens and patterns.md>).
+<!-- markdownlint-disable MD033 -->
 
-### Custom tokens
+<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="With the plugin: a folder of its own, beside the note" width="600"></a>
 
-Moved to [04 Custom tokens](<./demo-vault/04 Custom tokens.md>).
+<!-- markdownlint-enable MD033 -->
 
-### Markdown URL format
+More: [Attachment folder location](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/attachment-folder-location/)
 
-Moved to [06 Settings](<./demo-vault/06 Settings.md>), under `markdownUrlFormat`.
+### File names
+
+An attachment's name can say where it came from, such as the note's name and the date, and by default only pasted images are renamed. The `Rename attachments in current note` command renames the attachments a note already has, in place, with their links.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="And named after the note it belongs to, not the clock" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Attachment file naming](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/attachment-file-naming/)
+
+### Tokens
+
+<!-- markdownlint-disable MD033 -->
+
+<a id="custom-tokens"></a><a id="markdown-url-format"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+Folders and names are written in one vocabulary of tokens, such as `{{noteFileName}}`, `{{date:{momentJsFormat:'YYYYMMDD'}}}`, a frontmatter value or a prompt at paste time. You can add tokens of your own in JavaScript.
+
+More: [Tokens and patterns](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/tokens-and-patterns/)
+
+### Collect attachments
+
+Collect moves the attachments a note, a folder or the whole vault already has into the folder your settings name, and can merge identical files. A folder or vault run shows its plan first and applies it only when you say so.
+
+More: [Collect attachments](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/collect-attachments/)
+
+### Delete unused attachments
+
+After a confirmation, it deletes the attachments nothing links any more, and optionally the folders whose note is gone. In a vault kept in `git`, each bulk command can be recorded as its own commit, so one revert undoes it.
+
+More: [Delete unused attachments](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/delete-unused-attachments/)
+
+## Documentation
+
+- [Documentation](https://mnaoumov.dev/obsidian-custom-attachment-location/): the demo vault as a website, one guide per feature.
+- [Settings](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/settings/): every setting, by group.
+- [Token reference](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/token-reference/) and [Custom tokens](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/custom-tokens/): every token and its options, and how to write your own.
+- [Link display text](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/link-display-text/) and [Navigation](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/navigation/): the text of an inserted link, and jumping between a note and its attachments.
+- [Original name storage](https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/docs/original-name-storage.md): how the original names of attachments are kept, synchronized across devices and relocated.
+- [For plugin developers](https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/docs/plugin-api.md): the published API, declared in [`api.d.ts`](https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/api.d.ts) with its contract in [`api-contract.ts`](https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/api-contract.ts).
+- [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `obsidian-custom-attachment-location`) are hidden by default.
+- [Changelog](https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/CHANGELOG.md)
+- [Contributing](https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/HEAD/CONTRIBUTING.md)
+- [Beta versions](https://github.com/mnaoumov/obsidian-custom-attachment-location/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-custom-attachment-location).
 
 ## See also
 
@@ -96,28 +118,6 @@ Moved to [06 Settings](<./demo-vault/06 Settings.md>), under `markdownUrlFormat`
 
 Last searched for similar plugins on 2026-11-26.
 
-## For plugin developers
-
-This plugin publishes an API another plugin can call: attachment folder and path reads, a collect action, its full path resolver and a collect-settings handover. It is declared in [api.d.ts](./api.d.ts), with its contract in [api-contract.ts](./api-contract.ts). [Plugin API](./docs/plugin-api.md) explains how to reach it, with or without `@mnaoumov/obsidian-lib`, and why `vault.getConfig('attachmentFolderPath')` is not a seam to read.
-
-## Installation
-
-The plugin is available in [the official Community Plugins repository](https://community.obsidian.md/plugins/obsidian-custom-attachment-location).
-
-### Beta versions
-
-To install the latest beta release of this plugin (regardless if it is available in [the official Community Plugins repository](https://community.obsidian.md) or not), follow these steps:
-
-1. Ensure you have the [BRAT plugin](https://community.obsidian.md/plugins/obsidian42-brat) installed and enabled.
-2. Click [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-custom-attachment-location).
-3. An Obsidian pop-up window should appear. In the window, click the `Add plugin` button once and wait a few seconds for the plugin to install.
-
-## Debugging
-
-By default, debug messages for this plugin (id: `obsidian-custom-attachment-location`) are hidden.
-
-If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
-
 ## Attributions
 
 [In Oct 2021](https://github.com/RainCat1998/obsidian-custom-attachment-location/commit/1c92b85f7a5eba71cf54e20452eb8f3c2404a273), the plugin was created by [RainCat1998](https://github.com/RainCat1998).
@@ -127,14 +127,6 @@ If you need to enable them, refer to the [documentation](https://mnaoumov.dev/ob
 From December 2025, the project repository is hosted at [mnaoumov/obsidian-custom-attachment-location](https://github.com/mnaoumov/obsidian-custom-attachment-location).
 
 The original author's repository is preserved as an archive of issues/PRs/discussions/releases at [RainCat1998/obsidian-custom-attachment-location](https://github.com/RainCat1998/obsidian-custom-attachment-location).
-
-## Changelog
-
-All notable changes to this project will be documented in the [CHANGELOG](./CHANGELOG.md).
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set up.
 
 ## Support
 
