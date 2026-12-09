@@ -157,7 +157,7 @@ beforeAll(async () => {
   await applyObsidianTheme({ theme: 'dark', vaultPath: vaultPath() });
 
   await evalInObsidian({
-    async callback({ app, captureNowLocalIso, lib: { waitUntil }, subjectNotePath }) {
+    async callback({ app, captureNowLocalIso, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 20_000;
       const SETTLE_DELAY_IN_MILLISECONDS = 1000;
 
@@ -181,7 +181,7 @@ beforeAll(async () => {
         await app.workspace.revealLeaf(fileExplorerLeaf);
       }
 
-      app.vault.setConfig('showInlineTitle', false);
+      await useVaultConfig({ values: { showInlineTitle: false } });
       app.updateInlineTitleDisplay();
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);

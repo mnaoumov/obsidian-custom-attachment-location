@@ -50,34 +50,33 @@
     "test:integration:desktop:performance": "jiti scripts/test-integration-desktop-performance.ts",
     "test:integration:no-app": "jiti scripts/test-integration-no-app.ts",
     "test:watch": "jiti scripts/test-watch.ts",
-    "version": "jiti scripts/version.ts"
+    "release": "jiti scripts/version.ts"
   },
   "overrides": {
     "@microsoft/eslint-plugin-sdl": {
       "eslint-plugin-n": "^17.24.0"
     },
-    "@puppeteer/browsers": "^3.2.5",
+    "@puppeteer/browsers": "^3.3.1",
     "deepmerge-ts": "^8.0.2",
     "eslint": "$eslint",
-    "glob": "^14.0.3",
-    "katex": "^0.19.0",
-    "moment": "^2.31.0",
+    "glob": "^15.0.3",
+    "katex": "^0.19.1",
     "type-fest": "$type-fest",
     "typescript": "$typescript"
   },
   "dependencies": {
     "@mnaoumov/obsidian-lib": "^13.2.0",
-    "@mnaoumov/typescript-lib": "^4.1.0",
-    "@noble/hashes": "^2.4.0"
+    "@mnaoumov/typescript-lib": "^4.2.0",
+    "@noble/hashes": "^2.5.0"
   },
   "devDependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/starlight": "^0.43.2",
     "@commitlint/cli": "^21.3.0",
-    "@mnaoumov/obsidian-dev-toolkit": "^14.3.0",
-    "@mnaoumov/typescript-dev-toolkit": "^13.1.0",
+    "@mnaoumov/obsidian-dev-toolkit": "^15.0.0",
+    "@mnaoumov/typescript-dev-toolkit": "^14.1.2",
     "@mnaoumov/typescript-test-toolkit": "^1.2.0",
-    "@obsidian-typings/obsidian-public-latest": "^6.65.0",
+    "@obsidian-typings/obsidian-public-latest": "^6.66.0",
     "@resvg/resvg-js": "^2.6.2",
     "@total-typescript/ts-reset": "^0.6.1",
     "@tsconfig/strictest": "^2.0.9",
@@ -89,7 +88,7 @@
     "better-typescript-lib": "^2.12.0",
     "czg": "^1.14.1",
     "dedent": "^1.7.2",
-    "electron": "^45.6.1",
+    "electron": "^45.6.2",
     "eslint": "^10.16.0",
     "fake-indexeddb": "^6.2.9",
     "husky": "^9.1.7",
@@ -99,7 +98,7 @@
     "json5": "^2.2.3",
     "nano-staged": "^1.0.2",
     "obsidian": "^1.16.0",
-    "obsidian-integration-testing": "^18.3.0",
+    "obsidian-integration-testing": "^18.4.0",
     "obsidian-test-mocks": "^8.2.0",
     "satori": "^0.64.3",
     "satteri": "^0.11.7",

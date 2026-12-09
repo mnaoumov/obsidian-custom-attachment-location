@@ -68,7 +68,7 @@ describe('Network image link format (issue #50)', () => {
         app,
         findPluginSettingsComponent: findSettingsComponent,
         imageUrl: url,
-        lib: { waitUntil }
+        lib: { getVaultConfigOverride, useVaultConfig, waitUntil }
       }): Promise<ProbeResult> {
         interface NetworkImageSettings {
           // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
@@ -97,8 +97,6 @@ describe('Network image link format (issue #50)', () => {
         // afterwards - otherwise this test silently reconfigures link generation for the tests that follow.
         const didDownloadNetworkImages = settingsComponent.settings.downloadNetworkImages;
         const originalAttachmentFolderPath = settingsComponent.settings.attachmentFolderPath;
-        const originalUseMarkdownLinks = app.vault.getConfig('useMarkdownLinks');
-        const originalNewLinkFormat = app.vault.getConfig('newLinkFormat');
 
         try {
           await settingsComponent.editAndSave((settings) => {
@@ -107,8 +105,7 @@ describe('Network image link format (issue #50)', () => {
           });
 
           // The exact configuration from the report: markdown links, relative to the note.
-          app.vault.setConfig('useMarkdownLinks', true);
-          app.vault.setConfig('newLinkFormat', 'relative');
+          await useVaultConfig({ values: { newLinkFormat: 'relative', useMarkdownLinks: true } });
 
           const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
           const folderPath = `Research Notes ${stamp}`;
@@ -156,8 +153,7 @@ describe('Network image link format (issue #50)', () => {
             settings.downloadNetworkImages = didDownloadNetworkImages;
             settings.attachmentFolderPath = originalAttachmentFolderPath;
           });
-          app.vault.setConfig('useMarkdownLinks', originalUseMarkdownLinks);
-          app.vault.setConfig('newLinkFormat', originalNewLinkFormat);
+          await getVaultConfigOverride()?.restore();
         }
       },
       input: { findPluginSettingsComponent, imageUrl },

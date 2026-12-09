@@ -187,7 +187,7 @@ beforeAll(async () => {
   await vault.syncToDevice();
 
   setupDiagnostics = await evalInObsidian({
-    async callback({ app, captureNowLocalIso, fontSizeInPixels, lib: { waitUntil }, subjectNotePath }) {
+    async callback({ app, captureNowLocalIso, fontSizeInPixels, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
       // A closure runs inside ONE Appium `execute/sync` call, which WebDriver
       // caps around 30s, so every wait in here stays under it.
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 20_000;
@@ -216,11 +216,9 @@ beforeAll(async () => {
       style.textContent = '.workspace-drawer-vault-switcher, .workspace-drawer-header-switcher { visibility: hidden; }';
       document.head.append(style);
 
-      app.vault.setConfig('baseFontSize', fontSizeInPixels);
+      // Each note opens with its own `# H1`, so the inline title doubles it. The capture owns its vault, so nothing restores these.
+      await useVaultConfig({ values: { baseFontSize: fontSizeInPixels, showInlineTitle: false } });
       app.updateFontSize();
-
-      // Each note opens with its own `# H1`, so the inline title doubles it.
-      app.vault.setConfig('showInlineTitle', false);
       app.updateInlineTitleDisplay();
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);

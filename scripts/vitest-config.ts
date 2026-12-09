@@ -79,6 +79,13 @@ const DEMO_VAULT_TEST_FILES = 'src/**/*.demo-vault.integration.test.ts';
 const DEMO_VAULT_TIMEOUT_IN_MILLISECONDS = 600_000;
 
 /**
+ * A GitHub Actions Linux runner has no Obsidian installed, so the desktop suites there (the release workflow's
+ * integration step) download the latest public installer and app instead of looking for an `obsidian` on `PATH`,
+ * and run Electron without the Chromium sandbox, which a runner cannot provide.
+ */
+const IS_LINUX_CI = process.env['GITHUB_ACTIONS'] === 'true' && process.platform === 'linux';
+
+/**
  * Empties the shared vault after each `integration-tests:desktop` file, so a late file does not inherit
  * everything the ~30 before it created. See the file's own header for why that matters.
  */
@@ -217,7 +224,11 @@ export const config = defineObsidianPluginVitestConfig({
       obsidianTransport: {
         commandTimeoutInMilliseconds: CDP_COMMAND_TIMEOUT_IN_MILLISECONDS,
         obsidianVersion: process.env['OBSIDIAN_VERSION'] ?? 'public-latest',
-        type: 'obsidian-cdp'
+        type: 'obsidian-cdp',
+        ...(IS_LINUX_CI && {
+          obsidianInstallerVersion: 'public-latest',
+          shouldDisableSandbox: true
+        })
       }
     };
 

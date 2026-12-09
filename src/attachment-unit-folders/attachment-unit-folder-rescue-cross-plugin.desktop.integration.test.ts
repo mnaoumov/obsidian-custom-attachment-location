@@ -119,7 +119,7 @@ describe('Deleting a folder whose shared attachment sits in an attachment unit f
         backlinkCount,
         findPluginSettingsComponent: findSettingsComponent,
         handlerPluginId,
-        lib: { waitUntil },
+        lib: { getVaultConfigOverride, useVaultConfig, waitUntil },
         pluginId,
         waitTimeoutInMilliseconds
       }): Promise<ProbeResult> {
@@ -267,7 +267,6 @@ describe('Deleting a folder whose shared attachment sits in an attachment unit f
 
         const priorAttachmentFolderPath = settingsComponent.settings.attachmentFolderPath;
         const priorUnitFolderPaths = settingsComponent.settings.attachmentUnitFolderPaths;
-        const priorAlwaysUpdateLinks = app.vault.getConfig('alwaysUpdateLinks');
         let handlerApi: HandlerApiLike | null = null;
         let priorHandlerSettings: MigratableSettingsLike | null = null;
 
@@ -312,7 +311,7 @@ describe('Deleting a folder whose shared attachment sits in an attachment unit f
            * The rescue moves files through `app.fileManager.renameFile`, and Obsidian would otherwise raise
            * its own link-update confirmation, which a headless run cannot answer.
            */
-          app.vault.setConfig('alwaysUpdateLinks', true);
+          await useVaultConfig({ values: { alwaysUpdateLinks: true } });
 
           await settingsComponent.editAndSave((settings) => {
             /*
@@ -379,7 +378,7 @@ describe('Deleting a folder whose shared attachment sits in an attachment unit f
             settings.attachmentFolderPath = priorAttachmentFolderPath;
             settings.attachmentUnitFolderPaths = priorUnitFolderPaths;
           });
-          app.vault.setConfig('alwaysUpdateLinks', priorAlwaysUpdateLinks);
+          await getVaultConfigOverride()?.restore();
 
           /*
            * Through the adapter: a fixture teardown must not travel back through the very delete path the

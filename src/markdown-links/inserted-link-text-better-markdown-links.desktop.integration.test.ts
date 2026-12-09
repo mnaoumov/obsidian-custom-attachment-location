@@ -34,7 +34,7 @@ describe('inserted link text with Better Markdown Links enabled after this plugi
     await installReleasedPlugin({ pluginId: BETTER_MARKDOWN_LINKS_PLUGIN_ID, repo: BETTER_MARKDOWN_LINKS_REPO, vaultPath, version: BETTER_MARKDOWN_LINKS_VERSION });
 
     const result = await evalInObsidian({
-      async callback({ app, betterMarkdownLinksPluginId, findPluginSettingsComponent: findSettings, lib: { waitUntil } }): Promise<ProbeResult> {
+      async callback({ app, betterMarkdownLinksPluginId, findPluginSettingsComponent: findSettings, lib: { getVaultConfigOverride, useVaultConfig, waitUntil } }): Promise<ProbeResult> {
         interface Settings {
           // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
           attachmentFolderPath: string;
@@ -55,14 +55,13 @@ describe('inserted link text with Better Markdown Links enabled after this plugi
           throw new Error('Plugin settings not loaded');
         }
         const previous = { ...component.settings };
-        const previousMarkdown = app.vault.getConfig('useMarkdownLinks');
         const stamp = Date.now().toString();
         const folder = `inserted-link-better-markdown-links-${stamp}`;
         await app.vault.createFolder(folder);
         const note = await app.vault.create(`${folder}/note.md`, '');
         const leaf = app.workspace.getLeaf(true);
         try {
-          app.vault.setConfig('useMarkdownLinks', true);
+          await useVaultConfig({ values: { useMarkdownLinks: true } });
           await component.editAndSave((settings) => {
             settings.attachmentFolderPath = folder;
             settings.attachmentRenameMode = 'All';
@@ -127,7 +126,7 @@ describe('inserted link text with Better Markdown Links enabled after this plugi
         } finally {
           leaf.detach();
           await app.plugins.disablePlugin(betterMarkdownLinksPluginId);
-          app.vault.setConfig('useMarkdownLinks', previousMarkdown);
+          await getVaultConfigOverride()?.restore();
           await component.editAndSave((settings) => {
             Object.assign(settings, previous);
           });

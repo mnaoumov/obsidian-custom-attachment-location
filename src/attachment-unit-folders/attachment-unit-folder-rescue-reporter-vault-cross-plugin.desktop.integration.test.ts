@@ -103,7 +103,7 @@ describe('Deleting a folder on the layout of the reporter\'s second sample vault
         expectedModalTitle,
         findPluginSettingsComponent: findSettingsComponent,
         handlerPluginId,
-        lib: { waitUntil },
+        lib: { getVaultConfigOverride, useVaultConfig, waitUntil },
         migrationModalTitlePrefix,
         pluginId,
         reporterAttachmentFolderPath,
@@ -241,7 +241,6 @@ describe('Deleting a folder on the layout of the reporter\'s second sample vault
 
         const priorAttachmentFolderPath = settingsComponent.settings.attachmentFolderPath;
         const priorUnitFolderPaths = settingsComponent.settings.attachmentUnitFolderPaths;
-        const priorAlwaysUpdateLinks = app.vault.getConfig('alwaysUpdateLinks');
         let handlerApi: HandlerApiLike | null = null;
         let priorHandlerSettings: MigratableSettingsLike | null = null;
 
@@ -277,7 +276,7 @@ describe('Deleting a folder on the layout of the reporter\'s second sample vault
             shouldRescueSharedAttachments: true
           });
 
-          app.vault.setConfig('alwaysUpdateLinks', true);
+          await useVaultConfig({ values: { alwaysUpdateLinks: true } });
           await settingsComponent.editAndSave((settings) => {
             settings.attachmentFolderPath = reporterAttachmentFolderPath;
             settings.attachmentUnitFolderPaths = [reporterUnitFolderPattern];
@@ -359,7 +358,7 @@ describe('Deleting a folder on the layout of the reporter\'s second sample vault
             settings.attachmentFolderPath = priorAttachmentFolderPath;
             settings.attachmentUnitFolderPaths = priorUnitFolderPaths;
           });
-          app.vault.setConfig('alwaysUpdateLinks', priorAlwaysUpdateLinks);
+          await getVaultConfigOverride()?.restore();
 
           if (await app.vault.adapter.exists(root)) {
             await app.vault.adapter.rmdir(root, true);
