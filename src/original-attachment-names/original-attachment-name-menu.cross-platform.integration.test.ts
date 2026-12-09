@@ -200,7 +200,30 @@ async function clickActionUntilCopied(params: ClickActionUntilCopiedParams): Pro
   }
   const shown = input.value;
 
+  // On desktop `clickElement` does not check what is at the element's center, and the click lands on whatever is.
+  // A dialog or notice the previous suite left fading out can still cover the copy button there, which is how this
+  // test once failed on a Linux runner with nothing written. So wait until the button's center is the button's own.
+  let coveringHtml = '';
+  try {
+    await waitUntil({
+      message: `The ${menuName}'s copy button to be on top`,
+      predicate: () => {
+        const { height, left, top, width } = copyButton.getBoundingClientRect();
+        const hitEl = document.elementFromPoint(left + width / 2, top + height / 2);
+        coveringHtml = hitEl?.outerHTML.slice(0, 200) ?? 'nothing';
+        return hitEl !== null && copyButton.contains(hitEl);
+      },
+      timeoutInMilliseconds: 8000
+    });
+  } catch (error) {
+    throw new Error(`The ${menuName}'s copy button stayed covered; its center belongs to ${coveringHtml}`, { cause: error });
+  }
   const copiedBefore = state.clipboard.writtenTexts.length;
+  // Counted so a failure says whether the click never arrived or arrived and wrote nothing.
+  let clickCount = 0;
+  copyButton.addEventListener('click', () => {
+    clickCount++;
+  });
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     await clickElement({ element: copyButton });
     try {
@@ -212,7 +235,7 @@ async function clickActionUntilCopied(params: ClickActionUntilCopiedParams): Pro
       break;
     } catch (error) {
       if (attempt === maxAttempts) {
-        throw error;
+        throw new Error(`${String(error)}; the button saw ${String(clickCount)} click(s)`, { cause: error });
       }
       console.warn(`The ${menuName}'s copy button tap did not land; tapping again.`, error);
     }
