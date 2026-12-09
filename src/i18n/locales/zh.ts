@@ -268,7 +268,7 @@ export const zh = {
       update: '更新 {{dependencyPluginName}}',
       updated: '{{dependencyPluginName}} 已更新。',
       updateFailed: '更新 {{dependencyPluginName}} 失败，详情请查看控制台。',
-      versionMismatchNotice: '{{pluginName}} 需要更新版本的 {{dependencyPluginName}}。请更新它以恢复。'
+      versionMismatchNotice: '{{pluginName}} 需要 API 版本符合 {{apiVersionRange}} 的 {{dependencyPluginName}}，而已安装的版本是 {{installedVersion}}。请更新它以恢复。'
     },
     pluginRequirement: {
       enable: '启用 {{requiredPluginName}}',

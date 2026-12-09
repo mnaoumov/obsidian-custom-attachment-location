@@ -41,22 +41,24 @@ const EXPECTED_PAGE_NAMES = [
 ];
 
 // The `Commands and menus` group `obsidian-lib` appends after the sub-page entries: its heading, the submenu toggle,
-// the `All commands` buttons, and one show-or-hide switch per context-menu command, in registration order, each named
-// as Obsidian names the command, plugin name first.
+// the `All commands` buttons, and one show-or-hide switch per context-menu command, in registration order.
 const EXPECTED_COMMAND_SWITCH_ROW_NAMES = [
   'Commands and menus',
   'Group commands into a submenu',
   'All commands',
-  ...[
-    'Collect attachments in current note',
-    'Delete unused attachments in current note',
-    'Move attachment to proper folder',
-    'Rename attachments in current note',
-    'Go to attachment folder',
-    'Go to owning note',
-    'Remember current name as original'
-    // TODO: Drop the prefix on the obsidian-lib release that reads the command name before `addCommand` prefixes it.
-  ].map((commandName) => `Custom Attachment Location: ${commandName}`)
+  'Collect attachments in current note',
+  'Delete unused attachments in current note',
+  'Move attachment to proper folder',
+  'Rename attachments in current note',
+  'Go to attachment folder',
+  'Go to owning note',
+  'Remember current name as original'
+];
+
+// The `Updates` group `obsidian-lib` appends last, for its changelog notice.
+const EXPECTED_UPDATES_ROW_NAMES = [
+  'Updates',
+  'Show changelog on'
 ];
 
 const EXPECTED_IMAGES_PAGE_ROW_NAMES = [
@@ -240,7 +242,8 @@ describe('Settings sub-pages (issue #68)', () => {
       'Sidecar extensions',
       'Warn when an original attachment name is unknown',
       ...EXPECTED_PAGE_NAMES,
-      ...EXPECTED_COMMAND_SWITCH_ROW_NAMES
+      ...EXPECTED_COMMAND_SWITCH_ROW_NAMES,
+      ...EXPECTED_UPDATES_ROW_NAMES
     ]);
     expect(result.navigableEntries.map((entry) => entry.name)).toEqual(EXPECTED_PAGE_NAMES);
     for (const entry of result.navigableEntries) {

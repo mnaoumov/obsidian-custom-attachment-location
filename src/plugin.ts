@@ -508,8 +508,8 @@ export class Plugin extends PluginBase {
       })
     ]);
 
-    // After the commands: Obsidian builds the tab's definitions as the tab is added, and the command switches list
-    // only the context-menu commands registered by then.
+    // The order against the commands does not matter: the tab refreshes its command switches whenever a context-menu
+    // command is registered or removed.
     this.addChild(
       new PluginSettingsTabComponent({
         commandHandlerComponent: this.commandHandlerComponent,
