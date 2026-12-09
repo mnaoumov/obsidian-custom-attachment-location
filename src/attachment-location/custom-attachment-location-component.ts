@@ -3,6 +3,7 @@ import type { App } from 'obsidian';
 import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { AllWindowsEventComponent } from '@mnaoumov/obsidian-lib/components/all-windows-event-component';
 import { LayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
+import { getLoadedLeafOfType } from '@mnaoumov/obsidian-lib/view-of-type';
 import { convertAsyncToSync } from '@mnaoumov/typescript-lib/async';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
@@ -343,12 +344,12 @@ export class CustomAttachmentLocationComponent extends LayoutReadyComponent {
       return;
     }
 
-    const leaf = this.app.workspace.getLeavesOfType(ViewType.Markdown).find((candidate) => !candidate.isDeferred && candidate.view.getViewType() === ViewType.Markdown);
+    const leaf = getLoadedLeafOfType(this.app, ViewType.Markdown);
     if (!leaf) {
       return;
     }
 
-    const markdownView = leaf.view as MarkdownView;
+    const markdownView = leaf.view;
 
     this.addChild(
       new ClipboardManagerInsertFilesPatchComponent({
