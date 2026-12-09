@@ -1,6 +1,6 @@
 # `{{frontmatter}}`
 
-Frontmatter value of the current note.
+A property value of the current note, read from the YAML block at its top.
 
 One of the tokens in [09 Token reference](<../09 Token reference.md>), which also covers the format syntax and validation every token shares.
 

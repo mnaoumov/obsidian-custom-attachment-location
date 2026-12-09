@@ -61,7 +61,7 @@ More: [Attachment file naming](https://mnaoumov.dev/obsidian-custom-attachment-l
 
 <!-- markdownlint-enable MD033 -->
 
-Folders and names are written in one vocabulary of tokens, such as `{{noteFileName}}`, `{{date:{momentJsFormat:'YYYYMMDD'}}}`, a frontmatter value or a prompt at paste time. You can add tokens of your own in JavaScript.
+Folders and names are written in one vocabulary of tokens, such as `{{noteFileName}}`, `{{date:{momentJsFormat:'YYYYMMDD'}}}`, a property value or a prompt at paste time. You can add tokens of your own in JavaScript.
 
 More: [Tokens and patterns](https://mnaoumov.dev/obsidian-custom-attachment-location/guides/tokens-and-patterns/)
 
@@ -96,7 +96,7 @@ More: [Delete unused attachments](https://mnaoumov.dev/obsidian-custom-attachmen
 
 | Plugin | Features | How `Custom Attachment Location` differs |
 | --- | --- | --- |
-| [`Attachment Location Manager`](https://community.obsidian.md/plugins/attachment-location-manager) | Global, folder and note destinations; nearest-match rules; extension exceptions | Same routing goal; one token pattern can read paths and frontmatter |
+| [`Attachment Location Manager`](https://community.obsidian.md/plugins/attachment-location-manager) | Global, folder and note destinations; nearest-match rules; extension exceptions | Same routing goal; one token pattern can read paths and properties |
 | [`Attachment Management`](https://community.obsidian.md/plugins/attachment-management) | Attachment path/name patterns; collection; follows note renames | Overlaps on naming and collection; delegates note moves/renames to `Advanced Rename and Delete Handler` |
 | [`Attachment Manager`](https://community.obsidian.md/plugins/attachment-manager) | One attachment folder per note; rename, delete and visibility handling | Overlaps on per-note folders; supports other layouts through patterns |
 | [`Attachment Organizer`](https://community.obsidian.md/plugins/attachment-organizer) | Previewed plan of moves, staging and conflicts; apply; undo the last batch | Overlaps on tidying existing attachments; patterns also place new ones |
@@ -107,7 +107,7 @@ More: [Delete unused attachments](https://mnaoumov.dev/obsidian-custom-attachmen
 | [`Consistent Attachments`](https://community.obsidian.md/plugins/consistent-attachments) | Moves attachments when notes move; shared-file handling; misplaced scan | Complementary: chooses new attachment folders and names |
 | [`Consistent Attachments and Links`](https://community.obsidian.md/plugins/consistent-attachments-and-links) (maintained by me) | Moves attachments with notes; vault-wide link consistency | Complementary: chooses new attachment folders and names |
 | [`Foldwise`](https://community.obsidian.md/plugins/foldwise) | Per-folder asset rules; saved-assets page | Same routing goal; token patterns; no assets page |
-| [`Image Renamer`](https://community.obsidian.md/plugins/image-renamer) | Pasted-image templates; frontmatter-based names and folders | Broader scope: every attachment type |
+| [`Image Renamer`](https://community.obsidian.md/plugins/image-renamer) | Pasted-image templates; property-based names and folders | Broader scope: every attachment type |
 | [`Load Image`](https://community.obsidian.md/plugins/load-image) | Pasted images beside the note, in a relative folder or under the root | Same routing goal for every attachment type; token patterns |
 | [`Note Attachment Folder`](https://community.obsidian.md/plugins/note-attachment-folder) | Same-name folder per note, synced on rename, move and delete | Overlaps on per-note folders; supports other pattern-based layouts too |
 | [`Note Companion Folder`](https://community.obsidian.md/plugins/note-companion-folder) | Separate attachment folder for each note | Overlaps on per-note folders; supports other pattern-based layouts too |

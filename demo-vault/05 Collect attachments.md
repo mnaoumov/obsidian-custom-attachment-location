@@ -185,7 +185,7 @@ Manual equivalent: create the two notes, run **Collect attachments in current no
 
 ## Identical copies
 
-Collecting the same image from two notes into one folder normally leaves two files, `image.png` and `image 1.png`, which differ only by the suffix. Turn on **Deduplicate identical attachments** (`shouldDeduplicateIdenticalAttachments`) to keep one: when the destination already holds a file with exactly the same content, every link to the incoming attachment is pointed at that file - in note bodies, in frontmatter and in canvases - and the incoming attachment is moved to the trash.
+Collecting the same image from two notes into one folder normally leaves two files, `image.png` and `image 1.png`, which differ only by the suffix. Turn on **Deduplicate identical attachments** (`shouldDeduplicateIdenticalAttachments`) to keep one: when the destination already holds a file with exactly the same content, every link to the incoming attachment is pointed at that file - in note bodies, in properties and in canvases - and the incoming attachment is moved to the trash.
 
 The files are compared by content, not by name. Two different images that happen to share a name still get the suffix, so a note is never pointed at a different picture. The same applies to **Move attachment to proper folder** and to attachments other plugins create.
 
@@ -291,7 +291,7 @@ An attachment referenced by more than one note has no single correct home, so co
 **Note priorities** (`notePriorities`) lets you answer the question once instead. List the kinds of note in order, highest priority first, and the winning note takes the attachment:
 
 - an entry starting with a dot is a file extension, e.g. `.md`;
-- an entry starting with `property:` matches a frontmatter property, optionally with a value, e.g. `property:excalidraw-plugin` or `property:type=drawing`;
+- an entry starting with `property:` matches a note property, optionally with a value, e.g. `property:excalidraw-plugin` or `property:type=drawing`;
 - anything else is a path from the vault root, or a `/regular expression/`.
 
 When a note matches several entries, the **longest** one decides its rank. That is what makes the common case work: `drawing.excalidraw.md` also ends with `.md`, so without it a list of `.md` then `.excalidraw.md` would tie instead of putting the plain note first.
