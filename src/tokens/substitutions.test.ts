@@ -36,12 +36,20 @@ interface ActiveEditorOverrides {
   readonly filePath?: string;
 }
 
+interface CustomAttachmentLocationTestNamespace {
+  readonly testFixtures?: Record<string, unknown>;
+}
+
 interface SubstitutionsOverrides {
   readonly activeEditorOverrides?: ActiveEditorOverrides;
   readonly attachmentFileContent?: ArrayBuffer;
   readonly cursorLine?: number;
   readonly noteFilePath?: string;
   readonly readAttachmentFileContent?: () => Promise<ArrayBuffer>;
+}
+
+interface WindowWithTestNamespace {
+  readonly __obsidianCustomAttachmentLocation?: CustomAttachmentLocationTestNamespace;
 }
 
 const mockPrintError = vi.mocked(printError);
@@ -76,6 +84,10 @@ function createSubstitutions(overrides?: SubstitutionsOverrides): Substitutions 
   });
 }
 
+function getTestNamespace(): CustomAttachmentLocationTestNamespace | null {
+  return castTo<WindowWithTestNamespace>(window).__obsidianCustomAttachmentLocation ?? null;
+}
+
 function tk(inner: string): string {
   return `{{${inner}}}`;
 }
@@ -92,6 +104,10 @@ describe('Substitutions', () => {
   afterEach(() => {
     errorSpy.mockRestore();
     Substitutions.registerCustomTokens('');
+    const testNamespace = getTestNamespace();
+    if (testNamespace) {
+      Reflect.deleteProperty(testNamespace, 'testFixtures');
+    }
   });
 
   describe('isRegisteredToken', () => {
@@ -130,15 +146,11 @@ describe('Substitutions', () => {
     });
 
     it('should not run the code again when it is the code registered last', () => {
-      const code = 'window.__ensureCount = (window.__ensureCount ?? 0) + 1;';
-      const globalRecord = castTo<Record<string, unknown>>(window);
-      try {
-        Substitutions.registerCustomTokens(code);
-        Substitutions.ensureCustomTokensRegistered(code);
-        expect(globalRecord['__ensureCount']).toBe(1);
-      } finally {
-        delete globalRecord['__ensureCount'];
-      }
+      const code = 'const fixtures = ((window.__obsidianCustomAttachmentLocation ??= {}).testFixtures ??= {});'
+        + ' fixtures.ensureCount = (fixtures.ensureCount ?? 0) + 1;';
+      Substitutions.registerCustomTokens(code);
+      Substitutions.ensureCustomTokensRegistered(code);
+      expect(getTestNamespace()?.testFixtures?.ensureCount).toBe(1);
     });
   });
 
