@@ -513,6 +513,7 @@ export class Plugin extends PluginBase {
     this.addChild(
       new PluginSettingsTabComponent({
         commandHandlerComponent: this.commandHandlerComponent,
+        gitHubRepo: 'mnaoumov/obsidian-custom-attachment-location',
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           getAttachmentPathManager: (): AttachmentPathManager => attachmentPathManager,
