@@ -44,7 +44,7 @@ Token strings:
 | [`{{noteFolderPath}}`](<./Tokens/noteFolderPath.md>) | The full path of the note's folder. |
 | [`{{noteFileCreationDate}}`](<./Tokens/noteFileCreationDate.md>) | When the note file was created. |
 | [`{{noteFileModificationDate}}`](<./Tokens/noteFileModificationDate.md>) | When the note file was last modified. |
-| [`{{frontmatter}}`](<./Tokens/frontmatter.md>) | A value from the note's frontmatter, nested keys included. |
+| [`{{frontmatter}}`](<./Tokens/frontmatter.md>) | A value from the note's properties, nested keys included. |
 | [`{{heading}}`](<./Tokens/heading.md>) | The heading above the cursor where the attachment is inserted. |
 | [`{{sequenceNumber}}`](<./Tokens/sequenceNumber.md>) | The position of the note's first link to the attachment, during a note rename or a collect. |
 

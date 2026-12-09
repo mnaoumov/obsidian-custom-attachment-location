@@ -31,7 +31,7 @@ Example folder pattern:
 - `{{prompt}}`
   - ask you for a value each time (with a file preview).
 - `{{frontmatter:{key:'project'}}}`
-  - a value read from the note's frontmatter.
+  - a value read from the note's properties.
 - `{{heading}}`
   - the nearest heading above the cursor.
 - `{{sequenceNumber}}`
