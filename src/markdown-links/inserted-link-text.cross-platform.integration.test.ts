@@ -13,7 +13,7 @@ describe('inserted attachment link text', () => {
   it.each([false, true])('keeps arrival names in real Obsidian links, including after rename (Markdown: %s)', async (shouldUseMarkdownLinks) => {
     await waitForPluginSettingsLoaded();
     const result = await evalInObsidian({
-      async callback({ app, findPluginSettingsComponent: findSettings, lib: { waitUntil }, obsidianModule: { Platform }, shouldUseMarkdownLinks: useMarkdownLinks }) {
+      async callback({ app, findPluginSettingsComponent: findSettings, lib: { getVaultConfigOverride, useVaultConfig, waitUntil }, obsidianModule: { Platform }, shouldUseMarkdownLinks: useMarkdownLinks }) {
         interface Settings {
           // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
           attachmentFolderPath: string;
@@ -34,13 +34,12 @@ describe('inserted attachment link text', () => {
           throw new Error('Plugin settings not loaded');
         }
         const previous = { ...component.settings };
-        const previousMarkdown = app.vault.getConfig('useMarkdownLinks');
         const stamp = Date.now().toString();
         const folder = `inserted-link-${stamp}`;
         await app.vault.createFolder(folder);
         const note = await app.vault.create(`${folder}/note.md`, '');
         try {
-          app.vault.setConfig('useMarkdownLinks', useMarkdownLinks);
+          await useVaultConfig({ values: { useMarkdownLinks } });
           await component.editAndSave((settings) => {
             settings.attachmentFolderPath = folder;
             settings.attachmentRenameMode = 'All';
@@ -110,7 +109,7 @@ describe('inserted attachment link text', () => {
           leaf.detach();
           return { defaultLink: app.fileManager.generateMarkdownLink(defaultFile, note.path), droppedContent, laterLinks, links };
         } finally {
-          app.vault.setConfig('useMarkdownLinks', previousMarkdown);
+          await getVaultConfigOverride()?.restore();
           await component.editAndSave((settings) => {
             Object.assign(settings, previous);
           });

@@ -167,7 +167,7 @@ describe('Deleting a folder whose shared attachment ties at the top of the note-
         expectedModalTitle,
         findPluginSettingsComponent: findSettingsComponent,
         handlerPluginId,
-        lib: { waitUntil },
+        lib: { getVaultConfigOverride, useVaultConfig, waitUntil },
         migrationModalTitlePrefix,
         pluginId,
         tiedNoteCount,
@@ -342,7 +342,6 @@ describe('Deleting a folder whose shared attachment ties at the top of the note-
         const bravoNotePath = `${root}/bravo/Bravo.md`;
 
         const priorAttachmentFolderPath = settingsComponent.settings.attachmentFolderPath;
-        const priorAlwaysUpdateLinks = app.vault.getConfig('alwaysUpdateLinks');
         let handlerApi: HandlerApiLike | null = null;
         let priorHandlerSettings: MigratableSettingsLike | null = null;
 
@@ -397,7 +396,7 @@ describe('Deleting a folder whose shared attachment ties at the top of the note-
            * The rescue moves files through `app.fileManager.renameFile`, and Obsidian would otherwise raise
            * its own link-update confirmation, which a headless run cannot answer.
            */
-          app.vault.setConfig('alwaysUpdateLinks', true);
+          await useVaultConfig({ values: { alwaysUpdateLinks: true } });
 
           /*
            * A subfolder of each note's OWN folder, so the three notes resolve to three different attachment
@@ -496,7 +495,7 @@ describe('Deleting a folder whose shared attachment ties at the top of the note-
           await settingsComponent.editAndSave((settings) => {
             settings.attachmentFolderPath = priorAttachmentFolderPath;
           });
-          app.vault.setConfig('alwaysUpdateLinks', priorAlwaysUpdateLinks);
+          await getVaultConfigOverride()?.restore();
 
           /*
            * Through the adapter: a fixture teardown must not travel back through the very delete path the

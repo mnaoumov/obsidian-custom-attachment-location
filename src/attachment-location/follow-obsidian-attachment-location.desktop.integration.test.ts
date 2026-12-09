@@ -60,7 +60,7 @@ describe('Follow Obsidian attachment location', () => {
       async callback({
         app,
         findPluginSettingsComponent: findSettingsComponent,
-        lib: { waitUntil },
+        lib: { getVaultConfigOverride, useVaultConfig, waitUntil },
         pluginId,
         settleTimeoutInMilliseconds,
         waitTimeoutInMilliseconds
@@ -167,7 +167,6 @@ describe('Follow Obsidian attachment location', () => {
         const imageFileName = `foal-img-${stamp}.png`;
         const imagePath = `${sourceFolder}/${imageFileName}`;
 
-        const priorConfig = app.vault.getConfig('attachmentFolderPath');
         const priorSettings: FollowSettings = {
           attachmentFolderPath: settingsComponent.settings.attachmentFolderPath,
           collectedAttachmentFolderPath: settingsComponent.settings.collectedAttachmentFolderPath,
@@ -185,7 +184,7 @@ describe('Follow Obsidian attachment location', () => {
           // The template mode first, with a note OPEN: that is what makes the plugin cache a folder for the
           // `getConfig` patch, so the loop has something to feed back.
           await editSettings({ attachmentFolderPath: './template-mode', shouldFollowObsidianAttachmentLocation: false });
-          app.vault.setConfig('attachmentFolderPath', './attachments');
+          await useVaultConfig({ values: { attachmentFolderPath: './attachments' } });
           await leaf.openFile(note);
           await waitUntil({
             message: 'the plugin never took over getConfig for the open note',
@@ -202,14 +201,14 @@ describe('Follow Obsidian attachment location', () => {
 
           const modes: ModeResult[] = [];
           for (const configuredPath of ['/', 'assets', './', './attachments']) {
-            app.vault.setConfig('attachmentFolderPath', configuredPath);
+            await useVaultConfig({ values: { attachmentFolderPath: configuredPath } });
             const attachmentPath = await app.vault.getAvailablePathForAttachments(`foal-new-${stamp}`, 'png', note);
             const slashIndex = attachmentPath.lastIndexOf('/');
             modes.push({ configuredPath, folderPath: slashIndex === -1 ? '' : attachmentPath.slice(0, slashIndex) });
           }
 
           // Collect into Obsidian's location, under the name the file already has.
-          app.vault.setConfig('attachmentFolderPath', './attachments');
+          await useVaultConfig({ values: { attachmentFolderPath: './attachments' } });
           await editSettings({ collectedAttachmentFolderPath: '', shouldRenameCollectedAttachments: false });
           await waitUntil({
             message: 'the staged embed was not indexed',
@@ -239,7 +238,7 @@ describe('Follow Obsidian attachment location', () => {
         } finally {
           leaf.detach();
           await editSettings(priorSettings);
-          app.vault.setConfig('attachmentFolderPath', priorConfig);
+          await getVaultConfigOverride()?.restore();
           for (const path of [rootFolder, 'assets', `foal-new-${stamp}.png`]) {
             await trashIfExists(path);
           }

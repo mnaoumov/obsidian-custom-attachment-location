@@ -68,9 +68,17 @@ const CLOSURE_BOUND_IN_MILLISECONDS = 90_000;
  */
 const TRAIL_READ_BOUND_IN_MILLISECONDS = 10_000;
 
-interface TrailWindow extends Window {
+/**
+ * The project's namespace object on `window`, which holds the step trail of the scenario in flight.
+ */
+interface TrailNamespace {
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- Each scenario installs its own trail.
-  __foreignAttachmentStepTrail?: string[];
+  foreignAttachmentStepTrail?: string[];
+}
+
+interface TrailWindow extends Window {
+  // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- Created by the first scenario that records a trail.
+  __obsidianCustomAttachmentLocation?: TrailNamespace;
 }
 
 /**
@@ -95,7 +103,7 @@ describe('Attachments created by other plugins (issue #59)', () => {
     scenario.catch(() => undefined);
     const trail = await Promise.race([
       evalInObsidian({
-        callback: () => (window as TrailWindow).__foreignAttachmentStepTrail ?? ['(no trail recorded)'],
+        callback: () => (window as TrailWindow).__obsidianCustomAttachmentLocation?.foreignAttachmentStepTrail ?? ['(no trail recorded)'],
         vaultPath
       }),
       resolveNullAfter(TRAIL_READ_BOUND_IN_MILLISECONDS)
@@ -107,10 +115,12 @@ describe('Attachments created by other plugins (issue #59)', () => {
 
   async function runScenario(params: RunParams, vaultPath: string): Promise<ForeignAttachmentResult> {
     return await evalInObsidian({
-      async callback({ app, findPluginSettingsComponent: findSettingsComponent, isLinked, isRelativeLinkScenario, shouldRename: isRenameEnabled }): Promise<ForeignAttachmentResult> {
+      async callback({ app, findPluginSettingsComponent: findSettingsComponent, isLinked, isRelativeLinkScenario, lib: { getVaultConfigOverride, useVaultConfig }, shouldRename: isRenameEnabled }): Promise<ForeignAttachmentResult> {
         const trailStart = performance.now();
         const trail: string[] = [];
-        (window as TrailWindow).__foreignAttachmentStepTrail = trail;
+        const trailWindow = window as TrailWindow;
+        trailWindow.__obsidianCustomAttachmentLocation ??= {};
+        trailWindow.__obsidianCustomAttachmentLocation.foreignAttachmentStepTrail = trail;
         function step(name: string): void {
           trail.push(`${String(Math.round(performance.now() - trailStart))} ms: ${name}`);
         }
@@ -150,8 +160,6 @@ describe('Attachments created by other plugins (issue #59)', () => {
         };
 
         // The vault's link format is shared state too, and the relative scenario changes it.
-        const originalNewLinkFormat = app.vault.getConfig('newLinkFormat');
-        const originalUseMarkdownLinks = app.vault.getConfig('useMarkdownLinks');
 
         const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
         step('apply the scenario settings');
@@ -167,8 +175,7 @@ describe('Attachments created by other plugins (issue #59)', () => {
           let insertedEmbed: string;
           let properPath: string;
           if (isRelativeLinkScenario) {
-            app.vault.setConfig('newLinkFormat', 'relative');
-            app.vault.setConfig('useMarkdownLinks', true);
+            await useVaultConfig({ values: { newLinkFormat: 'relative', useMarkdownLinks: true } });
             await settingsComponent.editAndSave((settings) => {
               settings.attachmentFolderPath = './assets/{{noteFileName}}';
             });
@@ -260,8 +267,7 @@ describe('Attachments created by other plugins (issue #59)', () => {
             settings.generatedAttachmentFileName = originalSettings.generatedAttachmentFileName;
             settings.renameAttachmentsCreatedByOtherPluginsMode = originalSettings.renameAttachmentsCreatedByOtherPluginsMode;
           });
-          app.vault.setConfig('newLinkFormat', originalNewLinkFormat);
-          app.vault.setConfig('useMarkdownLinks', originalUseMarkdownLinks);
+          await getVaultConfigOverride()?.restore();
         }
       },
       input: {
