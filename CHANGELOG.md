@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 17.5.1
+
+This release has 1 improvement and 4 documentation changes. 11 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### Improved
+
+- Slow startup on Windows: Defender scans the minified main.js for over a second (#111)
+
+### Documentation
+
+- link the in-app documentation to the documentation site
+- **readme:** move to the four-audience shape with the paste film as hero
+- build the documentation site from the demo vault
+- describe naming, collecting and cleanup in the plugin description
+
 ## 17.5.0
 
 This release has 8 new features, 14 fixes, 1 improvement and 10 documentation changes. 24 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.

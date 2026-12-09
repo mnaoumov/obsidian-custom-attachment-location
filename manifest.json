@@ -1,7 +1,7 @@
 {
   "id": "obsidian-custom-attachment-location",
   "name": "Custom Attachment Location",
-  "version": "17.5.0",
+  "version": "17.5.1",
   "minAppVersion": "1.15.1",
   "description": "Choose where attachments go and how they are named, with patterns and tokens, then collect, rename and clean up the ones you already have.",
   "author": "mnaoumov (created by RainCat1998)",
