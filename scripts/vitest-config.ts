@@ -79,9 +79,9 @@ const DEMO_VAULT_TEST_FILES = 'src/**/*.demo-vault.integration.test.ts';
 const DEMO_VAULT_TIMEOUT_IN_MILLISECONDS = 600_000;
 
 /**
- * A GitHub Actions Linux runner has no Obsidian installed, so the desktop suites there (the release workflow's
- * integration step) download the latest public installer and app instead of looking for an `obsidian` on `PATH`,
- * and run Electron without the Chromium sandbox, which a runner cannot provide.
+ * A GitHub Actions Linux runner has no Obsidian installed, so the desktop suites there download the latest public
+ * installer and app instead of looking for an `obsidian` on `PATH`, and run Electron without the Chromium sandbox,
+ * which a runner cannot provide.
  */
 const IS_LINUX_CI = process.env['GITHUB_ACTIONS'] === 'true' && process.platform === 'linux';
 
