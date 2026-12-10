@@ -81,15 +81,6 @@ export enum OrphanAttachmentScanMode {
 }
 
 /**
- * Which of the attachments OTHER plugins create get this plugin's folder and file-name templates applied.
- *
- * The two list modes are the two polarities issue #77 asks for: name the plugins it applies to, or name the
- * plugins it skips. They both need the creating plugin to be identified, which is best-effort — the id is
- * read off the call stack at the write, and no id is recovered for a file Obsidian core, a sync client or
- * raw `fs` wrote. An attachment whose creator cannot be identified is simply not a member of the list, so
- * {@link OnlyListedPlugins} leaves it alone and {@link AllExceptListedPlugins} renames it.
- */
-/**
  * Which properties of a note the network image download reads image URLs from (issue #112).
  *
  * {@link Off} is the default: a property URL is often a page link (`source`, `url`) rather than an image, and
@@ -101,6 +92,15 @@ export enum PropertyImageDownloadsMode {
   OnlyListedProperties = 'Only listed properties'
 }
 
+/**
+ * Which of the attachments OTHER plugins create get this plugin's folder and file-name templates applied.
+ *
+ * The two list modes are the two polarities issue #77 asks for: name the plugins it applies to, or name the
+ * plugins it skips. They both need the creating plugin to be identified, which is best-effort — the id is
+ * read off the call stack at the write, and no id is recovered for a file Obsidian core, a sync client or
+ * raw `fs` wrote. An attachment whose creator cannot be identified is simply not a member of the list, so
+ * {@link OnlyListedPlugins} leaves it alone and {@link AllExceptListedPlugins} renames it.
+ */
 export enum RenameAttachmentsCreatedByOtherPluginsMode {
   All = 'All',
   AllExceptListedPlugins = 'All except listed plugins',
@@ -248,15 +248,6 @@ export class PluginSettings {
   public pluginDataFolder = DEFAULT_PLUGIN_DATA_FOLDER;
 
   /**
-   * The rename/delete values this plugin held before 12.0.0, waiting to be offered to
-   * `Advanced Rename and Delete Handler`.
-   *
-   * Non-`null` means an offer is still pending; `null` means there is nothing to offer, which is also what a
-   * fresh install has. ONE nullable object rather than a flag plus values, so a fresh install can never be
-   * told it has a migration waiting, and so a user who has not installed the other plugin yet does not lose
-   * what they configured.
-   */
-  /**
    * The properties {@link PropertyImageDownloadsMode.AllProperties} leaves alone. Matched by exact property name.
    */
   public propertyImageDownloadsExcludedProperties: string[] = ['source', 'url'];
@@ -268,6 +259,15 @@ export class PluginSettings {
 
   public propertyImageDownloadsMode: PropertyImageDownloadsMode = PropertyImageDownloadsMode.Off;
 
+  /**
+   * The rename/delete values this plugin held before 12.0.0, waiting to be offered to
+   * `Advanced Rename and Delete Handler`.
+   *
+   * Non-`null` means an offer is still pending; `null` means there is nothing to offer, which is also what a
+   * fresh install has. ONE nullable object rather than a flag plus values, so a fresh install can never be
+   * told it has a migration waiting, and so a user who has not installed the other plugin yet does not lose
+   * what they configured.
+   */
   public proposedRenameDeleteSettings: MigratableSettings | null = null;
 
   public renameAttachmentsCreatedByOtherPluginsMode: RenameAttachmentsCreatedByOtherPluginsMode = RenameAttachmentsCreatedByOtherPluginsMode.None;
