@@ -11,15 +11,16 @@ import { findPluginSettingsComponent } from '../../scripts/helpers/plugin-settin
 import { waitForPluginSettingsLoaded } from '../../scripts/helpers/plugin-settings-loaded-wait.ts';
 
 /*
- * `Better Markdown Links` replaces `fileManager.generateMarkdownLink` and never calls the method it wraps. It loads
+ * `Advanced Link Format` replaces `fileManager.generateMarkdownLink` and never calls the method it wraps. It loads
  * after this plugin in a typical vault, so its patch landed on top of this plugin's, and a dropped attachment got
  * Obsidian's default link text, its renamed file name, whatever `Inserted link text` said. This suite enables the
- * RELEASED plugin after this one, which is that order, and drops a file for each of the two name tokens.
+ * RELEASED plugin after this one, which is that order, and drops a file for each of the two name tokens. The pinned
+ * release predates its 6.10.0, so it still calls itself `Better Markdown Links`; the id and repository never changed.
  */
 
-const BETTER_MARKDOWN_LINKS_PLUGIN_ID = 'better-markdown-links';
-const BETTER_MARKDOWN_LINKS_REPO = 'mnaoumov/obsidian-better-markdown-links';
-const BETTER_MARKDOWN_LINKS_VERSION = '6.7.1';
+const ADVANCED_LINK_FORMAT_PLUGIN_ID = 'better-markdown-links';
+const ADVANCED_LINK_FORMAT_REPO = 'mnaoumov/obsidian-better-markdown-links';
+const ADVANCED_LINK_FORMAT_VERSION = '6.7.1';
 
 interface ProbeResult {
   readonly currentNameLine: string;
@@ -27,14 +28,14 @@ interface ProbeResult {
   readonly originalNameLine: string;
 }
 
-describe('inserted link text with Better Markdown Links enabled after this plugin', () => {
+describe('inserted link text with Advanced Link Format enabled after this plugin', () => {
   it('uses the arrival name for {{originalAttachmentFileName}} and the saved name for {{attachmentFileName}}', async () => {
     await waitForPluginSettingsLoaded();
     const vaultPath = getTemporaryVault().path;
-    await installReleasedPlugin({ pluginId: BETTER_MARKDOWN_LINKS_PLUGIN_ID, repo: BETTER_MARKDOWN_LINKS_REPO, vaultPath, version: BETTER_MARKDOWN_LINKS_VERSION });
+    await installReleasedPlugin({ pluginId: ADVANCED_LINK_FORMAT_PLUGIN_ID, repo: ADVANCED_LINK_FORMAT_REPO, vaultPath, version: ADVANCED_LINK_FORMAT_VERSION });
 
     const result = await evalInObsidian({
-      async callback({ app, betterMarkdownLinksPluginId, findPluginSettingsComponent: findSettings, lib: { getVaultConfigOverride, useVaultConfig, waitUntil } }): Promise<ProbeResult> {
+      async callback({ advancedLinkFormatPluginId, app, findPluginSettingsComponent: findSettings, lib: { getVaultConfigOverride, useVaultConfig, waitUntil } }): Promise<ProbeResult> {
         interface Settings {
           // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
           attachmentFolderPath: string;
@@ -56,7 +57,7 @@ describe('inserted link text with Better Markdown Links enabled after this plugi
         }
         const previous = { ...component.settings };
         const stamp = Date.now().toString();
-        const folder = `inserted-link-better-markdown-links-${stamp}`;
+        const folder = `inserted-link-advanced-link-format-${stamp}`;
         await app.vault.createFolder(folder);
         const note = await app.vault.create(`${folder}/note.md`, '');
         const leaf = app.workspace.getLeaf(true);
@@ -72,9 +73,9 @@ describe('inserted link text with Better Markdown Links enabled after this plugi
 
           const methodBefore = app.fileManager.generateMarkdownLink;
           await app.plugins.loadManifests();
-          await app.plugins.enablePlugin(betterMarkdownLinksPluginId);
+          await app.plugins.enablePlugin(advancedLinkFormatPluginId);
           await waitUntil({
-            message: 'Better Markdown Links to patch generateMarkdownLink',
+            message: 'Advanced Link Format to patch generateMarkdownLink',
             predicate: () => app.fileManager.generateMarkdownLink !== methodBefore,
             timeoutInMilliseconds: 5000
           });
@@ -125,12 +126,12 @@ describe('inserted link text with Better Markdown Links enabled after this plugi
           return { currentNameLine, linkBeforeDrop, originalNameLine };
         } finally {
           leaf.detach();
-          await app.plugins.disablePlugin(betterMarkdownLinksPluginId);
+          await app.plugins.disablePlugin(advancedLinkFormatPluginId);
           await getVaultConfigOverride()?.restore();
           await component.editAndSave((settings) => {
             Object.assign(settings, previous);
           });
-          const pluginFolderPath = `${app.vault.configDir}/plugins/${betterMarkdownLinksPluginId}`;
+          const pluginFolderPath = `${app.vault.configDir}/plugins/${advancedLinkFormatPluginId}`;
           if (await app.vault.adapter.exists(pluginFolderPath)) {
             await app.vault.adapter.rmdir(pluginFolderPath, true);
           }
@@ -142,7 +143,7 @@ describe('inserted link text with Better Markdown Links enabled after this plugi
           }
         }
       },
-      input: { betterMarkdownLinksPluginId: BETTER_MARKDOWN_LINKS_PLUGIN_ID, findPluginSettingsComponent },
+      input: { advancedLinkFormatPluginId: ADVANCED_LINK_FORMAT_PLUGIN_ID, findPluginSettingsComponent },
       vaultPath
     });
 
