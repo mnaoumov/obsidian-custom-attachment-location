@@ -35,7 +35,7 @@ describe('inserted link text with Advanced Link Format enabled after this plugin
     await installReleasedPlugin({ pluginId: ADVANCED_LINK_FORMAT_PLUGIN_ID, repo: ADVANCED_LINK_FORMAT_REPO, vaultPath, version: ADVANCED_LINK_FORMAT_VERSION });
 
     const result = await evalInObsidian({
-      async callback({ app, advancedLinkFormatPluginId, findPluginSettingsComponent: findSettings, lib: { getVaultConfigOverride, useVaultConfig, waitUntil } }): Promise<ProbeResult> {
+      async callback({ advancedLinkFormatPluginId, app, findPluginSettingsComponent: findSettings, lib: { getVaultConfigOverride, useVaultConfig, waitUntil } }): Promise<ProbeResult> {
         interface Settings {
           // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
           attachmentFolderPath: string;
