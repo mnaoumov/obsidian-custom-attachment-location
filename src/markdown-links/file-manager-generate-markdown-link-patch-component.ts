@@ -58,7 +58,7 @@ export class FileManagerGenerateMarkdownLinkPatchComponent extends MonkeyAroundC
   /**
    * Puts this patch back on top of `generateMarkdownLink` when another plugin has patched it since.
    *
-   * A patch that never calls through, such as `Better Markdown Links`' one, hides every patch installed before it.
+   * A patch that never calls through, such as `Advanced Link Format`'s one, hides every patch installed before it.
    * That plugin loads after this one in a typical vault, so its patch landed on top, and the inserted link text, the
    * pasted image size and the Markdown URL format were all silently skipped. Patches stack in install order, and
    * nothing announces a later one, so this checks right before Obsidian generates a link for a paste or a drop: a fresh

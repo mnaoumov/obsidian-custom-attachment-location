@@ -292,7 +292,7 @@ describe('FileManagerGenerateMarkdownLinkPatchComponent', () => {
   describe('a later patch that never calls through', () => {
     const pdf = strictProxy<TFile>({ basename: 'renamed', extension: 'pdf', name: 'renamed.pdf', path: 'renamed.pdf' });
 
-    // Like `Better Markdown Links`: it builds the link itself from the alias it is handed, and never calls the method below it.
+    // Like `Advanced Link Format`: it builds the link itself from the alias it is handed, and never calls the method below it.
     function installReplacingPatch(): void {
       fileManager.generateMarkdownLink = (file: TFile, _sourcePath: string, _subpath?: string, alias?: string): string => `[${alias ?? file.name}](<./${file.path}>)`;
     }
