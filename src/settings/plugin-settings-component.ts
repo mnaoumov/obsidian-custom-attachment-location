@@ -52,6 +52,8 @@ const TOKENIZED_SETTINGS_KEYS = [
   'attachmentFolderPath',
   'collectedAttachmentFileName',
   'collectedAttachmentFolderPath',
+  'downloadedNetworkImageAttachmentFileName',
+  'downloadedNetworkImageAttachmentFolderPath',
   'droppedFileAttachmentFileName',
   'droppedFileAttachmentFolderPath',
   'generatedAttachmentFileName',
@@ -68,6 +70,8 @@ const TOKENIZED_SETTINGS_KEYS = [
 ] as const satisfies readonly (keyof PluginSettings)[];
 
 const NEW_ATTACHMENT_OPERATION_TEMPLATE_KEYS = [
+  'downloadedNetworkImageAttachmentFileName',
+  'downloadedNetworkImageAttachmentFolderPath',
   'droppedFileAttachmentFileName',
   'droppedFileAttachmentFolderPath',
   'otherNewAttachmentFileName',

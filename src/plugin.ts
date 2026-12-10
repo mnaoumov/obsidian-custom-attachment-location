@@ -68,6 +68,7 @@ import { MarkdownUrlMap } from './markdown-links/markdown-url-map.ts';
 import { MoveAttachmentToProperFolderCommandHandler } from './move-attachment-to-proper-folder/move-attachment-to-proper-folder-command-handler.ts';
 import { GoToAttachmentFolderCommandHandler } from './navigation/go-to-attachment-folder-command-handler.ts';
 import { GoToOwningNoteCommandHandler } from './navigation/go-to-owning-note-command-handler.ts';
+import { DownloadNetworkImagesInFileCommandHandler } from './network-images/download-network-images-in-file-command-handler.ts';
 import { NetworkImageDownloader } from './network-images/network-image-downloader.ts';
 import { CopyOriginalFileNameCommandHandler } from './original-attachment-names/copy-original-file-name-command-handler.ts';
 import { OriginalAttachmentNameMenuComponent } from './original-attachment-names/original-attachment-name-menu-component.ts';
@@ -445,6 +446,14 @@ export class Plugin extends PluginBase {
         pluginNoticeComponent: this.pluginNoticeComponent,
         pluginSettingsComponent,
         resourceLockComponent: this.resourceLockComponent
+      }),
+      new DownloadNetworkImagesInFileCommandHandler({
+        abortSignalComponent: this.abortSignalComponent,
+        bulkOperationCommitComponent,
+        handedOverSettingsComponent,
+        networkImageDownloader,
+        pluginNoticeComponent: this.pluginNoticeComponent,
+        pluginSettingsComponent
       }),
       new RenameAttachmentsInFileCommandHandler({
         abortSignalComponent: this.abortSignalComponent,

@@ -3,7 +3,7 @@ import { NewAttachmentOperation } from '../attachment-saving/new-attachment-oper
 /**
  * Every operation that names or places an attachment, each with its own templates.
  *
- * The four new-attachment operations mirror {@link NewAttachmentOperation}, which is what `PastedImageMarker` records
+ * The five new-attachment operations mirror {@link NewAttachmentOperation}, which is what `PastedImageMarker` records
  * per `ArrayBuffer`; the other three act on an attachment that already exists.
  */
 export enum AttachmentOperation {
@@ -11,6 +11,11 @@ export enum AttachmentOperation {
    * `Collect attachments`: moving an attachment to where its note's settings say it belongs.
    */
   Collect = 'Collect',
+
+  /**
+   * A network image the plugin downloaded, from a note body or from a property.
+   */
+  DownloadedNetworkImage = 'DownloadedNetworkImage',
 
   /**
    * A file dropped into a note, a canvas, the file explorer or a base.
@@ -49,6 +54,8 @@ export enum AttachmentOperation {
 export type AttachmentOperationTemplateKey =
   | 'collectedAttachmentFileName'
   | 'collectedAttachmentFolderPath'
+  | 'downloadedNetworkImageAttachmentFileName'
+  | 'downloadedNetworkImageAttachmentFolderPath'
   | 'droppedFileAttachmentFileName'
   | 'droppedFileAttachmentFolderPath'
   | 'manuallyRenamedAttachmentFileName'
@@ -81,6 +88,10 @@ export const ATTACHMENT_OPERATION_TEMPLATE_KEYS: Readonly<Record<AttachmentOpera
   [AttachmentOperation.PastedFile]: { fileName: 'pastedFileAttachmentFileName', folderPath: 'pastedFileAttachmentFolderPath' },
   [AttachmentOperation.DroppedFile]: { fileName: 'droppedFileAttachmentFileName', folderPath: 'droppedFileAttachmentFolderPath' },
   [AttachmentOperation.OtherNewAttachment]: { fileName: 'otherNewAttachmentFileName', folderPath: 'otherNewAttachmentFolderPath' },
+  [AttachmentOperation.DownloadedNetworkImage]: {
+    fileName: 'downloadedNetworkImageAttachmentFileName',
+    folderPath: 'downloadedNetworkImageAttachmentFolderPath'
+  },
   [AttachmentOperation.Collect]: { fileName: 'collectedAttachmentFileName', folderPath: 'collectedAttachmentFolderPath' },
   [AttachmentOperation.NoteRename]: { fileName: 'renamedAttachmentFileName', folderPath: null },
   [AttachmentOperation.RenameCommand]: { fileName: 'manuallyRenamedAttachmentFileName', folderPath: null }
@@ -88,6 +99,7 @@ export const ATTACHMENT_OPERATION_TEMPLATE_KEYS: Readonly<Record<AttachmentOpera
 };
 
 const NEW_ATTACHMENT_OPERATIONS: Readonly<Record<NewAttachmentOperation, AttachmentOperation>> = {
+  [NewAttachmentOperation.DownloadedNetworkImage]: AttachmentOperation.DownloadedNetworkImage,
   [NewAttachmentOperation.DroppedFile]: AttachmentOperation.DroppedFile,
   [NewAttachmentOperation.Other]: AttachmentOperation.OtherNewAttachment,
   [NewAttachmentOperation.PastedFile]: AttachmentOperation.PastedFile,

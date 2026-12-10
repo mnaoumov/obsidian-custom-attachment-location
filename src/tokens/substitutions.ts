@@ -43,6 +43,8 @@ import { OriginalAttachmentFileExtensionToken } from './original-attachment/orig
 import { OriginalAttachmentFileModificationDateToken } from './original-attachment/original-attachment-file-modification-date-token.ts';
 import { OriginalAttachmentFileNameToken } from './original-attachment/original-attachment-file-name-token.ts';
 import { PromptToken } from './prompt/prompt-token.ts';
+import { PropertyIndexToken } from './property/property-index-token.ts';
+import { PropertyNameToken } from './property/property-name-token.ts';
 import {
   ActionContext,
   TemplatePart
@@ -91,6 +93,16 @@ interface SubstitutionsConstructorParams {
    */
   readonly originalAttachmentFileName?: string | undefined;
   readonly pluginSettingsComponent: PluginSettingsComponent;
+
+  /**
+   * The 1-based position of a downloaded image URL in its list property; leave it out for a single value.
+   */
+  readonly propertyIndex?: number | undefined;
+
+  /**
+   * The property a downloaded image URL came from; leave it out for every other attachment.
+   */
+  readonly propertyName?: string | undefined;
   readonly readAttachmentFileContent?: (() => Promise<ArrayBuffer>) | undefined;
   readonly sequenceNumber?: number | undefined;
   readonly tokenValidator: TokenValidator;
@@ -131,6 +143,8 @@ export class Substitutions {
   private readonly originalAttachmentFileExtension: string;
   private readonly originalAttachmentFileName: string;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
+  private readonly propertyIndex: null | number;
+  private readonly propertyName: string;
   private readonly readAttachmentFileContent: (() => Promise<ArrayBuffer>) | undefined;
   private readonly sequenceNumber: number | undefined;
   private readonly tokenValidator: TokenValidator;
@@ -182,6 +196,8 @@ export class Substitutions {
       this.cursorLine = params.cursorLine;
     }
 
+    this.propertyIndex = params.propertyIndex ?? null;
+    this.propertyName = params.propertyName ?? '';
     this.sequenceNumber = params.sequenceNumber;
     this.tokenValidator = params.tokenValidator;
   }
@@ -230,6 +246,8 @@ export class Substitutions {
     this.registerToken(new OriginalAttachmentFileModificationDateToken());
     this.registerToken(new OriginalAttachmentFileNameToken());
     this.registerToken(new PromptToken());
+    this.registerToken(new PropertyIndexToken());
+    this.registerToken(new PropertyNameToken());
     this.registerToken(new RandomToken());
     this.registerToken(new SequenceNumberToken());
     this.registerToken(new UuidToken());
@@ -297,6 +315,8 @@ export class Substitutions {
         originalAttachmentFileExtension: this.originalAttachmentFileExtension,
         originalAttachmentFileName: this.originalAttachmentFileName,
         pluginSettingsComponent: this.pluginSettingsComponent,
+        propertyIndex: this.propertyIndex,
+        propertyName: this.propertyName,
         sequenceNumber: this.sequenceNumber ?? 0,
         templatePart,
         token: scannedToken.token,

@@ -48,6 +48,13 @@ Token strings:
 | [`{{heading}}`](<./Tokens/heading.md>) | The heading above the cursor where the attachment is inserted. |
 | [`{{sequenceNumber}}`](<./Tokens/sequenceNumber.md>) | The position of the note's first link to the attachment, during a note rename or a collect. |
 
+### A downloaded property image
+
+| Token | What it gives |
+| --- | --- |
+| [`{{propertyName}}`](<./Tokens/propertyName.md>) | The property a downloaded image URL came from. |
+| [`{{propertyIndex}}`](<./Tokens/propertyIndex.md>) | The position of a downloaded image URL in its list property. |
+
 ### The generated attachment, in `markdownUrlFormat` only
 
 | Token | What it gives |

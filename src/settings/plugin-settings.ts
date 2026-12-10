@@ -89,6 +89,18 @@ export enum OrphanAttachmentScanMode {
  * raw `fs` wrote. An attachment whose creator cannot be identified is simply not a member of the list, so
  * {@link OnlyListedPlugins} leaves it alone and {@link AllExceptListedPlugins} renames it.
  */
+/**
+ * Which properties of a note the network image download reads image URLs from (issue #112).
+ *
+ * {@link Off} is the default: a property URL is often a page link (`source`, `url`) rather than an image, and
+ * replacing a property value is a change the user should ask for.
+ */
+export enum PropertyImageDownloadsMode {
+  AllProperties = 'All properties',
+  Off = 'Off',
+  OnlyListedProperties = 'Only listed properties'
+}
+
 export enum RenameAttachmentsCreatedByOtherPluginsMode {
   All = 'All',
   AllExceptListedPlugins = 'All except listed plugins',
@@ -121,6 +133,17 @@ export class PluginSettings {
   public convertImagesToJpegMode: ConvertImagesToJpegMode = ConvertImagesToJpegMode.None;
   public defaultImageSize = '';
   public defaultImageSizeDimension: DefaultImageSizeDimension = DefaultImageSizeDimension.Width;
+  /**
+   * The file name template for a downloaded network image, from a note body or a property. Empty means
+   * {@link generatedAttachmentFileName}. See {@link getNewAttachmentFileName}.
+   */
+  public downloadedNetworkImageAttachmentFileName = '';
+
+  /**
+   * The folder template for a downloaded network image. Empty means the default folder. See {@link getNewAttachmentFolderPath}.
+   */
+  public downloadedNetworkImageAttachmentFolderPath = '';
+
   public downloadNetworkImages = false;
 
   /**
@@ -233,6 +256,18 @@ export class PluginSettings {
    * told it has a migration waiting, and so a user who has not installed the other plugin yet does not lose
    * what they configured.
    */
+  /**
+   * The properties {@link PropertyImageDownloadsMode.AllProperties} leaves alone. Matched by exact property name.
+   */
+  public propertyImageDownloadsExcludedProperties: string[] = ['source', 'url'];
+
+  /**
+   * The properties {@link PropertyImageDownloadsMode.OnlyListedProperties} reads. Matched by exact property name.
+   */
+  public propertyImageDownloadsIncludedProperties: string[] = [];
+
+  public propertyImageDownloadsMode: PropertyImageDownloadsMode = PropertyImageDownloadsMode.Off;
+
   public proposedRenameDeleteSettings: MigratableSettings | null = null;
 
   public renameAttachmentsCreatedByOtherPluginsMode: RenameAttachmentsCreatedByOtherPluginsMode = RenameAttachmentsCreatedByOtherPluginsMode.None;
@@ -562,6 +597,24 @@ export class PluginSettings {
    */
   public needsOrphanAttachmentScanPaths(): boolean {
     return this.orphanAttachmentScanMode === OrphanAttachmentScanMode.ListedPaths;
+  }
+
+  /**
+   * Whether the network image download reads image URLs from a note's property.
+   *
+   * @param propertyName - The top-level property name, matched exactly.
+   * @returns `true` when the current {@link propertyImageDownloadsMode} admits the property.
+   */
+  public shouldDownloadImagesFromProperty(propertyName: string): boolean {
+    const mode = this.propertyImageDownloadsMode;
+    if (mode === PropertyImageDownloadsMode.Off) {
+      return false;
+    }
+
+    // Ifs rather than an exhaustive `switch`, for the same reason as `shouldRenameAttachmentCreatedByPlugin`.
+    return mode === PropertyImageDownloadsMode.OnlyListedProperties
+      ? this.propertyImageDownloadsIncludedProperties.includes(propertyName)
+      : !this.propertyImageDownloadsExcludedProperties.includes(propertyName);
   }
 
   /**

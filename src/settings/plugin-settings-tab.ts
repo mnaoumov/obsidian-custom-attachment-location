@@ -76,6 +76,7 @@ import {
   MoveAttachmentToProperFolderUsedByMultipleNotesMode,
   OrphanAttachmentScanMode,
   PluginSettings,
+  PropertyImageDownloadsMode,
   RenameAttachmentsCreatedByOtherPluginsMode,
   SAMPLE_CUSTOM_TOKENS
 } from './plugin-settings.ts';
@@ -409,6 +410,18 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
         operation: AttachmentOperation.OtherNewAttachment
       }),
       this.getAttachmentOperationPage({
+        description: t(($) => $.pluginSettingsTab.attachmentOperationTemplates.downloadedNetworkImage.description),
+        items: this.getNewAttachmentOperationTemplateItems({
+          description: t(($) => $.pluginSettingsTab.attachmentOperationTemplates.downloadedNetworkImage.description),
+          fileName: t(($) => $.pluginSettingsTab.attachmentOperationTemplates.downloadedNetworkImage.fileName),
+          folderPath: t(($) => $.pluginSettingsTab.attachmentOperationTemplates.downloadedNetworkImage.folderPath),
+          newAttachmentOperation: NewAttachmentOperation.DownloadedNetworkImage,
+          operation: AttachmentOperation.DownloadedNetworkImage
+        }),
+        name: t(($) => $.pluginSettingsTab.attachmentOperationTemplates.downloadedNetworkImage.name),
+        operation: AttachmentOperation.DownloadedNetworkImage
+      }),
+      this.getAttachmentOperationPage({
         description: t(($) => $.pluginSettingsTab.attachmentOperationTemplates.collect.description),
         // The switch is part of the operation's state: on, collecting renames, which is a departure from the default.
         isCustomized: () => this.pluginSettingsComponent.settings.shouldRenameCollectedAttachments,
@@ -548,6 +561,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
             const activeFile = this.app.workspace.getActiveFile();
             const noteFilePath = activeFile?.extension === 'md' ? activeFile.path : PREVIEW_EXAMPLE_NOTE_PATH;
             const attachmentFileName = newAttachmentOperation === null || newAttachmentOperation === NewAttachmentOperation.PastedImage
+              || newAttachmentOperation === NewAttachmentOperation.DownloadedNetworkImage
               ? PREVIEW_IMAGE_FILE_NAME
               : PREVIEW_FILE_FILE_NAME;
             invokeAsyncSafely(async () => {
@@ -619,6 +633,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
         },
         visible: () => this.pluginSettingsComponent.settings.downloadNetworkImages
       }),
+      ...this.getPropertyImageDownloadsItems(),
       this.settingEx({
         desc: createFragment((f) => {
           f.appendText(t(($) => $.pluginSettingsTab.collectAttachmentUsedByMultipleNotesMode.description));
@@ -1189,12 +1204,6 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
     });
   }
 
-  /**
-   * The folder row and the file name row of one new-attachment operation, each empty meaning the default.
-   *
-   * @param params - The operation and its labels.
-   * @returns The two rows.
-   */
   private getNewAttachmentOperationTemplateItems(params: PluginSettingsTabGetNewAttachmentOperationTemplateItemsParams): SettingDefinitionRender[] {
     const keys = ATTACHMENT_OPERATION_TEMPLATE_KEYS[params.operation];
     return [
@@ -1328,6 +1337,86 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           });
         },
         visible: () => this.pluginSettingsComponent.settings.needsOrphanAttachmentScanPaths()
+      })
+    ];
+  }
+
+  /**
+   * The folder row and the file name row of one new-attachment operation, each empty meaning the default.
+   *
+   * @param params - The operation and its labels.
+   * @returns The two rows.
+   */
+  /**
+   * The rows of `Property image downloads` (issue #112): the mode, and the property list each list mode reads.
+   *
+   * @returns The rows.
+   */
+  private getPropertyImageDownloadsItems(): SettingDefinitionRender[] {
+    return [
+      this.settingEx({
+        desc: translateFragment(($) => $.pluginSettingsTab.propertyImageDownloadsMode.description, {
+          command: codeNode(t(($) => $.commands.downloadNetworkImagesCurrentNote)),
+          modes: (parent) => {
+            appendCodeBlock(parent, t(($) => $.pluginSettings.propertyImageDownloadsMode.off.displayText));
+            parent.appendText(' - ');
+            parent.appendText(t(($) => $.pluginSettings.propertyImageDownloadsMode.off.description));
+            parent.createEl('br');
+            appendCodeBlock(parent, t(($) => $.pluginSettings.propertyImageDownloadsMode.allProperties.displayText));
+            parent.appendText(' - ');
+            parent.appendText(t(($) => $.pluginSettings.propertyImageDownloadsMode.allProperties.description));
+            parent.createEl('br');
+            appendCodeBlock(parent, t(($) => $.pluginSettings.propertyImageDownloadsMode.onlyListedProperties.displayText));
+            parent.appendText(' - ');
+            parent.appendText(t(($) => $.pluginSettings.propertyImageDownloadsMode.onlyListedProperties.description));
+          }
+        }),
+        name: t(($) => $.pluginSettingsTab.propertyImageDownloadsMode.name),
+        render: (setting) => {
+          setting.addDropdown((dropdown) => {
+            dropdown.addOptions({
+              /* eslint-disable perfectionist/sort-objects -- Need to keep enum order. */
+              [PropertyImageDownloadsMode.Off]: t(($) => $.pluginSettings.propertyImageDownloadsMode.off.displayText),
+              [PropertyImageDownloadsMode.AllProperties]: t(($) => $.pluginSettings.propertyImageDownloadsMode.allProperties.displayText),
+              [PropertyImageDownloadsMode.OnlyListedProperties]: t(($) => $.pluginSettings.propertyImageDownloadsMode.onlyListedProperties.displayText)
+              /* eslint-enable perfectionist/sort-objects -- Need to keep enum order. */
+            });
+            this.bind({
+              onChanged: () => {
+                // The two property lists below are shown per mode, through their `visible` predicates.
+                this.refreshDomState();
+              },
+              propertyName: 'propertyImageDownloadsMode',
+              valueComponent: dropdown
+            });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: t(($) => $.pluginSettingsTab.propertyImageDownloadsExcludedProperties.description),
+        name: t(($) => $.pluginSettingsTab.propertyImageDownloadsExcludedProperties.name),
+        render: (setting) => {
+          setting.addMultipleText((multipleText) => {
+            this.bind({
+              propertyName: 'propertyImageDownloadsExcludedProperties',
+              valueComponent: multipleText
+            });
+          });
+        },
+        visible: () => this.pluginSettingsComponent.settings.propertyImageDownloadsMode === PropertyImageDownloadsMode.AllProperties
+      }),
+      this.settingEx({
+        desc: t(($) => $.pluginSettingsTab.propertyImageDownloadsIncludedProperties.description),
+        name: t(($) => $.pluginSettingsTab.propertyImageDownloadsIncludedProperties.name),
+        render: (setting) => {
+          setting.addMultipleText((multipleText) => {
+            this.bind({
+              propertyName: 'propertyImageDownloadsIncludedProperties',
+              valueComponent: multipleText
+            });
+          });
+        },
+        visible: () => this.pluginSettingsComponent.settings.propertyImageDownloadsMode === PropertyImageDownloadsMode.OnlyListedProperties
       })
     ];
   }

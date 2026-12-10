@@ -269,6 +269,20 @@ export interface TokenEvaluatorContext {
   readonly pluginSettingsComponent: PluginSettingsComponent;
 
   /**
+   * The 1-based position of the image URL in the list property it was downloaded from.
+   *
+   * `null` for a URL that is a property's single value, and for every attachment that did not come from a property.
+   */
+  readonly propertyIndex: null | number;
+
+  /**
+   * The name of the property a downloaded image URL came from.
+   *
+   * An empty string for every attachment that did not come from a property.
+   */
+  readonly propertyName: string;
+
+  /**
    * A sequence number of the attachment file.
    *
    * `0` if the sequence number is not known.

@@ -66,6 +66,7 @@ export const defaultTranslations = {
     copyOriginalFileName: 'Copy original file name',
     deleteUnusedAttachmentsCurrentNote: 'Delete unused attachments in current note',
     deleteUnusedAttachmentsEntireVault: 'Delete unused attachments in entire vault',
+    downloadNetworkImagesCurrentNote: 'Download network images in current note',
     goToAttachmentFolder: 'Go to attachment folder',
     goToOwningNote: 'Go to owning note',
     moveAttachmentToProperFolder: 'Move attachment to proper folder',
@@ -96,6 +97,10 @@ export const defaultTranslations = {
       title: 'Scanning for unused attachments...'
     }
   },
+  downloadNetworkImages: {
+    done: 'Downloaded {{downloadedCount}} network image(s) of \'{{noteFilePath}}\'.',
+    doneWithFailed: 'Downloaded {{downloadedCount}} network image(s) of \'{{noteFilePath}}\'. {{failedCount}} could not be downloaded, or were not images, and were left as they were. The console names each one.'
+  },
   goToAttachmentFolder: {
     doesNotExist: 'The attachment folder {{folder}} does not exist yet.'
   },
@@ -116,6 +121,7 @@ export const defaultTranslations = {
     collectAttachmentsInFiles: 'Collect attachments in files',
     deleteUnusedAttachmentsInFile: 'Delete unused attachments in file',
     deleteUnusedAttachmentsInFiles: 'Delete unused attachments in files',
+    downloadNetworkImagesInFile: 'Download network images in file',
     goToAttachmentFolder: 'Go to attachment folder',
     goToOwningNote: 'Go to owning note',
     rememberCurrentNameAsOriginal: 'Remember current name as original',
@@ -349,6 +355,20 @@ export const defaultTranslations = {
         displayText: 'None'
       }
     },
+    propertyImageDownloadsMode: {
+      allProperties: {
+        description: 'every property is read, except those listed below.',
+        displayText: 'All properties'
+      },
+      off: {
+        description: 'properties are not read.',
+        displayText: 'Off'
+      },
+      onlyListedProperties: {
+        description: 'only the properties listed below are read.',
+        displayText: 'Only listed properties'
+      }
+    },
     renameAttachmentsCreatedByOtherPluginsMode: {
       all: {
         description: 'attachments created by any plugin are renamed.',
@@ -395,6 +415,12 @@ export const defaultTranslations = {
       },
       customized: 'Custom',
       default: 'Default',
+      downloadedNetworkImage: {
+        description: 'A network image downloaded from a note body or from a property.',
+        fileName: 'Downloaded network image: file name',
+        folderPath: 'Downloaded network image: folder path',
+        name: 'Downloaded network image'
+      },
       droppedFile: {
         description: 'A file dropped into a note, a canvas, the file explorer or a base.',
         fileName: 'Dropped file: file name',
@@ -551,7 +577,7 @@ export const defaultTranslations = {
         description: 'Link format, display text, and the operation timeout.'
       },
       attachmentOperations: {
-        description: 'A folder and a file name of their own for each operation: pasting, dropping, collecting, a note rename and the Rename command. An empty template means the default from Core.'
+        description: 'A folder and a file name of their own for each operation: pasting, dropping, downloading a network image, collecting, a note rename and the Rename command. An empty template means the default from Core.'
       },
       collectedAttachments: {
         description: 'How attachments are gathered into a note\'s folder, including network images and shared attachments.'
@@ -578,6 +604,18 @@ export const defaultTranslations = {
       intro: 'Each line is a plain path, a glob or a regular expression. Matching ignores case.',
       plainPath: 'is a plain path: it matches that path from the vault root, and everything inside it.',
       regularExpression: 'is a regular expression, tested against the full path. Its flags are honored.'
+    },
+    propertyImageDownloadsExcludedProperties: {
+      description: 'The properties the mode above leaves alone, one name per line, matched exactly.',
+      name: 'Excluded properties'
+    },
+    propertyImageDownloadsIncludedProperties: {
+      description: 'The properties the mode above reads, one name per line, matched exactly.',
+      name: 'Properties to download from'
+    },
+    propertyImageDownloadsMode: {
+      description: 'Whether network images are also downloaded from image URLs in the note\'s properties, a single value or a list.\nEach URL whose response is an image is replaced with a link to the downloaded file. Anything else, such as a page link, is left as it is.\n{{modes}}\nApplies when collecting attachments and to the {{command}} command.',
+      name: 'Property image downloads'
     },
     renameAttachmentsCreatedByOtherPluginsMode: {
       description: 'Whether to apply the attachment folder and file name settings to attachments that OTHER plugins create.\nSome plugins write an attachment into the vault under a name of their own, without asking Obsidian where it belongs. When this is on, such a file is moved and renamed right after it appears.\nOnly files created while a note is open, and linked from a note, are touched: a file no note links to is data another plugin keeps for itself and stays where it was written. Files arriving from a sync or a vault import are never touched.\n{{modes}}\nThe creating plugin is identified from the call stack of the write. That is best-effort: no plugin is identified for a file written by Obsidian itself, by a sync client, or by a plugin that defers its write. Such a file counts as NOT being in the list below.',
