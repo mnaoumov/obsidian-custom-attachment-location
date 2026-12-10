@@ -150,7 +150,7 @@ describe('Substitutions', () => {
         + ' fixtures.ensureCount = (fixtures.ensureCount ?? 0) + 1;';
       Substitutions.registerCustomTokens(code);
       Substitutions.ensureCustomTokensRegistered(code);
-      expect(getTestNamespace()?.testFixtures?.ensureCount).toBe(1);
+      expect(getTestNamespace()?.testFixtures?.['ensureCount']).toBe(1);
     });
   });
 
