@@ -10,12 +10,26 @@
     "that is actually present in the declared section; the script reports either mismatch."
   ],
   "pins": {
+    "@mnaoumov/obsidian-lib": {
+      "section": "overrides",
+      "why": "Points the peer @mnaoumov/obsidian-dev-toolkit declares at the root obsidian-lib 14, which carries the batched LocalDataStore.entries() read the original-name store opens through (no multi-second IndexedDB success handler at start-up). obsidian-dev-toolkit 15.4.0 peer-requires obsidian-lib up to ^13.0.0, so npm refuses the tree without it. The toolkit bundles its own copy of obsidian-lib into the integration test plugin and uses no API that 14.0.0 removed (the broken-link-candidates and misplaced-attachment modules), and this plugin uses neither module.",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/obsidian-dev-toolkit/package.json','utf8')).peerDependencies['@mnaoumov/obsidian-lib'])\"",
+      "expect": "^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0",
+      "manualCheck": "Remove the override when obsidian-dev-toolkit peer-accepts ^14.0.0."
+    },
     "@puppeteer/browsers": {
       "section": "overrides",
       "why": "Clears GHSA-jmr9-qjv8-65gv (extract-zip unvalidated symlink path traversal, 8 high advisories) and nothing else. extract-zip is vulnerable at every published version, so there is no patched version to override it to, and the direct dependency cannot be bumped either: obsidian-integration-testing is already latest and pins webdriverio, and even the newest webdriverio still reaches extract-zip through @wdio/utils -> @puppeteer/browsers ^2.x. @puppeteer/browsers@3 replaced extract-zip with modern-tar, so forcing 3.x on @wdio/utils - the only consumer left on 2.x - removes the subtree entirely. It also dedupes: puppeteer-core already brings 3.2.0 into this tree, so the override collapses two copies into one rather than adding anything. The major bump is safe because @wdio/utils imports only install, canDownload, resolveBuildId, detectBrowserPlatform, Browser, ChromeReleaseChannel, computeExecutablePath and the InstallOptions type, all still exported by 3.x with compatible signatures, and both packages are ESM-only. NEVER take the `npm audit fix --force` remedy here: it downgrades obsidian-integration-testing from 10.x to 1.1.2.",
       "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@wdio/utils/package.json','utf8')).dependencies['@puppeteer/browsers'])\"",
       "expect": "^2.2.0",
       "manualCheck": "The check reads @wdio/utils's own declared range, not a version, because that range is what makes the override necessary. When it moves to ^3 or later, @wdio/utils no longer pulls extract-zip on its own and this override can be deleted along with this entry. A `require('@wdio/utils/package.json')` check would not work - its exports map does not expose package.json - hence the readFileSync form, which resolves relative to the package root the sweep runs from."
+    },
+    "css-what": {
+      "section": "overrides",
+      "why": "Clears GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff (css-what <8.1.0, patched in 8.1.0). Reached only through dev tooling: obsidian-integration-testing -> webdriverio -> cheerio -> cheerio-select (and its css-select 5.2.2), which declare css-what ^6.1.0, and the docs site: astro -> svgo -> css-select. No direct bump gets there. 8.x is ESM-only, which the CommonJS css-select 5 loads through require(esm) on current Node. NEVER take the npm audit fix --force remedy: it downgrades obsidian-integration-testing to 1.1.2.",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/cheerio-select/package.json','utf8')).dependencies['css-what'])\"",
+      "expect": "^6.1.0",
+      "manualCheck": "Remove the override when cheerio-select and css-select both declare css-what ^8.1.0 or later. Re-run npm audit and the integration suites."
     },
     "deepmerge-ts": {
       "section": "overrides",
