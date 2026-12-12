@@ -67,6 +67,7 @@ import {
   ConvertImagesToJpegMode,
   OrphanAttachmentScanMode,
   PluginSettings,
+  PropertyImageDownloadsMode,
   RenameAttachmentsCreatedByOtherPluginsMode,
   SAMPLE_CUSTOM_TOKENS
 } from './plugin-settings.ts';
@@ -1569,6 +1570,51 @@ describe('PluginSettingsTab', () => {
     component.setValue(['Books/!!files']);
     await waitForAllAsyncOperations();
     expect(pluginSettingsComponent.settings.orphanAttachmentScanPaths).toStrictEqual(['Books/!!files']);
+  });
+
+  it('should hide both property lists while property image downloads are off', async () => {
+    const { names, tab } = await createTab();
+    expect(isRowVisible(tab, 'Excluded properties')).toBe(false);
+    expect(isRowVisible(tab, 'Properties to download from')).toBe(false);
+    expect(names).not.toContain('Excluded properties');
+    expect(names).not.toContain('Properties to download from');
+  });
+
+  it('should show only the excluded properties for the all-properties mode, and bind them', async () => {
+    const { multipleTextComponents, pluginSettingsComponent, tab } = await createTab((settings) => {
+      settings.propertyImageDownloadsMode = PropertyImageDownloadsMode.AllProperties;
+    });
+    expect(isRowVisible(tab, 'Excluded properties')).toBe(true);
+    expect(isRowVisible(tab, 'Properties to download from')).toBe(false);
+    const component = findMultipleValueComponent(multipleTextComponents, 'Excluded properties');
+    component.setValue(['source', 'homepage']);
+    await waitForAllAsyncOperations();
+    expect(pluginSettingsComponent.settings.propertyImageDownloadsExcludedProperties).toStrictEqual(['source', 'homepage']);
+  });
+
+  it('should show only the listed properties for the only-listed mode, and bind them', async () => {
+    const { multipleTextComponents, pluginSettingsComponent, tab } = await createTab((settings) => {
+      settings.propertyImageDownloadsMode = PropertyImageDownloadsMode.OnlyListedProperties;
+    });
+    expect(isRowVisible(tab, 'Excluded properties')).toBe(false);
+    expect(isRowVisible(tab, 'Properties to download from')).toBe(true);
+    const component = findMultipleValueComponent(multipleTextComponents, 'Properties to download from');
+    component.setValue(['cover', 'gallery']);
+    await waitForAllAsyncOperations();
+    expect(pluginSettingsComponent.settings.propertyImageDownloadsIncludedProperties).toStrictEqual(['cover', 'gallery']);
+  });
+
+  it('should re-evaluate the predicates when the property image downloads dropdown changes', async () => {
+    const { pluginSettingsComponent, tab, textLikeComponents } = await createTab();
+
+    const refreshDomStateSpy = vi.fn();
+    tab.refreshDomState = refreshDomStateSpy;
+    const captured = textLikeComponents.find((entry) => entry.name === 'Property image downloads');
+    expect(captured).toBeDefined();
+    captured?.setValue(PropertyImageDownloadsMode.OnlyListedProperties);
+    await waitForAllAsyncOperations();
+    expect(refreshDomStateSpy).toHaveBeenCalled();
+    expect(pluginSettingsComponent.settings.propertyImageDownloadsMode).toBe(PropertyImageDownloadsMode.OnlyListedProperties);
   });
 
   it('should bind a multiple-text field', async () => {
