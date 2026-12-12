@@ -69,6 +69,7 @@ import { MarkdownUrlMap } from './markdown-links/markdown-url-map.ts';
 import { MoveAttachmentToProperFolderCommandHandler } from './move-attachment-to-proper-folder/move-attachment-to-proper-folder-command-handler.ts';
 import { GoToAttachmentFolderCommandHandler } from './navigation/go-to-attachment-folder-command-handler.ts';
 import { GoToOwningNoteCommandHandler } from './navigation/go-to-owning-note-command-handler.ts';
+import { DownloadNetworkImagesInFileCommandHandler } from './network-images/download-network-images-in-file-command-handler.ts';
 import { CopyOriginalFileNameCommandHandler } from './original-attachment-names/copy-original-file-name-command-handler.ts';
 import { PruneOriginalAttachmentNamesCommandHandler } from './original-attachment-names/prune-original-attachment-names-command-handler.ts';
 import { RememberCurrentNameAsOriginalCommandHandler } from './original-attachment-names/remember-current-name-as-original-command-handler.ts';
@@ -204,6 +205,10 @@ vi.mock('./navigation/go-to-owning-note-command-handler.ts', () => ({
 
 vi.mock('./move-attachment-to-proper-folder/move-attachment-to-proper-folder-command-handler.ts', () => ({
   MoveAttachmentToProperFolderCommandHandler: vi.fn()
+}));
+
+vi.mock('./network-images/download-network-images-in-file-command-handler.ts', () => ({
+  DownloadNetworkImagesInFileCommandHandler: vi.fn()
 }));
 
 vi.mock('./rename-attachments/rename-attachments-in-file-command-handler.ts', () => ({
@@ -441,6 +446,7 @@ describe('Plugin', () => {
       expect.any(CollectAttachmentsEntireVaultCommandHandler),
       expect.any(DeleteUnusedAttachmentsEntireVaultCommandHandler),
       expect.any(MoveAttachmentToProperFolderCommandHandler),
+      expect.any(DownloadNetworkImagesInFileCommandHandler),
       expect.any(RenameAttachmentsInFileCommandHandler),
       expect.any(GoToAttachmentFolderCommandHandler),
       expect.any(GoToOwningNoteCommandHandler),
@@ -729,6 +735,7 @@ describe('Plugin', () => {
     expect(CollectAttachmentsEntireVaultCommandHandler).toHaveBeenCalledOnce();
     expect(MoveAttachmentToProperFolderCommandHandler).toHaveBeenCalledOnce();
     expect(RenameAttachmentsInFileCommandHandler).toHaveBeenCalledOnce();
+    expect(DownloadNetworkImagesInFileCommandHandler).toHaveBeenCalledOnce();
   });
 
   // Notebook Navigator draws its own file tree, so it never raises Obsidian's `file-menu` / `files-menu` events.

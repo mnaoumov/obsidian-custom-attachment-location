@@ -96,7 +96,7 @@ const DEBOUNCE_REVALIDATION_TEST_TIMEOUT_IN_MILLISECONDS = 30_000;
 
 // Every declared row across the inline Core group and the nine sub-pages, guarding against a whole section being dropped when rows are moved between pages.
 // 53 = 52 setting rows + the overlap banner row that rides at the top.
-const EXPECTED_ROW_COUNT = 53;
+const EXPECTED_ROW_COUNT = 58;
 
 const STRICT_PROXY_TARGET_SYMBOL = Symbol.for('strictProxyTarget');
 
@@ -733,6 +733,7 @@ describe('PluginSettingsTab', () => {
         ['page', 'Pasted file'],
         ['page', 'Dropped file'],
         ['page', 'Other new attachment'],
+        ['page', 'Downloaded network image'],
         ['page', 'Collect attachments'],
         ['page', 'Note renamed or moved'],
         ['page', 'Rename attachments command']
@@ -742,6 +743,7 @@ describe('PluginSettingsTab', () => {
         ['Pasted file: folder path', 'Pasted file: file name'],
         ['Dropped file: folder path', 'Dropped file: file name'],
         ['Other new attachment: folder path', 'Other new attachment: file name'],
+        ['Downloaded network image: folder path', 'Downloaded network image: file name'],
         ['Should rename collected attachments', 'Collected attachment file name', 'Collected attachment folder path'],
         ['Renamed attachment file name'],
         ['Manually renamed attachment file name']
@@ -750,7 +752,7 @@ describe('PluginSettingsTab', () => {
 
     it('should read Default on every operation of a fresh install', async () => {
       const { tab } = await createTab();
-      expect(getOperationPages(tab).map((page) => getDisplayValue(page))).toEqual(Array.from({ length: 7 }, () => 'Default'));
+      expect(getOperationPages(tab).map((page) => getDisplayValue(page))).toEqual(Array.from({ length: 8 }, () => 'Default'));
     });
 
     it('should read Custom on an operation whose folder, file name or rename switch departs from the default', async () => {
@@ -764,6 +766,7 @@ describe('PluginSettingsTab', () => {
         ['Pasted file', 'Default'],
         ['Dropped file', 'Custom'],
         ['Other new attachment', 'Default'],
+        ['Downloaded network image', 'Default'],
         ['Collect attachments', 'Custom'],
         ['Note renamed or moved', 'Custom'],
         ['Rename attachments command', 'Default']
@@ -826,7 +829,7 @@ describe('PluginSettingsTab', () => {
       });
       const { tab } = await createTab(undefined, undefined, null, manager);
       const rows = findRows(tab, 'Preview');
-      expect(rows).toHaveLength(5);
+      expect(rows).toHaveLength(6);
 
       const { setting } = await renderPreview(ensureNonNullable(rows[0]), tab);
       expect(getCodes(setting)).toEqual(['Pasted image.png', 'Example folder/Example note.md', 'assets/Pasted image.png']);
@@ -839,7 +842,8 @@ describe('PluginSettingsTab', () => {
         [NewAttachmentOperation.PastedImage, 'Pasted image.png'],
         [NewAttachmentOperation.PastedFile, 'Document.pdf'],
         [NewAttachmentOperation.DroppedFile, 'Document.pdf'],
-        [NewAttachmentOperation.Other, 'Document.pdf']
+        [NewAttachmentOperation.Other, 'Document.pdf'],
+        [NewAttachmentOperation.DownloadedNetworkImage, 'Pasted image.png']
       ]);
     });
 
