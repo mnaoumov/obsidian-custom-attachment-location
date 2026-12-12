@@ -52,12 +52,12 @@ import {
 } from 'obsidian';
 
 import type { HandedOverSettingsComponent } from '../advanced-rename-and-delete-handler/handed-over-settings-component.ts';
-import type { NewAttachmentOperation } from '../attachment-saving/new-attachment-operation.ts';
 import type { OriginalAttachmentNamesComponent } from '../original-attachment-names/original-attachment-names-component.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 import type { OriginalAttachmentFileNameParams } from '../tokens/substitutions.ts';
 
 import { isImageExtension } from '../attachment-saving/image-mime-types.ts';
+import { NewAttachmentOperation } from '../attachment-saving/new-attachment-operation.ts';
 import { selfWriteRegistry } from '../externally-created-attachments/self-write-registry.ts';
 import {
   codeNode,
@@ -185,6 +185,16 @@ interface AttachmentPathManagerGetDownloadedImagePathParams {
   readonly fileExtension: string;
   readonly fileName: string;
   readonly noteFilePath: string;
+
+  /**
+   * The 1-based position of the URL in its list property; left out for a single value and a body image.
+   */
+  readonly propertyIndex?: number | undefined;
+
+  /**
+   * The property the URL came from; left out for an image linked in the note body.
+   */
+  readonly propertyName?: string | undefined;
 }
 
 interface AttachmentPathManagerGetInsertedLinkTextParams {
@@ -495,30 +505,29 @@ export class AttachmentPathManager {
       size: params.downloadedContent.byteLength
     };
 
-    const generatedAttachmentFileBaseName = await this.getGeneratedAttachmentFileBaseName(
+    // Both templates of the `Downloaded network image` operation, each falling back to the default when empty.
+    const createSubstitutions = (fileName: string): Substitutions =>
       new Substitutions({
         actionContext: params.actionContext,
         app: this.app,
         attachmentFileContent: params.downloadedContent,
+        attachmentFileName: fileName,
         attachmentFileStats,
+        newAttachmentOperation: NewAttachmentOperation.DownloadedNetworkImage,
         noteFilePath: params.noteFilePath,
         originalAttachmentFileName: attachmentFileName,
         pluginSettingsComponent: this.pluginSettingsComponent,
+        propertyIndex: params.propertyIndex,
+        propertyName: params.propertyName,
         tokenValidator: this.tokenValidator
-      })
-    );
+      });
+    const generatedAttachmentFileBaseName = await this.getGeneratedAttachmentFileBaseName(createSubstitutions(attachmentFileName));
     const generatedAttachmentFileName = makeFileName({
       fileBaseName: generatedAttachmentFileBaseName,
       fileExtension: params.fileExtension
     });
 
-    const attachmentFolderFullPath = await this.getAttachmentFolderFullPathForPath({
-      actionContext: params.actionContext,
-      attachmentFileContent: params.downloadedContent,
-      attachmentFileName: generatedAttachmentFileName,
-      attachmentFileStats,
-      notePath: params.noteFilePath
-    });
+    const attachmentFolderFullPath = await this.getAttachmentFolderPath(createSubstitutions(generatedAttachmentFileName));
 
     const generatedAttachmentFileNamePath = join(attachmentFolderFullPath, generatedAttachmentFileName);
     const directory = dirname(generatedAttachmentFileNamePath);

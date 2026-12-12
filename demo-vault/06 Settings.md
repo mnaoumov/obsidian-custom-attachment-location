@@ -19,6 +19,7 @@ Every operation that names or places an attachment has a folder and a file name 
 | Pasted file | `pastedFileAttachmentFolderPath`, `pastedFileAttachmentFileName` | The same, for a pasted file that is not a screenshot, such as one copied in a file manager. |
 | Dropped file | `droppedFileAttachmentFolderPath`, `droppedFileAttachmentFileName` | The same, for a file dropped into a note, a canvas, the file explorer or a base. |
 | Other new attachment | `otherNewAttachmentFolderPath`, `otherNewAttachmentFileName` | The same, for an attachment saved with no paste or drop: another plugin that saves through Obsidian, or a core feature such as the audio recorder. |
+| Downloaded network image | `downloadedNetworkImageAttachmentFolderPath`, `downloadedNetworkImageAttachmentFileName` | The same, for a network image the plugin downloads, from a note body or from a property. `{{propertyName}}` and `{{propertyIndex}}` name where a property image came from. A downloaded image is always named by its template, whatever `attachmentRenameMode` says. |
 | Collect attachments | `shouldRenameCollectedAttachments`, `collectedAttachmentFileName`, `collectedAttachmentFolderPath` | The folder: `attachmentFolderPath`, exactly as collecting has always used it. The name: `{{originalAttachmentFileName}}`, the name the attachment arrived with, and only while `shouldRenameCollectedAttachments` is on. |
 | Note renamed or moved | `renamedAttachmentFileName` | `{{originalAttachmentFileName}}`. There is no folder template: where an attachment goes when its note moves is `Advanced Rename and Delete Handler`'s decision. |
 | Rename attachments command | `manuallyRenamedAttachmentFileName` | `generatedAttachmentFileName`, so the command renames without any setup. There is no folder template, because the command never moves a file. |
@@ -134,6 +135,14 @@ Two things follow:
   - download remote images referenced in a note into the vault.
 - `networkImageDownloadTimeoutInSeconds`
   - how long to wait for each network image download.
+- `propertyImageDownloadsMode`
+  - whether image URLs in the note's properties are downloaded too: `Off` (the default), `All properties` or `Only listed properties`. A single value and every string in a list are read; nested objects are not. A URL is saved only when its response is `image/*`, so a page link such as `source` stays as it is. Each saved URL is replaced with a wikilink without `!`, such as `cover: "[[Movie.jpg]]"`, even when **`Use [[Wikilinks]]`** is off, because Obsidian reads only wikilinks in properties as links. The path inside it follows **New link format**.
+- `propertyImageDownloadsExcludedProperties`
+  - the properties `All properties` leaves alone. Default `source` and `url`.
+- `propertyImageDownloadsIncludedProperties`
+  - the properties `Only listed properties` reads, such as `cover` and `gallery`.
+
+Both kinds of download run when a note is collected. The command **Download network images in current note** runs them on their own, collecting nothing else: it downloads every body image whatever `downloadNetworkImages` says, and the property images `propertyImageDownloadsMode` admits.
 
 ## Original name storage
 

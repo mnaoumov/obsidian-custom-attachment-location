@@ -6,6 +6,11 @@
  */
 export enum NewAttachmentOperation {
   /**
+   * A network image the plugin downloaded: an `![](https://...)` link in a note body, or an image URL in a property.
+   */
+  DownloadedNetworkImage = 'DownloadedNetworkImage',
+
+  /**
    * A file dropped into a note, a canvas, the file explorer or a base.
    */
   DroppedFile = 'DroppedFile',
