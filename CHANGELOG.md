@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 17.6.0
+
+This release has 2 new features and 2 documentation changes. 6 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- Download network images from frontmatter properties (#112)
+- **settings:** link the update notice straight to the repository changelog
+
+### Documentation
+
+- name `Advanced Link Format` by its new name in comments and tests
+- say properties, not frontmatter, in user-facing text
+
 ## 17.5.1
 
 This release has 1 improvement and 4 documentation changes. 11 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
