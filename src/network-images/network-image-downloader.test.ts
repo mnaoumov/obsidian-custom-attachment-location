@@ -8,7 +8,10 @@ import type {
   Vault
 } from 'obsidian';
 
-import { noop } from '@mnaoumov/typescript-lib/function';
+import {
+  noop,
+  noopAsync
+} from '@mnaoumov/typescript-lib/function';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import { requestUrl } from 'obsidian';
 import {
@@ -35,10 +38,14 @@ vi.mock('obsidian', async (importOriginal) => ({
 
 vi.mock('@mnaoumov/obsidian-lib/link', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@mnaoumov/obsidian-lib/link')>()),
-  generateMarkdownLink: vi.fn((params: { readonly targetPathOrFile: TFile }) => `[[${params.targetPathOrFile.path}]]`)
+  generateMarkdownLink: vi.fn((params: GenerateMarkdownLinkParams) => `[[${params.targetPathOrFile.path}]]`)
 }));
 
 const mockRequestUrl = vi.mocked(requestUrl);
+
+interface GenerateMarkdownLinkParams {
+  readonly targetPathOrFile: TFile;
+}
 
 interface TestContext {
   readonly cachedRead: ReturnType<typeof vi.fn<Vault['cachedRead']>>;
@@ -76,9 +83,9 @@ function createContext(): TestContext {
   // which is precisely what the downloader must delegate to rather than reimplement, so the stub only has to be recognizable.
   const generateMarkdownLink = vi.fn<FileManager['generateMarkdownLink']>().mockReturnValue('[generated](../assets/generated.png)');
   const properties: Record<string, unknown> = {};
-  const processFrontMatter = vi.fn<FileManager['processFrontMatter']>().mockImplementation(async (_file, fn) => {
-    await Promise.resolve();
-    fn(properties);
+  const processFrontMatter = vi.fn<FileManager['processFrontMatter']>().mockImplementation(async (_file, mutate) => {
+    await noopAsync();
+    mutate(properties);
   });
   const fileManager = strictProxy<FileManager>({ generateMarkdownLink, processFrontMatter });
 
@@ -431,7 +438,7 @@ describe('NetworkImageDownloader', () => {
     beforeEach(() => {
       context.settings.propertyImageDownloadsMode = PropertyImageDownloadsMode.AllProperties;
       context.getDownloadedImagePath.mockImplementation(async (params) => {
-        await Promise.resolve();
+        await noopAsync();
         return `assets/${params.propertyName ?? 'body'}-${String(params.propertyIndex ?? 0)}.${params.fileExtension}`;
       });
     });
