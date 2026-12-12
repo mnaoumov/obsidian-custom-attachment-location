@@ -49,6 +49,7 @@ const EXPECTED_COMMAND_SWITCH_ROW_NAMES = [
   'Collect attachments in current note',
   'Delete unused attachments in current note',
   'Move attachment to proper folder',
+  'Download network images in current note',
   'Rename attachments in current note',
   'Go to attachment folder',
   'Go to owning note',
@@ -73,6 +74,7 @@ const EXPECTED_OPERATION_PAGE_NAMES = [
   'Pasted file',
   'Dropped file',
   'Other new attachment',
+  'Downloaded network image',
   'Collect attachments',
   'Note renamed or moved',
   'Rename attachments command'
