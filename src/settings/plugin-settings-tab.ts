@@ -1204,6 +1204,12 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
     });
   }
 
+  /**
+   * The folder row and the file name row of one new-attachment operation, each empty meaning the default.
+   *
+   * @param params - The operation and its labels.
+   * @returns The two rows.
+   */
   private getNewAttachmentOperationTemplateItems(params: PluginSettingsTabGetNewAttachmentOperationTemplateItemsParams): SettingDefinitionRender[] {
     const keys = ATTACHMENT_OPERATION_TEMPLATE_KEYS[params.operation];
     return [
@@ -1341,12 +1347,6 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
     ];
   }
 
-  /**
-   * The folder row and the file name row of one new-attachment operation, each empty meaning the default.
-   *
-   * @param params - The operation and its labels.
-   * @returns The two rows.
-   */
   /**
    * The rows of `Property image downloads` (issue #112): the mode, and the property list each list mode reads.
    *
