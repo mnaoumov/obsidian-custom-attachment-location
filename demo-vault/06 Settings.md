@@ -136,7 +136,7 @@ Two things follow:
 - `networkImageDownloadTimeoutInSeconds`
   - how long to wait for each network image download.
 - `propertyImageDownloadsMode`
-  - whether image URLs in the note's properties are downloaded too: `Off` (the default), `All properties` or `Only listed properties`. A single value and every string in a list are read; nested objects are not. A URL is saved only when its response is `image/*`, so a page link such as `source` stays as it is. Each saved URL is replaced with a wikilink without `!`, such as `cover: "[[Movie.jpg]]"`, even when **Use [[Wikilinks]]** is off, because Obsidian reads only wikilinks in properties as links. The path inside it follows **New link format**.
+  - whether image URLs in the note's properties are downloaded too: `Off` (the default), `All properties` or `Only listed properties`. A single value and every string in a list are read; nested objects are not. A URL is saved only when its response is `image/*`, so a page link such as `source` stays as it is. Each saved URL is replaced with a wikilink without `!`, such as `cover: "[[Movie.jpg]]"`, even when **`Use [[Wikilinks]]`** is off, because Obsidian reads only wikilinks in properties as links. The path inside it follows **New link format**.
 - `propertyImageDownloadsExcludedProperties`
   - the properties `All properties` leaves alone. Default `source` and `url`.
 - `propertyImageDownloadsIncludedProperties`

@@ -561,7 +561,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
             const activeFile = this.app.workspace.getActiveFile();
             const noteFilePath = activeFile?.extension === 'md' ? activeFile.path : PREVIEW_EXAMPLE_NOTE_PATH;
             const attachmentFileName = newAttachmentOperation === null || newAttachmentOperation === NewAttachmentOperation.PastedImage
-              || newAttachmentOperation === NewAttachmentOperation.DownloadedNetworkImage
+                || newAttachmentOperation === NewAttachmentOperation.DownloadedNetworkImage
               ? PREVIEW_IMAGE_FILE_NAME
               : PREVIEW_FILE_FILE_NAME;
             invokeAsyncSafely(async () => {

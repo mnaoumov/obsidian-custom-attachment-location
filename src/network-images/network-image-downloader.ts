@@ -431,7 +431,7 @@ export class NetworkImageDownloader {
         continue;
       }
 
-      for (const [index, item] of (value).entries()) {
+      for (const [index, item] of value.entries()) {
         if (typeof item === 'string' && NETWORK_URL_PATTERN.test(item)) {
           urls.push({ propertyIndex: index + 1, propertyName, url: item });
         }
