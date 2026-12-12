@@ -14,6 +14,7 @@ import {
   MoveAttachmentToProperFolderUsedByMultipleNotesMode,
   OrphanAttachmentScanMode,
   PluginSettings,
+  PropertyImageDownloadsMode,
   RenameAttachmentsCreatedByOtherPluginsMode
 } from './plugin-settings.ts';
 
@@ -139,6 +140,32 @@ describe('PluginSettings', () => {
       expect(settings.shouldRenameAttachmentCreatedByPlugin('excalidraw')).toBe(true);
       // An unattributable file is not one of the excluded plugins, so the mode renames it.
       expect(settings.shouldRenameAttachmentCreatedByPlugin(null)).toBe(true);
+    });
+  });
+
+  describe('propertyImageDownloadsMode', () => {
+    it('should be Off by default, excluding the page-link properties for All properties', () => {
+      const settings = new PluginSettings();
+      expect(settings.propertyImageDownloadsMode).toBe(PropertyImageDownloadsMode.Off);
+      expect(settings.propertyImageDownloadsExcludedProperties).toEqual(['source', 'url']);
+      expect(settings.propertyImageDownloadsIncludedProperties).toEqual([]);
+      expect(settings.shouldDownloadImagesFromProperty('cover')).toBe(false);
+    });
+
+    it('should admit every property but the excluded ones in All properties mode', () => {
+      const settings = new PluginSettings();
+      settings.propertyImageDownloadsMode = PropertyImageDownloadsMode.AllProperties;
+      expect(settings.shouldDownloadImagesFromProperty('cover')).toBe(true);
+      expect(settings.shouldDownloadImagesFromProperty('source')).toBe(false);
+      expect(settings.shouldDownloadImagesFromProperty('Source')).toBe(true);
+    });
+
+    it('should admit only the listed properties in Only listed properties mode', () => {
+      const settings = new PluginSettings();
+      settings.propertyImageDownloadsMode = PropertyImageDownloadsMode.OnlyListedProperties;
+      settings.propertyImageDownloadsIncludedProperties = ['cover', 'gallery'];
+      expect(settings.shouldDownloadImagesFromProperty('gallery')).toBe(true);
+      expect(settings.shouldDownloadImagesFromProperty('poster')).toBe(false);
     });
   });
 

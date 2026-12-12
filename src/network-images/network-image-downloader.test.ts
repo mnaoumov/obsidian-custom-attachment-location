@@ -22,12 +22,20 @@ import {
 import type { AttachmentPathManager } from '../attachment-location/attachment-path-manager.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 
-import { PluginSettings } from '../settings/plugin-settings.ts';
+import {
+  PluginSettings,
+  PropertyImageDownloadsMode
+} from '../settings/plugin-settings.ts';
 import { NetworkImageDownloader } from './network-image-downloader.ts';
 
 vi.mock('obsidian', async (importOriginal) => ({
   ...(await importOriginal<typeof import('obsidian')>()),
   requestUrl: vi.fn()
+}));
+
+vi.mock('@mnaoumov/obsidian-lib/link', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@mnaoumov/obsidian-lib/link')>()),
+  generateMarkdownLink: vi.fn((params: { readonly targetPathOrFile: TFile }) => `[[${params.targetPathOrFile.path}]]`)
 }));
 
 const mockRequestUrl = vi.mocked(requestUrl);
@@ -40,6 +48,9 @@ interface TestContext {
   readonly getDownloadedImagePath: ReturnType<typeof vi.fn<AttachmentPathManager['getDownloadedImagePath']>>;
   readonly modify: ReturnType<typeof vi.fn<Vault['modify']>>;
   readonly noteFile: TFile;
+  readonly processFrontMatter: ReturnType<typeof vi.fn<FileManager['processFrontMatter']>>;
+  readonly properties: Record<string, unknown>;
+  readonly read: ReturnType<typeof vi.fn<Vault['read']>>;
   readonly settings: PluginSettings;
 }
 
@@ -52,17 +63,24 @@ function createContext(): TestContext {
   const cachedRead = vi.fn<Vault['cachedRead']>().mockResolvedValue('');
   const createBinary = vi.fn<Vault['createBinary']>().mockImplementation((path: string) => Promise.resolve(strictProxy<TFile>({ path })));
   const modify = vi.fn<Vault['modify']>().mockResolvedValue(undefined);
+  const read = vi.fn<Vault['read']>().mockResolvedValue('');
 
   const vault = strictProxy<Vault>({
     cachedRead,
     createBinary,
-    modify
+    modify,
+    read
   });
 
   // Stands in for Obsidian's own link generation. The real one honors "New link format" / "Use Wikilinks" and escapes the destination,
   // which is precisely what the downloader must delegate to rather than reimplement, so the stub only has to be recognizable.
   const generateMarkdownLink = vi.fn<FileManager['generateMarkdownLink']>().mockReturnValue('[generated](../assets/generated.png)');
-  const fileManager = strictProxy<FileManager>({ generateMarkdownLink });
+  const properties: Record<string, unknown> = {};
+  const processFrontMatter = vi.fn<FileManager['processFrontMatter']>().mockImplementation(async (_file, fn) => {
+    await Promise.resolve();
+    fn(properties);
+  });
+  const fileManager = strictProxy<FileManager>({ generateMarkdownLink, processFrontMatter });
 
   const app = strictProxy<App>({
     fileManager,
@@ -95,6 +113,9 @@ function createContext(): TestContext {
     getDownloadedImagePath,
     modify,
     noteFile,
+    processFrontMatter,
+    properties,
+    read,
     settings
   };
 }
@@ -386,6 +407,188 @@ describe('NetworkImageDownloader', () => {
       });
 
       await expect(downloader.downloadNetworkImagesForNote(context.noteFile)).rejects.toThrow();
+    });
+  });
+
+  describe('property images (issue #112)', () => {
+    const COVER_URL = 'https://example.com/cover.jpg';
+    const GALLERY_URL_1 = 'https://example.com/one.png';
+    const GALLERY_URL_2 = 'https://example.com/two.png';
+
+    function useNote(frontmatterYaml: string, properties: Record<string, unknown>, body = ''): void {
+      context.read.mockResolvedValue(`---\n${frontmatterYaml}\n---\n${body}`);
+      context.cachedRead.mockResolvedValue(`---\n${frontmatterYaml}\n---\n${body}`);
+      Object.assign(context.properties, properties);
+    }
+
+    function respondWithImage(): void {
+      mockRequestUrl.mockResolvedValue(createResponse({
+        arrayBuffer: toArrayBuffer([0xFF, 0xD8, 0xFF]),
+        headers: { 'content-type': 'image/jpeg; charset=binary' }
+      }));
+    }
+
+    beforeEach(() => {
+      context.settings.propertyImageDownloadsMode = PropertyImageDownloadsMode.AllProperties;
+      context.getDownloadedImagePath.mockImplementation(async (params) => {
+        await Promise.resolve();
+        return `assets/${params.propertyName ?? 'body'}-${String(params.propertyIndex ?? 0)}.${params.fileExtension}`;
+      });
+    });
+
+    it('should read no property while the mode is Off', async () => {
+      context.settings.propertyImageDownloadsMode = PropertyImageDownloadsMode.Off;
+      useNote(`cover: ${COVER_URL}`, { cover: COVER_URL });
+
+      await context.downloader.downloadNetworkImagesForNote(context.noteFile);
+
+      expect(context.read).not.toHaveBeenCalled();
+      expect(mockRequestUrl).not.toHaveBeenCalled();
+    });
+
+    it('should download a single value and a list, and put a wikilink in place of each URL', async () => {
+      context.settings.downloadNetworkImages = false;
+      useNote(
+        `cover: ${COVER_URL}\ngallery:\n  - ${GALLERY_URL_1}\n  - ${GALLERY_URL_2}\ntitle: Movie`,
+        { cover: COVER_URL, gallery: [GALLERY_URL_1, GALLERY_URL_2], title: 'Movie' }
+      );
+      respondWithImage();
+
+      await context.downloader.downloadNetworkImagesForNote(context.noteFile);
+
+      expect(context.getDownloadedImagePath.mock.calls.map(([params]) => [params.propertyName, params.propertyIndex, params.fileName])).toEqual([
+        ['cover', undefined, 'cover'],
+        ['gallery', 1, 'one'],
+        ['gallery', 2, 'two']
+      ]);
+      expect(context.properties).toEqual({
+        cover: '[[assets/cover-0.jpg]]',
+        gallery: ['[[assets/gallery-1.jpg]]', '[[assets/gallery-2.jpg]]'],
+        title: 'Movie'
+      });
+      expect(context.processFrontMatter).toHaveBeenCalledOnce();
+    });
+
+    it('should leave excluded properties alone in All properties mode', async () => {
+      useNote(`source: ${COVER_URL}\nurl: ${COVER_URL}`, { source: COVER_URL, url: COVER_URL });
+
+      await context.downloader.downloadNetworkImagesForNote(context.noteFile);
+
+      expect(mockRequestUrl).not.toHaveBeenCalled();
+      expect(context.processFrontMatter).not.toHaveBeenCalled();
+    });
+
+    it('should read only the listed properties in Only listed properties mode', async () => {
+      context.settings.propertyImageDownloadsMode = PropertyImageDownloadsMode.OnlyListedProperties;
+      context.settings.propertyImageDownloadsIncludedProperties = ['cover'];
+      useNote(`cover: ${COVER_URL}\nposter: ${GALLERY_URL_1}`, { cover: COVER_URL, poster: GALLERY_URL_1 });
+      respondWithImage();
+
+      await context.downloader.downloadNetworkImagesForNote(context.noteFile);
+
+      expect(mockRequestUrl).toHaveBeenCalledOnce();
+      expect(context.properties).toEqual({ cover: '[[assets/cover-0.jpg]]', poster: GALLERY_URL_1 });
+    });
+
+    it('should keep a URL whose response is not an image, and count it as failed', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(noop);
+      useNote(`cover: ${COVER_URL}`, { cover: COVER_URL });
+      mockRequestUrl.mockResolvedValue(createResponse({ headers: { 'content-type': 'text/html' } }));
+
+      const result = await context.downloader.downloadNetworkImagesInNote(context.noteFile);
+
+      expect(result).toEqual({ downloadedCount: 0, failedCount: 1 });
+      expect(context.createBinary).not.toHaveBeenCalled();
+      expect(context.processFrontMatter).not.toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('cover'), expect.any(Error));
+      warnSpy.mockRestore();
+    });
+
+    it('should keep a URL that has no Content-Type at all', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(noop);
+      useNote(`cover: ${COVER_URL}`, { cover: COVER_URL });
+      mockRequestUrl.mockResolvedValue(createResponse({}));
+
+      const result = await context.downloader.downloadNetworkImagesInNote(context.noteFile);
+
+      expect(result).toEqual({ downloadedCount: 0, failedCount: 1 });
+      warnSpy.mockRestore();
+    });
+
+    it('should skip values that are not network URLs, nested objects and non-string list items', async () => {
+      useNote(
+        'title: Movie\nlocal: "[[cover.jpg]]"\ncount: 3\nmeta:\n  image: x\ntags:\n  - 1\n  - movie',
+        { count: 3, local: '[[cover.jpg]]', meta: { image: 'x' }, tags: [1, 'movie'], title: 'Movie' }
+      );
+
+      await context.downloader.downloadNetworkImagesForNote(context.noteFile);
+
+      expect(mockRequestUrl).not.toHaveBeenCalled();
+      expect(context.processFrontMatter).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing for a note without properties', async () => {
+      context.read.mockResolvedValue('just a body');
+
+      await context.downloader.downloadNetworkImagesForNote(context.noteFile);
+
+      expect(mockRequestUrl).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing when the properties are not a mapping', async () => {
+      useNote('- a\n- b', {});
+
+      await context.downloader.downloadNetworkImagesForNote(context.noteFile);
+
+      expect(mockRequestUrl).not.toHaveBeenCalled();
+    });
+
+    it('should warn and do nothing when the properties are not valid YAML', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(noop);
+      useNote('cover: [unclosed', {});
+
+      await context.downloader.downloadNetworkImagesForNote(context.noteFile);
+
+      expect(mockRequestUrl).not.toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('not valid YAML'), expect.anything());
+      warnSpy.mockRestore();
+    });
+
+    it('should not overwrite a property that changed while the download ran', async () => {
+      useNote(
+        `cover: ${COVER_URL}\ngallery:\n  - ${GALLERY_URL_1}`,
+        { cover: 'edited by hand', gallery: ['edited too'] }
+      );
+      respondWithImage();
+
+      await context.downloader.downloadNetworkImagesForNote(context.noteFile);
+
+      expect(context.properties).toEqual({ cover: 'edited by hand', gallery: ['edited too'] });
+    });
+
+    it('should download body and property images in the command, whatever Download network images says', async () => {
+      context.settings.downloadNetworkImages = false;
+      useNote(`cover: ${COVER_URL}`, { cover: COVER_URL }, '![pic](https://example.com/pic.png)');
+      respondWithImage();
+
+      const result = await context.downloader.downloadNetworkImagesInNote(context.noteFile);
+
+      expect(result).toEqual({ downloadedCount: 2, failedCount: 0 });
+      expect(context.modify).toHaveBeenCalledOnce();
+      expect(context.properties).toEqual({ cover: '[[assets/cover-0.jpg]]' });
+    });
+
+    it('should count a failed body image in the command', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(noop);
+      context.settings.propertyImageDownloadsMode = PropertyImageDownloadsMode.Off;
+      context.cachedRead.mockResolvedValue('![pic](https://example.com/pic.png)');
+      mockRequestUrl.mockResolvedValue(createResponse({ status: 500 }));
+
+      const result = await context.downloader.downloadNetworkImagesInNote(context.noteFile);
+
+      expect(result).toEqual({ downloadedCount: 0, failedCount: 1 });
+      expect(context.read).not.toHaveBeenCalled();
+      warnSpy.mockRestore();
     });
   });
 });
