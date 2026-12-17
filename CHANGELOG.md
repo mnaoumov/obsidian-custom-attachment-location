@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 17.6.1
+
+This release makes the plugin start faster. 4 maintenance commits (tests, dependencies, lint) are not listed.
+
+### Improved
+
+- Faster startup when original-name synchronization is off: the plugin no longer walks the whole vault looking for its history folder at every start (#113)
+- Faster startup: the syntax highlighting the settings tab uses (Obsidian's Prism, about 135 ms to load) is now set up after the workspace is ready instead of during plugin load (#114)
+
+### Fixed
+
+- Disabling the plugin while that syntax highlighting is still loading no longer reports an error
+
 ## 17.6.0
 
 This release has 2 new features and 2 documentation changes. 6 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
