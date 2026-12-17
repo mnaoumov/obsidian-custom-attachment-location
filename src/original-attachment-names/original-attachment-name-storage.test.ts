@@ -662,6 +662,47 @@ it('walks past a folder that disappears while it looks for moved history on disk
   expect(component.transportRoots).toContain(MOVED_LEGACY_ROOT);
 });
 
+async function disableSyncAndRemoveLegacyFolder(): Promise<void> {
+  // The documented way to stop synchronizing: disable it on the device, then delete the history folders.
+  await publishOwnLegacyHistory();
+  const component = await createComponent();
+  await component.setSyncEnabled(false);
+  await app.vault.adapter.rmdir(LEGACY_PLUGIN_DATA_FOLDER, true);
+}
+
+it('does not walk the vault at load when synchronization is off and its history folder was removed', async () => {
+  await disableSyncAndRemoveLegacyFolder();
+  const list = vi.spyOn(app.vault.adapter, 'list');
+  const reloaded = await createComponent();
+  expect(list).not.toHaveBeenCalledWith('');
+  expect(reloaded.isSyncEnabled).toBe(false);
+  expect(reloaded.get('assets/alpha.pdf')).toBe('arrival.pdf');
+  expect(await app.vault.adapter.exists(LEGACY_PLUGIN_DATA_FOLDER)).toBe(false);
+});
+
+it('still follows, with synchronization off, history moved into a folder the vault index holds', async () => {
+  await publishOwnLegacyHistory();
+  const component = await createComponent();
+  await component.setSyncEnabled(false);
+  await moveFolder(LEGACY_PLUGIN_DATA_FOLDER, MOVED_LEGACY);
+  const reloaded = await createComponent();
+  expect(reloaded.transportRoots).toContain(MOVED_LEGACY_ROOT);
+});
+
+it('follows, once synchronization is enabled again, history moved into a folder the vault index hides', async () => {
+  await publishOwnLegacyHistory();
+  const component = await createComponent();
+  await component.setSyncEnabled(false);
+  await moveFolderOutsideIndex(LEGACY_PLUGIN_DATA_FOLDER, MOVED_LEGACY);
+  const reloaded = await createComponent();
+  // Loading with synchronization off reads only the index.
+  expect(reloaded.transportRoots).not.toContain(MOVED_LEGACY_ROOT);
+  await reloaded.setSyncEnabled(true);
+  expect(reloaded.transportRoots).toContain(MOVED_LEGACY_ROOT);
+  expect(reloaded.get('assets/alpha.pdf')).toBe('arrival.pdf');
+  expect(await app.vault.adapter.exists(LEGACY_PLUGIN_DATA_FOLDER)).toBe(false);
+});
+
 it('follows no folder when the history is found in more than one', async () => {
   await publishOwnLegacyHistory();
   await moveFolder(LEGACY_PLUGIN_DATA_FOLDER, MOVED_LEGACY);
