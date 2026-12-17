@@ -1154,12 +1154,13 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
    * store. A device that is still undecided joins an earlier version's history as soon as the vault holds it, and
    * otherwise uses the new default folder. It is fixed when synchronization is first enabled.
    *
-   * @param shouldScanFileSystemForNewDevice - Whether an undecided device looks for moved history through the file
+   * @param shouldScanFileSystem - Whether a device with synchronization off looks for moved history through the file
    *   system, which finds folders the vault index hides but costs a walk of the whole vault. Loading uses the index;
-   *   enabling synchronization, which fixes the anchor for good, scans.
+   *   enabling synchronization, which fixes the anchor for good, scans. A device with synchronization on always scans,
+   *   because it is about to write at its anchor.
    * @returns The anchor folder.
    */
-  private async resolveAnchorFolder(shouldScanFileSystemForNewDevice: boolean): Promise<string> {
+  private async resolveAnchorFolder(shouldScanFileSystem: boolean): Promise<string> {
     const local = ensureNonNullable(this.local);
     const adapter = this.app.vault.adapter;
     const stored = await local.get(ANCHOR_FOLDER_KEY);
@@ -1175,14 +1176,17 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
       /*
        * The anchor's history is gone from where this device left it. When it is in exactly one other folder, the
        * user moved it (or a folder above it), here or on another device, so follow it. Writing at the old anchor
-       * would recreate it and split the history in two. The file system is scanned, because plugin data is usually
-       * moved into a folder that an exclusion plugin hides from the vault index. While the history found last time
-       * is still where it was, only its records are read again, so a paused device does not walk the vault on every
-       * flush.
+       * would recreate it and split the history in two. While synchronization is on, the file system is scanned,
+       * because plugin data is usually moved into a folder that an exclusion plugin hides from the vault index. With
+       * synchronization off nothing is written at the anchor, so loading reads only the index: a device whose
+       * synchronized folders were removed (the documented way to stop synchronizing) never gets them back, and would
+       * otherwise walk the whole vault at every start. Enabling synchronization scans. While the history found last
+       * time is still where it was, only its records are read again, so a paused device does not walk the vault on
+       * every flush.
        */
       const moved = previousBlock !== undefined && await adapter.exists(getOriginalNameTransportRoot(previousBlock))
         ? { canOpen: await this.canOpenAnchor(previousBlock, await this.readRelocationRecords(previousBlock)), folder: previousBlock }
-        : await this.findAnchorElsewhere(stored, true);
+        : await this.findAnchorElsewhere(stored, shouldScanFileSystem || this.syncEnabled);
       if (moved === null) {
         return stored;
       }
@@ -1202,7 +1206,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
       return DEFAULT_PLUGIN_DATA_FOLDER;
     }
     // A new device joins history that another device moved out of the default folders.
-    const discovered = await this.findAnchorElsewhere(DEFAULT_PLUGIN_DATA_FOLDER, shouldScanFileSystemForNewDevice);
+    const discovered = await this.findAnchorElsewhere(DEFAULT_PLUGIN_DATA_FOLDER, shouldScanFileSystem);
     if (discovered?.canOpen) {
       await local.set(ANCHOR_FOLDER_KEY, discovered.folder);
       return discovered.folder;
