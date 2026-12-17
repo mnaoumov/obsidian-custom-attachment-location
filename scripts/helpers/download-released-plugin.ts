@@ -145,7 +145,7 @@ async function readCachedAsset(cacheFolderPath: string, assetName: string, param
   const url = `https://github.com/${params.repo}/releases/download/${params.version}/${assetName}`;
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Could not download ${url}: ${response.status.toString()} ${response.statusText}`);
+    throw new Error(`Could not download ${url}: ${String(response.status)} ${response.statusText}`);
   }
 
   const content = await response.text();

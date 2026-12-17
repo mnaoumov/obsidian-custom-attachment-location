@@ -34,7 +34,7 @@ describe('inserted attachment link text', () => {
           throw new Error('Plugin settings not loaded');
         }
         const previous = { ...component.settings };
-        const stamp = Date.now().toString();
+        const stamp = String(Date.now());
         const folder = `inserted-link-${stamp}`;
         await app.vault.createFolder(folder);
         const note = await app.vault.create(`${folder}/note.md`, '');
@@ -96,7 +96,7 @@ describe('inserted attachment link text', () => {
           for (const name of ['report', '300', '1920x1080', 'a|b]c[d#e^f']) {
             const file = await app.saveAttachment(name, 'pdf', new TextEncoder().encode('%PDF-1.4').buffer);
             links.push(app.fileManager.generateMarkdownLink(file, note.path));
-            await app.vault.rename(file, `${folder}/later-${links.length.toString()}.pdf`);
+            await app.vault.rename(file, `${folder}/later-${String(links.length)}.pdf`);
             laterLinks.push(app.fileManager.generateMarkdownLink(file, note.path));
           }
           await component.editAndSave((settings) => {

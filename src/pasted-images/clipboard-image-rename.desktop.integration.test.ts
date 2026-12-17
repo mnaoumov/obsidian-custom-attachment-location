@@ -95,7 +95,7 @@ describe('Clipboard-inserted image is renamed in "Only pasted images" mode (issu
         });
 
         try {
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const note = await app.vault.create(`clip-note-${stamp}.md`, '');
           const leaf = app.workspace.getLeaf(false);
           await leaf.openFile(note);

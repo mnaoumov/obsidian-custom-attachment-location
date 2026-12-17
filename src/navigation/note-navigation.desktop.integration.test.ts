@@ -78,7 +78,7 @@ describe('Navigation between a note and its attachments', () => {
         });
 
         try {
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const noteBaseName = `NavNote-${stamp}`;
           const notePath = `${noteBaseName}.md`;
           const attachmentFolderPath = `_/${noteBaseName}`;

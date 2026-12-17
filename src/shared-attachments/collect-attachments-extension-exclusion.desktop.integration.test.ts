@@ -89,7 +89,7 @@ describe('Collect attachments — exclude attachment extensions from the multipl
             settings.excludeExtensionsFromMultipleNotesCheck = excludeExtensions;
           });
 
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const attachmentPath = `shared-${stamp}.${attachmentExtension}`;
           const firstNotePath = `first-note-${stamp}.md`;
           const secondNotePath = `second-note-${stamp}.md`;

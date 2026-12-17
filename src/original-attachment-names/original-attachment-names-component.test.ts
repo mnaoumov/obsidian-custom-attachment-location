@@ -459,7 +459,7 @@ describe('OriginalAttachmentNamesComponent', () => {
 
     it('compacts published history without turning transport deletion or rename into attachment records', async () => {
       for (let index = 0; index < 100; index++) {
-        component.set(`assets/${index.toString()}.pdf`, 'arrival.pdf');
+        component.set(`assets/${String(index)}.pdf`, 'arrival.pdf');
       }
       const compact = vi.spyOn(SharedDataStore.prototype, 'compact');
       await component.flush();

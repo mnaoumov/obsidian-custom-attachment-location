@@ -112,7 +112,7 @@ describe('Deduplicate identical attachments (discussion #96)', () => {
         const collectAttachmentsInAbstractFiles = foundCollect as CollectAttachmentsInAbstractFilesFunction;
 
         const priorSettings = { ...settingsComponent.settings };
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const sharedFolderPath = `dd-shared-${stamp}`;
         const createdPaths: string[] = [];
 

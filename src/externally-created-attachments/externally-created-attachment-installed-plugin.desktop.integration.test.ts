@@ -93,7 +93,7 @@ describe('An attachment written by a plugin Obsidian itself loaded (issue #77)',
           renameAttachmentsCreatedByOtherPluginsMode: settingsComponent.settings.renameAttachmentsCreatedByOtherPluginsMode
         };
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const pluginFolder = `${app.vault.configDir}/plugins/${pluginId}`;
         const createdPaths: string[] = [];
 

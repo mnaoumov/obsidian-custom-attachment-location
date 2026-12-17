@@ -75,7 +75,7 @@ describe('Collect attachments — raw path safety net (issue #46)', () => {
             settings.shouldSkipCollectingAttachmentsReferencedByRawPath = shouldSkip;
           });
 
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const imgPath = `img-${stamp}.png`;
           const activeNotePath = `active-${stamp}.md`;
           const rawNotePath = `raw-${stamp}.md`;

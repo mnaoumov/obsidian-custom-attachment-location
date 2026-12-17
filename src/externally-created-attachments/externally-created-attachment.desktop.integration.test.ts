@@ -161,7 +161,7 @@ describe('Attachments created by other plugins (issue #59)', () => {
 
         // The vault's link format is shared state too, and the relative scenario changes it.
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         step('apply the scenario settings');
         await settingsComponent.editAndSave((settings) => {
           // The enum's values ARE the display strings; this code runs inside Obsidian and cannot import them.

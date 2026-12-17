@@ -126,7 +126,7 @@ describe('A drawing marked by its excalidraw-plugin property is an attachment (i
         const priorFolderPath = settingsComponent.settings.attachmentFolderPath;
         const priorUnitFolderPaths = settingsComponent.settings.attachmentUnitFolderPaths;
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const noteName = `epu-note-${stamp}`;
         const notePath = `${noteName}.md`;
         const rootFolderPath = 'epu-assets';

@@ -51,7 +51,7 @@ describe('Custom tokens saved without the settings tab', () => {
         const settingsComponent = foundSettingsComponent;
         const prior = { ...settingsComponent.settings };
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const notePath = `cts-note-${stamp}.md`;
 
         try {

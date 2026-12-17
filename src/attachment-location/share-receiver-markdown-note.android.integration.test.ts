@@ -30,7 +30,7 @@ describe('a Markdown note shared through the share sheet', () => {
           throw new Error('Plugin settings not loaded');
         }
         const previous = { ...component.settings };
-        const stamp = Date.now().toString();
+        const stamp = String(Date.now());
         const folder = `markdown-share-${stamp}`;
         const noteName = `Shared note ${stamp}.md`;
         await app.vault.createFolder(folder);

@@ -102,7 +102,7 @@ async function runExternalMove(): Promise<ExternalMoveResult> {
       }
 
       const prior = { ...settingsComponent.settings };
-      const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+      const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
       const rootFolderPath = `_ExternalMove-${stamp}`;
       const oldNotePath = `${rootFolderPath}/note.md`;
       const newFolderPath = `${rootFolderPath}/New`;

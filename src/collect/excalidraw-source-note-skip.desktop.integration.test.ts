@@ -147,7 +147,7 @@ describe('A .excalidraw.md is never swept as a note, and is still collected from
         const priorApiRef = holder.apiRef;
 
         async function runPhase(shouldTreatDrawingAsAttachment: boolean, label: string): Promise<PhaseResult> {
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const drawingPath = `esn-${label}-drawing-${stamp}.excalidraw.md`;
 
           try {

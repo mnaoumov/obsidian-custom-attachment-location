@@ -118,7 +118,7 @@ describe('Property image downloads (issue #112)', () => {
           // Absolute paths make the written links predictable whatever else the vault holds.
           await useVaultConfig({ values: { newLinkFormat: 'absolute', useMarkdownLinks: true } });
 
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const folderPath = `Clippings ${stamp}`;
           const notePath = `${folderPath}/movie.md`;
 

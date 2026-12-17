@@ -35,7 +35,7 @@ describe('sidecar attachment groups', () => {
           throw new Error('Sidecar settings not loaded');
         }
         const previous = { ...settingsComponent.settings };
-        const folder = `sidecars-${Date.now().toString()}`;
+        const folder = `sidecars-${String(Date.now())}`;
         await app.vault.createFolder(folder);
         const note = await app.vault.create(`${folder}/note.md`, '');
         const leaf = app.workspace.getLeaf(true);

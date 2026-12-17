@@ -148,7 +148,7 @@ describe('An image pasted into an Excalidraw drawing (issue #65)', () => {
           renameAttachmentsCreatedByOtherPluginsMode: settingsComponent.settings.renameAttachmentsCreatedByOtherPluginsMode
         };
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const folderPath = `pasted-into-drawing-${stamp}`;
         const pathsBeforeSuite = new Set(app.vault.getAllLoadedFiles().map((file) => file.path));
 

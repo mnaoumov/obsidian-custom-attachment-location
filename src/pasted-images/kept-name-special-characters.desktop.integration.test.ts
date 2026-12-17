@@ -67,7 +67,7 @@ describe('special characters in a kept attachment name', () => {
         }
 
         const prior = { ...settingsComponent.settings };
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
 
         try {
           await settingsComponent.editAndSave((settings) => {

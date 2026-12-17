@@ -80,7 +80,7 @@ describe('Scoping the foreign-attachment rename to named plugins (issue #77)', (
           renameAttachmentsCreatedByOtherPluginsMode: settingsComponent.settings.renameAttachmentsCreatedByOtherPluginsMode
         };
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         await settingsComponent.editAndSave((settings) => {
           settings.renameAttachmentsCreatedByOtherPluginsMode = renameMode;
           settings.otherPluginIdsForAttachmentRename = listed;

@@ -107,7 +107,7 @@ describe('The plugin API resolves attachment paths with this plugin\'s template'
         }
 
         const priorFolderPath = settingsComponent.settings.attachmentFolderPath;
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const notePath = `api-path-${stamp}.md`;
 
         const questions: ResolverParams[] = [

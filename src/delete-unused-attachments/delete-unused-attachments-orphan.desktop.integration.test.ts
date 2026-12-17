@@ -99,7 +99,7 @@ describe('Delete unused attachments in entire vault, for attachments no note own
         const priorScanMode = settingsComponent.settings.orphanAttachmentScanMode;
         const priorScanPaths = [...settingsComponent.settings.orphanAttachmentScanPaths];
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const rootFolder = `duo-assets-${stamp}`;
         // Named after a note that does NOT exist. That is the whole scenario: the note was deleted and
         // its attachment folder was left behind.

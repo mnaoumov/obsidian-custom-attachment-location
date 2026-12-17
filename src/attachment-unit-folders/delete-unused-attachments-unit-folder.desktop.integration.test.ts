@@ -168,7 +168,7 @@ describe('Delete unused attachments in entire vault, attachment unit folders (is
         const priorUnitFolderPaths = settings.attachmentUnitFolderPaths;
         const priorApiRef = holder.apiRef;
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const noteName = `duf-note-${stamp}`;
         const notePath = `${noteName}.md`;
         const attachmentFolderPath = `duf-assets/${noteName}`;

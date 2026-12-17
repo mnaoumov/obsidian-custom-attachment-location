@@ -37,7 +37,7 @@ describe('Shared original attachment names', () => {
           return getter();
         }
         const wasSyncEnabled = storage().isSyncEnabled;
-        const stamp = Date.now().toString();
+        const stamp = String(Date.now());
         const arrivalName = `arrival-${stamp}.pdf`;
         const renamedPath = `shared-renamed-${stamp}.pdf`;
         const note = await app.vault.create(`shared-store-${stamp}.md`, '');

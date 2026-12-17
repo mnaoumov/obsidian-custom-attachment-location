@@ -186,7 +186,7 @@ describe('The published API answers per note, which the getConfig patch cannot',
           }
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const openNoteBaseName = `api-open-${stamp}`;
         const closedNoteBaseName = `api-closed-${stamp}`;
         const imageFileName = `api-img-${stamp}.png`;

@@ -34,7 +34,7 @@ describe('sidecars shared through the share sheet', () => {
           throw new Error('Plugin settings not loaded');
         }
         const previous = { ...component.settings };
-        const folder = `sidecar-share-${Date.now().toString()}`;
+        const folder = `sidecar-share-${String(Date.now())}`;
         await app.vault.createFolder(folder);
         const note = await app.vault.create(`${folder}/note.md`, '');
         // Only the companion's name is taken, so core alone would save `renamed 1.html` beside `renamed.html.p7s`.

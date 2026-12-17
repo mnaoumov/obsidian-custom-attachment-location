@@ -1062,7 +1062,7 @@ describe('UnusedAttachmentsRemover', () => {
     it('should cap the list and summarize the rest', async () => {
       // Vault-wide this dialog can be handed thousands of paths; an unbounded list is a wall the user
       // scrolls past rather than a safety check.
-      const many = Array.from({ length: 60 }, (_unused, index) => createFile(`${ATTACHMENT_FOLDER_PATH}/many-${index.toString().padStart(2, '0')}.png`));
+      const many = Array.from({ length: 60 }, (_unused, index) => createFile(`${ATTACHMENT_FOLDER_PATH}/many-${String(index).padStart(2, '0')}.png`));
       vi.spyOn(Vault, 'recurseChildren').mockImplementation((_root, callback) => {
         for (const file of many) {
           callback(file);

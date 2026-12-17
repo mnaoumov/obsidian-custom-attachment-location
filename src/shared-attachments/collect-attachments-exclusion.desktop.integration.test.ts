@@ -77,7 +77,7 @@ describe('Collect attachments — exclude notes from the multiple-notes check (i
             settings.excludePathsFromMultipleNotesCheck = exclude;
           });
 
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const imgPath = `img-${stamp}.png`;
           const realNotePath = `real-note-${stamp}.md`;
           const excalidrawNotePath = `drawing-${stamp}.excalidraw.md`;

@@ -67,7 +67,7 @@ export const fr = {
         displayText: 'Aucun'
       },
       onlyPastedImages: {
-        description: 'seules les images collées sont renommées. S\'applique uniquement lorsque le contenu d\'image PNG est collé directement depuis le presse-papiers. Typiquement, pour coller des captures d\'\u{E9}cran.',
+        description: 'seules les images collées sont renommées. S\'applique uniquement lorsque le contenu d\'image PNG est collé directement depuis le presse-papiers. Typiquement, pour coller des captures d\'écran.',
         displayText: 'Images collées uniquement'
       }
     },

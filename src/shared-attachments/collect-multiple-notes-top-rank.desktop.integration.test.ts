@@ -193,7 +193,7 @@ describe('The shared-attachment dialog lists only the top-ranked notes (issue #7
           });
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const imagePath = `tr-img-${stamp}.png`;
         const firstPlainStem = `tr-plain-a-${stamp}`;
         const secondPlainStem = `tr-plain-b-${stamp}`;

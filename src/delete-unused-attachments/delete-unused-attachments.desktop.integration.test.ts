@@ -56,7 +56,7 @@ describe('Delete unused attachments (issue #23)', () => {
   it('trashes only the genuinely-unused attachment, keeping referenced and shared ones', async () => {
     const result = await evalInObsidian({
       async callback({ app }): Promise<ProbeResult> {
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const folderPath = `assets/note-${stamp}`;
         const notePath = `note-${stamp}.md`;
         const otherNotePath = `other-${stamp}.md`;

@@ -198,7 +198,7 @@ describe('An unambiguous collect stays quiet when the winning note already holds
           });
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const firstNotePath = `wh-first-${stamp}.md`;
         const secondNotePath = `wh-second-${stamp}.md`;
         const attachmentFolderPath = `assets/wh-first-${stamp}`;

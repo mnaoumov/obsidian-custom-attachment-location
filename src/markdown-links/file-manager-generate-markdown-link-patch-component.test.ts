@@ -294,7 +294,7 @@ describe('FileManagerGenerateMarkdownLinkPatchComponent', () => {
 
     // Like `Advanced Link Format`: it builds the link itself from the alias it is handed, and never calls the method below it.
     function installReplacingPatch(): void {
-      fileManager.generateMarkdownLink = (file: TFile, _sourcePath: string, _subpath?: string, alias?: string): string => `[${alias ?? file.name}](<./${file.path}>)`;
+      fileManager.generateMarkdownLink = (file: TFile, _sourcePath: string, _subpath?: string, alias: string = file.name): string => `[${alias}](<./${file.path}>)`;
     }
 
     it('hides the inserted link text until a paste puts this patch back on top', () => {

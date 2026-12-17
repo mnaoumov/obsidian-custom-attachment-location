@@ -161,7 +161,7 @@ describe('Collect deletes the folder an attachment unit folder was carried out o
         const priorUnitFolderPaths = settings.attachmentUnitFolderPaths;
         const priorApiRef = holder.apiRef;
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const sourceFolderPath = `uf-source-${stamp}`;
         const unitFolderPath = `${sourceFolderPath}/page_files`;
         const linkedPath = `${unitFolderPath}/logo.png`;

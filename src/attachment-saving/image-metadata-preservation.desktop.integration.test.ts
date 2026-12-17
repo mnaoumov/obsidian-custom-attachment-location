@@ -274,7 +274,7 @@ describe('Image metadata is preserved across the JPEG conversion (issue #55)', (
           const sourceBuffer = createJpegWithExif();
           const source = readExif(new Uint8Array(sourceBuffer));
 
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const note = await app.vault.create(`exif-note-${stamp}.md`, '');
           const leaf = app.workspace.getLeaf(false);
           await leaf.openFile(note);

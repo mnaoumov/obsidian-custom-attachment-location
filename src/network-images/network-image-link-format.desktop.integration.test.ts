@@ -107,7 +107,7 @@ describe('Network image link format (issue #50)', () => {
           // The exact configuration from the report: markdown links, relative to the note.
           await useVaultConfig({ values: { newLinkFormat: 'relative', useMarkdownLinks: true } });
 
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const folderPath = `Research Notes ${stamp}`;
           const notePath = `${folderPath}/article.md`;
 

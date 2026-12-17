@@ -54,7 +54,7 @@ describe('Rename attachments in current note', () => {
           return typeof value === 'object' && record !== null && typeof record['manuallyRenamedAttachmentFileName'] === 'string';
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const settingsComponent = findSettingsComponent(app.plugins.getPlugin(pluginId), isRenameSettings);
         if (!settingsComponent) {
           return { isCommandOffered: false, noteContent: '', paths: [], probesFound: false, stamp };

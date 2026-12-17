@@ -81,7 +81,7 @@ async function runPhase(phase: Phase): Promise<PhaseResult> {
       }
 
       const prior = { ...settingsComponent.settings };
-      const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+      const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
       const noteStem = `auto-${phaseName}-${stamp}`;
       const notePath = `${noteStem}.md`;
       const noteFolderPath = `${attachmentFolderRoot}/${noteStem}`;

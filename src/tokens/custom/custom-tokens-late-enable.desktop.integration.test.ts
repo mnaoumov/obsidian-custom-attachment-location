@@ -85,7 +85,7 @@ describe('Custom tokens on an enable after layout-ready', () => {
         const dataPath = `${app.vault.configDir}/plugins/${pluginId}/data.json`;
         const originalData = await adapter.read(dataPath);
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const rootFolder = `late-enable-${stamp}`;
         const notePath = `${rootFolder}/Note ${stamp}.md`;
         const tokenValue = `late-token-${stamp}`;

@@ -115,7 +115,7 @@ describe('Collect attachments honors a destination of its own (issue #78)', () =
             settings.collectedAttachmentFolderPath = collectedTemplate;
           });
 
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const noteBaseName = `cd-${label}-${stamp}`;
           const notePath = `${noteBaseName}.md`;
           const imageFileName = `cd-img-${label}-${stamp}.png`;

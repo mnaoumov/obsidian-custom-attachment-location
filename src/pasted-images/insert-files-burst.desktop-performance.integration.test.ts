@@ -188,7 +188,7 @@ describe('Inserting a batch of attachments', () => {
         const nodePath = require('node:path') as PathModuleLike;
         const sourceFolder = await fsPromises.mkdtemp(nodePath.join(os.tmpdir(), 'insert-burst-'));
 
-        const stamp = Date.now().toString();
+        const stamp = String(Date.now());
         const note = await app.vault.create(`insert-burst-${stamp}.md`, '');
         const leaf = app.workspace.getLeaf(true);
         try {

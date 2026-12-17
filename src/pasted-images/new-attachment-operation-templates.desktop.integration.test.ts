@@ -100,7 +100,7 @@ describe('Per-operation templates for new attachments', () => {
         const nodePath = require('node:path') as PathModuleLike;
         const adapterUnknown: unknown = app.vault.adapter;
         const fsPromises = (adapterUnknown as AdapterWithFsPromises).fsPromises;
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const sourceFolderPath = nodePath.join(os.tmpdir(), `custom-attachment-location-operation-source-${stamp}`);
         await fsPromises.mkdir(sourceFolderPath, { recursive: true });
 

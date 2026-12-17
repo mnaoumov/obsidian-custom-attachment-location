@@ -182,7 +182,7 @@ describe('Note priorities decide which note owns a shared attachment (issue #57)
          * by the longest match rather than by a bare suffix.
          */
         async function runPhase(notePriorities: readonly string[]): Promise<PhaseResult> {
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const imagePath = `np-img-${stamp}.png`;
           const plainNotePath = `np-note-${stamp}.md`;
           const drawingNotePath = `np-drawing-${stamp}.excalidraw.md`;

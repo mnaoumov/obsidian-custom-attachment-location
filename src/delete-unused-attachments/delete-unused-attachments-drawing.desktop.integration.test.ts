@@ -41,7 +41,7 @@ describe('Delete unused attachments keeps what a drawing shows', () => {
   it('keeps an image only a drawing embeds, compressed or commented out, through its backlink', async () => {
     const result = await evalInObsidian({
       async callback({ app }): Promise<ProbeResult> {
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const folderPath = `assets/note-${stamp}`;
         const notePath = `note-${stamp}.md`;
         const commentedPath = `${folderPath}/commented-${stamp}.png`;

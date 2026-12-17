@@ -85,7 +85,7 @@ describe('Collect plan for a folder run', () => {
         const priorCollectedFolderPath = settingsComponent.settings.collectedAttachmentFolderPath;
         const wasRenamingCollectedAttachments = settingsComponent.settings.shouldRenameCollectedAttachments;
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const folderPath = `cp-${stamp}`;
         const imageFileName = `cp-img-${stamp}.png`;
         const imagePath = `${folderPath}/loose/${imageFileName}`;

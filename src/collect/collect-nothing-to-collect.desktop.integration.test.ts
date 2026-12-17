@@ -146,7 +146,7 @@ describe('A collect that moves nothing says so (issue #81)', () => {
             settings.shouldRenameCollectedAttachments = shouldRenameCollectedAttachments;
           });
 
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const noteStem = `ntc-${label}-${stamp}`;
           const notePath = `${noteStem}.md`;
           const imageFileName = `ntc-img-${label}-${stamp}.png`;

@@ -43,7 +43,7 @@ describe('a file dropped above the editor text', () => {
   ])('goes in at the cursor in the body, never above the frontmatter, in $modeName', async ({ isSourceMode }) => {
     const result = await evalInObsidian({
       async callback({ app, bodyLine, isSourceMode: isSource, lib: { waitUntil } }): Promise<DropResult> {
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const note = await app.vault.create(`drop-above-frontmatter-${stamp}.md`, `---\ntags: a\n---\n${bodyLine}\n`);
         const leaf = app.workspace.getLeaf(true);
         try {

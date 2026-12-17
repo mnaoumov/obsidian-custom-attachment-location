@@ -34,7 +34,7 @@ describe('Delete unused attachments after a math block that follows a list (#89)
   it('keeps an attachment the note embeds even when the metadata cache misses the embed', async () => {
     const result = await evalInObsidian({
       async callback({ app }): Promise<ProbeResult> {
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const folderPath = `assets/note-${stamp}`;
         const notePath = `note-${stamp}.md`;
         const keptPath = `${folderPath}/kept-${stamp}.png`;

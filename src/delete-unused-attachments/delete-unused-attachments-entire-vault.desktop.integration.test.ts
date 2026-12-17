@@ -73,7 +73,7 @@ describe('Delete unused attachments in entire vault (issue #64)', () => {
         }
         const priorFolderPath = settingsComponent.settings.attachmentFolderPath;
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const farNotePath = `duv-far-${stamp}.md`;
         const openNotePath = `duv-open-${stamp}.md`;
         const farFolder = `duv-assets/duv-far-${stamp}`;

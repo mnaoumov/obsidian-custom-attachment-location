@@ -187,7 +187,7 @@ describe('Collecting from an outranked note names the higher-priority notes (iss
           }
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const imagePath = `hp-img-${stamp}.png`;
         const plainStem = `hp-plain-${stamp}`;
         const drawingStem = `hp-drawing-${stamp}`;

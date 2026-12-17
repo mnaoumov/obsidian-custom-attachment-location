@@ -66,7 +66,7 @@ describe('Link display text = attachment file name (issue #24)', () => {
           };
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const note = await app.vault.create(`ldt-note-${stamp}.md`, '');
         const otherNote = await app.vault.create(`ldt-other-${stamp}.md`, '');
         const pdf = await app.vault.createBinary(`ldt-doc-${stamp}.pdf`, new ArrayBuffer(4));

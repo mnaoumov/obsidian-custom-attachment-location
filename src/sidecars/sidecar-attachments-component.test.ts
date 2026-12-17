@@ -48,7 +48,7 @@ describe('sidecar attachment operations', () => {
     let sequence = 0;
     save = vi.fn<AttachmentSaver['saveAttachment']>(async (params) => {
       sequence++;
-      const name = params.shouldKeepName ? params.attachmentFileBaseName : `random-${sequence.toString()}`;
+      const name = params.shouldKeepName ? params.attachmentFileBaseName : `random-${String(sequence)}`;
       return await app.vault.createBinary(params.destinationPath ?? `assets/${name}.${params.attachmentFileExtension}`, params.attachmentFileContent);
     });
     saver = strictProxy<AttachmentSaver>({ saveAttachment: save });

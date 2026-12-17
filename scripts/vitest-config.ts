@@ -137,8 +137,8 @@ function setupFilesWithoutVaultCleanup(context: ObsidianPluginVitestConfigContex
  * @param setupFiles - The value to normalize.
  * @returns The value as an array.
  */
-function toSetupFileList(setupFiles: string | string[] | undefined): string[] {
-  return [setupFiles ?? []].flat();
+function toSetupFileList(setupFiles: string | string[] = []): string[] {
+  return [setupFiles].flat();
 }
 
 export const config = defineObsidianPluginVitestConfig({

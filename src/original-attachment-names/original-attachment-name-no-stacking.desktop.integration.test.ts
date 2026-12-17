@@ -97,7 +97,7 @@ describe('{{originalAttachmentFileName}} is the arrival name, so a collect templ
             && typeof record['shouldRenameCollectedAttachments'] === 'boolean';
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const noteBaseName = `oan-note-${stamp}`;
         const attachmentBaseName = `img-${stamp}`;
         const emptyResult: NoStackingResult = {

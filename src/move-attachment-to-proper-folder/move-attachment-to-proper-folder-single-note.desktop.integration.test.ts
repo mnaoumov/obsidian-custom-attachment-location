@@ -35,7 +35,7 @@ describe('Move attachment to proper folder — an attachment used by a single no
           readonly checkCallback?: (isChecking: boolean) => boolean | undefined;
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const strayFolderPath = `stray-${stamp}`;
         const attachmentPath = `${strayFolderPath}/pic-${stamp}.png`;
         const noteFileName = `move-note-${stamp}`;

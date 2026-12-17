@@ -61,7 +61,7 @@ describe('Empty attachments folder is not created on a dry resolution (issue #26
         });
 
         try {
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const noteBaseName = `EmptyFolderNote-${stamp}`;
           const note = await app.vault.create(`${noteBaseName}.md`, '');
           await app.workspace.getLeaf(false).openFile(note);

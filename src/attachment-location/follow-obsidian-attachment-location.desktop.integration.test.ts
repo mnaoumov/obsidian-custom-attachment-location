@@ -159,7 +159,7 @@ describe('Follow Obsidian attachment location', () => {
           }
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const rootFolder = `foal-${stamp}`;
         const noteFolder = `${rootFolder}/notes/sub`;
         const notePath = `${noteFolder}/Note.md`;

@@ -247,7 +247,7 @@ describe('Programmatic RenameNote resolution (Advanced Note Composer issue #259)
         }, 50);
 
         const errors: string[] = [];
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const folder = `t643-${stamp}`;
         await app.vault.createFolder(folder);
         await app.vault.createFolder(`${folder}/@`);

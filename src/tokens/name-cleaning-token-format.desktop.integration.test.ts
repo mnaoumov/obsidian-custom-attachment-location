@@ -56,7 +56,7 @@ describe('Name cleaning is available as a token format (issue #59)', () => {
         const settingsComponent = foundSettingsComponent;
         const priorFolderPath = settingsComponent.settings.attachmentFolderPath;
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const notePath = `nct-note-${stamp}.md`;
 
         try {

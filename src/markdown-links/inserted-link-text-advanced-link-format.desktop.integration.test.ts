@@ -56,7 +56,7 @@ describe('inserted link text with Advanced Link Format enabled after this plugin
           throw new Error('Plugin settings not loaded');
         }
         const previous = { ...component.settings };
-        const stamp = Date.now().toString();
+        const stamp = String(Date.now());
         const folder = `inserted-link-advanced-link-format-${stamp}`;
         await app.vault.createFolder(folder);
         const note = await app.vault.create(`${folder}/note.md`, '');

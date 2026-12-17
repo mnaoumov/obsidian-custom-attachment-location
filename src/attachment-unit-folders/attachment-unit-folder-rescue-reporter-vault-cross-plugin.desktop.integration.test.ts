@@ -231,7 +231,7 @@ describe('Deleting a folder on the layout of the reporter\'s second sample vault
           throw new Error('this plugin\'s live settings object was not found');
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const root = `x-plugin-reporter-vault-${stamp}`;
         const deletedFolderPath = `${root}/B`;
         const unitFolderPath = `${deletedFolderPath}/@/Environment`;

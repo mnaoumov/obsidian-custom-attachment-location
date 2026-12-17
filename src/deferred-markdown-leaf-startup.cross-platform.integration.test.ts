@@ -71,7 +71,7 @@ describe('A deferred markdown tab at startup', () => {
           return registryState?.pluginApiRegistry?.value?.records?.[pluginId]?.some((candidate) => !candidate.isRevoked) ?? false;
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const notePath = `deferred-leaf-${stamp}.md`;
         const note = await app.vault.create(notePath, '# Deferred\n\nSome text.\n');
         const originalLayout = app.workspace.getLayout();

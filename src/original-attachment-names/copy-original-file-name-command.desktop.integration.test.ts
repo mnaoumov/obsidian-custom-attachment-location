@@ -59,7 +59,7 @@ describe('Copy original file name command', () => {
           throw new Error('The plugin settings were not found.');
         }
         const { attachmentFolderPath, attachmentRenameMode, generatedAttachmentFileName } = settingsComponent.settings;
-        const stamp = Date.now().toString();
+        const stamp = String(Date.now());
         const clipboard = useInMemoryClipboard();
         const createdFiles: TFile[] = [];
         try {

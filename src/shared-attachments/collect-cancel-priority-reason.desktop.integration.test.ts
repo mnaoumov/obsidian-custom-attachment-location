@@ -198,7 +198,7 @@ describe('The cancel dialog names the real reason a shared attachment did not mo
          * the explanation off the dialog the plugin opens.
          */
         async function readReason(notePriorities: readonly string[]): Promise<string> {
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const imagePath = `cr-img-${stamp}.png`;
           const firstNotePath = `cr-first-${stamp}.md`;
           const secondNotePath = `cr-second-${stamp}.md`;

@@ -256,7 +256,7 @@ describe('Deleting a folder whose shared attachment sits in an attachment unit f
          * One Obsidian instance is shared with every other integration file, so every path is stamped and
          * every value written here is snapshotted and put back.
          */
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const root = `x-plugin-unit-rescue-${stamp}`;
         const deletedFolderPath = `${root}/deleted`;
         const unitFolderPath = `${deletedFolderPath}/assets/drawing_files`;

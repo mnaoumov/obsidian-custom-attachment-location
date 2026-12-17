@@ -147,7 +147,7 @@ describe('The prompt token modal (issue #59)', () => {
           });
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         await settingsComponent.editAndSave((settings) => {
           settings.attachmentRenameMode = 'All';
           settings.attachmentFolderPath = './';

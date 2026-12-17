@@ -456,7 +456,7 @@ describe('AttachmentPathManager', () => {
       context.settings.insertedLinkText = '{{noteFileName}}';
       const count = 101;
       for (let index = 0; index < count; index++) {
-        await prepare({ baseName: `attachment-${index.toString()}` });
+        await prepare({ baseName: `attachment-${String(index)}` });
       }
       expect(context.manager.takeInsertedLinkText({ attachmentPath: 'assets/attachment-0.pdf', notePath: 'note.md' })).toBeNull();
       expect(context.manager.takeInsertedLinkText({ attachmentPath: 'assets/attachment-100.pdf', notePath: 'note.md' })).toBe('note');

@@ -335,7 +335,7 @@ describe('Show original attachment file name', () => {
 
       let flow: FlowResult | undefined;
       for (let attempt = 1; flow === undefined; attempt++) {
-        carried.stamp = `${Date.now().toString()}${String(attempt)}`;
+        carried.stamp = `${String(Date.now())}${String(attempt)}`;
         carried.stamps.push(carried.stamp);
         try {
           flow = await runFlow();

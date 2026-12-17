@@ -119,7 +119,7 @@ describe('Only pasted images tells a screenshot tool\'s file apart from a real f
         const nodePath = require('node:path') as PathModuleLike;
         const adapterUnknown: unknown = app.vault.adapter;
         const fsPromises = (adapterUnknown as AdapterWithFsPromises).fsPromises;
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const sourceFolderPath = nodePath.join(os.tmpdir(), `custom-attachment-location-screenshot-source-${stamp}`);
         await fsPromises.mkdir(sourceFolderPath, { recursive: true });
 
@@ -281,7 +281,7 @@ describe('Only pasted images tells a screenshot tool\'s file apart from a real f
         const nodePath = require('node:path') as PathModuleLike;
         const adapterUnknown: unknown = app.vault.adapter;
         const fsPromises = (adapterUnknown as AdapterWithFsPromises).fsPromises;
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const sourceFolderPath = nodePath.join(os.tmpdir(), `custom-attachment-location-canvas-screenshot-source-${stamp}`);
         await fsPromises.mkdir(sourceFolderPath, { recursive: true });
         const prior = { ...settingsComponent.settings, screenshotFilePaths: [...settingsComponent.settings.screenshotFilePaths] };

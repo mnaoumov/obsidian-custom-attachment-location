@@ -85,7 +85,7 @@ describe('Token syntax migration', () => {
         const dataPath = `${app.vault.configDir}/plugins/${pluginId}/data.json`;
         const originalData = await adapter.read(dataPath);
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const rootFolder = `tsm-${stamp}`;
         const noteBaseName = `Note ${stamp}`;
         const notePath = `${rootFolder}/${noteBaseName}.md`;

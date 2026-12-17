@@ -178,7 +178,7 @@ describe('Commit bulk operations to git', () => {
           return { attachmentPath: '', isUndoCommandOffered: false, noteContentBefore: '', notePath: '', settingsFound: false };
         }
 
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const attachmentPath = `stray-${stamp}/pic-${stamp}.png`;
         const notePath = `bulk-op-note-${stamp}.md`;
         const noteContentBefore = `![[${attachmentPath}]]\n`;

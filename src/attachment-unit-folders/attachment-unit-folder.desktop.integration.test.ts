@@ -72,7 +72,7 @@ describe('Attachment unit folders travel whole (issue #56)', () => {
          * The unit folder here holds two small files, so its move lands within moments.
          */
         async function runPhase(shouldDesignateUnitFolder: boolean): Promise<PhaseResult> {
-          const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+          const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
           const unitFolderPath = `source-${stamp}/page_files`;
           const linkedPath = `${unitFolderPath}/logo.png`;
           const siblingPath = `${unitFolderPath}/sub/deep.css`;
@@ -122,7 +122,7 @@ describe('Attachment unit folders travel whole (issue #56)', () => {
           const noteFolder = `assets/${noteName}`;
           const paths = app.vault.getFiles().map((file) => file.path);
           const related = paths.filter((path) => path.includes(stamp));
-          const diagnostics = `embeds=${embedCount.toString()} noteContent=${JSON.stringify(await app.vault.read(note))} related=${JSON.stringify(related)}`;
+          const diagnostics = `embeds=${String(embedCount)} noteContent=${JSON.stringify(await app.vault.read(note))} related=${JSON.stringify(related)}`;
 
           /*
            * The desktop suite shares one vault, and the collect / delete-unused tests enumerate it and

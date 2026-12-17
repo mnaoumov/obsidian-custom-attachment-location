@@ -69,7 +69,7 @@ describe('Canvas table sized embed survives the rewrite (issue #27)', () => {
     const result = await evalInObsidian({
       async callback({ app }): Promise<CanvasTableSetupResult> {
         const plugin = app.plugins.getPlugin('obsidian-custom-attachment-location');
-        const stamp = `${Date.now().toString()}-${Math.floor(performance.now()).toString()}`;
+        const stamp = `${String(Date.now())}-${String(Math.floor(performance.now()))}`;
         const imgName = `img-${stamp}.png`;
         await app.vault.createBinary(imgName, new ArrayBuffer(4));
 
