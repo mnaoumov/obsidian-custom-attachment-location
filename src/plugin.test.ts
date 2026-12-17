@@ -459,7 +459,35 @@ describe('Plugin', () => {
       expect.any(OpenDemoVaultCommandHandler)
     ]);
     expect(AppSaveAttachmentPatchComponent).toHaveBeenCalledOnce();
-    expect(createTokenizedStringLanguageComponent).toHaveBeenCalledOnce();
+  });
+
+  it('should register the tokenized-string grammar only after layout ready, so Prism stays out of onload', async () => {
+    const layoutReadyCallbacks: (() => void)[] = [];
+    vi.mocked(app.workspace.onLayoutReady).mockImplementation((callback: () => void) => {
+      layoutReadyCallbacks.push(callback);
+    });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const plugin = new Plugin(app, manifest);
+      await plugin.onload();
+      await vi.runAllTimersAsync();
+      expect(createTokenizedStringLanguageComponent).not.toHaveBeenCalled();
+
+      for (const callback of layoutReadyCallbacks) {
+        callback();
+      }
+      await vi.runAllTimersAsync();
+      expect(createTokenizedStringLanguageComponent).toHaveBeenCalledOnce();
+      const grammarComponent = vi.mocked(createTokenizedStringLanguageComponent).mock.results[0]?.value as Component;
+      expect(grammarComponent._loaded).toBe(true);
+
+      // The feature surface unloads when the dependency goes away; the grammar must go with it.
+      unpublishProviderApi();
+      expect(grammarComponent._loaded).toBe(false);
+      plugin.unload();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   describe('Consistent Attachments and Links overlap', () => {
