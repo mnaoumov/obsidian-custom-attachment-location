@@ -21,6 +21,7 @@ import { CommandHandlerComponent } from '@mnaoumov/obsidian-lib/command-handlers
 import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { UndoBulkOperationCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-handler';
+import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { PluginConflictSeverity } from '@mnaoumov/obsidian-lib/components/plugin-gate-component';
 import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
 import { RenameDeleteHandlerComponent } from '@mnaoumov/obsidian-lib/components/rename-delete-handler-component';
@@ -30,6 +31,12 @@ import {
   publishPluginApi,
   watchPluginApi
 } from '@mnaoumov/obsidian-lib/plugin/plugin-api';
+import {
+  drainCollectedUnhandledAsyncErrors,
+  errorToString,
+  registerAsyncErrorEventHandler,
+  SilentError
+} from '@mnaoumov/typescript-lib/error';
 import {
   noop,
   noopAsync
@@ -488,6 +495,74 @@ describe('Plugin', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('tokenized-string grammar load failures', () => {
+    // Like the real grammar component, it fails in its async load step, the one that awaits Prism.
+    class FailingGrammarComponent extends ComponentEx {
+      public constructor(private readonly loadError: Error) {
+        super();
+      }
+
+      public override async onloadAsync(): Promise<void> {
+        await noopAsync();
+        throw this.loadError;
+      }
+    }
+
+    async function loadGrammarAfterLayoutReady(loadError: Error): Promise<Plugin> {
+      vi.mocked(createTokenizedStringLanguageComponent).mockImplementationOnce(() => castTo<ReturnType<typeof createTokenizedStringLanguageComponent>>(new FailingGrammarComponent(loadError)));
+      const layoutReadyCallbacks: (() => void)[] = [];
+      vi.mocked(app.workspace.onLayoutReady).mockImplementation((callback: () => void) => {
+        layoutReadyCallbacks.push(callback);
+      });
+      const plugin = new Plugin(app, manifest);
+      await plugin.onload();
+      await vi.runAllTimersAsync();
+      for (const callback of layoutReadyCallbacks) {
+        callback();
+      }
+      await vi.runAllTimersAsync();
+      return plugin;
+    }
+
+    it('should stay silent when the load fails only with silent errors, as unloading mid-load does', async () => {
+      const asyncErrors: unknown[] = [];
+      const handler = registerAsyncErrorEventHandler((asyncError) => {
+        asyncErrors.push(asyncError);
+      });
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        const plugin = await loadGrammarAfterLayoutReady(new SilentError('unloaded while Prism loads'));
+        expect(createTokenizedStringLanguageComponent).toHaveBeenCalledOnce();
+        expect(asyncErrors).toEqual([]);
+        plugin.unload();
+      } finally {
+        vi.useRealTimers();
+        handler.dispose();
+      }
+    });
+
+    it('should report a load failure that is not silent', async () => {
+      const asyncErrors: unknown[] = [];
+      const handler = registerAsyncErrorEventHandler((asyncError) => {
+        asyncErrors.push(asyncError);
+      });
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        const plugin = await loadGrammarAfterLayoutReady(new Error('Prism failed to load'));
+        await vi.waitFor(() => {
+          expect(asyncErrors).toHaveLength(1);
+        });
+        expect(errorToString(asyncErrors[0])).toContain('Prism failed to load');
+        plugin.unload();
+      } finally {
+        vi.useRealTimers();
+        handler.dispose();
+        // The collector the test setup installs would fail this test for the very error it asserts.
+        drainCollectedUnhandledAsyncErrors();
+      }
+    });
   });
 
   describe('Consistent Attachments and Links overlap', () => {

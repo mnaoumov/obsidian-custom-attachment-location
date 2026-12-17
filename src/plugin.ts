@@ -555,7 +555,7 @@ export class Plugin extends PluginBase {
           await tokenizedStringLanguageLoader.loadWithPromises();
         } catch (error) {
           // Unloading mid-load, e.g. disabling the plugin while Prism loads, fails the load with silent errors only.
-          if (error instanceof AggregateError && error.errors.every((loadError) => handleSilentError(loadError))) {
+          if (isSilentLoadFailure(error)) {
             return;
           }
           throw error;
@@ -563,4 +563,17 @@ export class Plugin extends PluginBase {
       })
     );
   }
+}
+
+/**
+ * Tells whether a load failure consists of silent errors only.
+ *
+ * A failing `ComponentEx` child reports its own `AggregateError`, which its parent records inside the parent's, so the
+ * silent errors of an unload mid-load sit one level down per nested component.
+ *
+ * @param error - The load failure.
+ * @returns Whether every leaf error of the failure is silent.
+ */
+function isSilentLoadFailure(error: unknown): boolean {
+  return error instanceof AggregateError ? error.errors.every((loadError) => isSilentLoadFailure(loadError)) : handleSilentError(error);
 }
