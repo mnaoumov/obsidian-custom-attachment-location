@@ -2,7 +2,7 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-custom-attachment-location)](https://github.com/mnaoumov/obsidian-custom-attachment-location/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27obsidian-custom-attachment-location%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/obsidian-custom-attachment-location) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-custom-attachment-location?label=Obsidian)](https://github.com/mnaoumov/obsidian-custom-attachment-location/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-custom-attachment-location)
 
-Choose where [Obsidian](https://obsidian.md/) saves each attachment and what it is called, from a pattern of tokens, then tidy the attachments you already have.
+Choose where each attachment is saved and what it is called, from a pattern of tokens, then tidy the attachments you already have.
 
 <!-- markdownlint-disable MD033 -->
 
