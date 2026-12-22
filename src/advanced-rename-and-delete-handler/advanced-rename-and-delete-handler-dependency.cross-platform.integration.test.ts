@@ -29,6 +29,7 @@ const COLLECT_COMMAND_ID = `${PLUGIN_ID}:collect-attachments-entire-vault`;
  * ceiling is headroom for a loaded machine, not a budget for slow work.
  */
 const WAIT_TIMEOUT_IN_MILLISECONDS = 10_000;
+const CYCLE_COUNT = 2;
 
 interface DependencyProbeResult {
   readonly isCommandRegisteredAfterReturn: boolean;
@@ -89,5 +90,59 @@ describe('Advanced Rename and Delete Handler as a dependency', () => {
     expect(result.isCommandRegisteredBefore).toBe(true);
     expect(result.isCommandRegisteredWhileMissing).toBe(false);
     expect(result.isCommandRegisteredAfterReturn).toBe(true);
+  });
+
+  /*
+   * Issue mnaoumov/obsidian-advanced-rename-and-delete-handler#17: each disable and re-enable of the dependency
+   * added one more settings tab for this plugin. Fixed in `@mnaoumov/obsidian-lib` 14.1.0.
+   */
+  it('keeps exactly one settings tab across two disable and re-enable cycles', async () => {
+    const settingTabCountsAfterEachCycle: number[] = [];
+    for (let cycle = 0; cycle < CYCLE_COUNT; cycle++) {
+      settingTabCountsAfterEachCycle.push(
+        await evalInObsidian({
+          async callback({
+            app,
+            collectCommandId,
+            dependencyPluginId,
+            lib: { waitUntil },
+            pluginId,
+            timeoutInMilliseconds
+          }): Promise<number> {
+            function isCommandRegistered(): boolean {
+              return Object.hasOwn(app.commands.commands, collectCommandId);
+            }
+
+            try {
+              await app.plugins.disablePlugin(dependencyPluginId);
+              await waitUntil({
+                message: 'this plugin withdraws its commands once the dependency is gone',
+                predicate: () => !isCommandRegistered(),
+                timeoutInMilliseconds
+              });
+              await app.plugins.enablePlugin(dependencyPluginId);
+              await waitUntil({
+                message: 'this plugin registers its commands again once the dependency is back',
+                predicate: isCommandRegistered,
+                timeoutInMilliseconds
+              });
+              return app.setting.pluginTabs.filter((tab) => tab.id === pluginId).length;
+            } finally {
+              if (!app.plugins.enabledPlugins.has(dependencyPluginId)) {
+                await app.plugins.enablePlugin(dependencyPluginId);
+              }
+            }
+          },
+          input: {
+            collectCommandId: COLLECT_COMMAND_ID,
+            dependencyPluginId: DEPENDENCY_PLUGIN_ID,
+            pluginId: PLUGIN_ID,
+            timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS
+          }
+        })
+      );
+    }
+
+    expect(settingTabCountsAfterEachCycle).toEqual([1, 1]);
   });
 });
