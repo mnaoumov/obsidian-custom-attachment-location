@@ -511,6 +511,28 @@ describe('Show original attachment file name', () => {
                 }
                 window.addEventListener('contextmenu', recordContextMenu);
                 try {
+                  /*
+                   * A notice an earlier file raised (the dependency suite's gate notices name plugins in `<code>`) can
+                   * sit over the link, and on Android `clickElement` refuses a point another element owns. No notice
+                   * matters here, so one that covers the link is removed.
+                   */
+                  let coveringHtml = 'nothing';
+                  await waitUntil({
+                    message: 'The attachment link to be on top',
+                    predicate: () => {
+                      const { height, left, top, width } = link.getBoundingClientRect();
+                      const hitEl = document.elementFromPoint(left + width / 2, top + height / 2);
+                      coveringHtml = hitEl?.outerHTML.slice(0, 200) ?? 'nothing';
+                      if (hitEl !== null && link.contains(hitEl)) {
+                        return true;
+                      }
+                      hitEl?.closest('.notice')?.remove();
+                      return false;
+                    },
+                    timeoutInMilliseconds: 8000
+                  }).catch((error: unknown) => {
+                    throw new Error(`The attachment link stayed covered; its center belongs to ${coveringHtml}`, { cause: error });
+                  });
                   await clickElement({ button: 'right', element: link });
                   // A one-core Android guest under host load can take more than 3 s to open the menu after a long press.
                   await waitUntil({ message: 'The link menu did not open', predicate: () => document.querySelector('.menu') !== null, timeoutInMilliseconds: 10_000 });
