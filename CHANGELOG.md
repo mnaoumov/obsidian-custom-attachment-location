@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 17.6.2
+
+This release fixes one bug. 6 maintenance commits (tests, dependencies) are not listed.
+
+### Fixed
+
+- Disabling and re-enabling `Advanced Rename and Delete Handler` no longer adds another `Custom Attachment Location` entry to the settings sidebar each time ([mnaoumov/obsidian-advanced-rename-and-delete-handler#17](https://github.com/mnaoumov/obsidian-advanced-rename-and-delete-handler/issues/17))
+
 ## 17.6.1
 
 This release makes the plugin start faster. 4 maintenance commits (tests, dependencies, lint) are not listed.
