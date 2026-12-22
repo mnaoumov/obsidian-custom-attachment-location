@@ -7,6 +7,7 @@ import type {
 
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { isNote } from '@mnaoumov/obsidian-lib/file-system';
+import { retryOnFileSystemTimeout } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import {
   splitSubpath,
   updateLink
@@ -231,7 +232,14 @@ export class ExternallyCreatedAttachmentHandlerComponent extends ComponentEx {
   }
 
   private async moveToProperPath(attachmentFile: TFile, noteFile: TFile): Promise<void> {
-    const readAttachmentFileContent = (): Promise<ArrayBuffer> => this.app.vault.readBinary(attachmentFile);
+    const vault = this.app.vault;
+
+    function readAttachmentFileContent(): Promise<ArrayBuffer> {
+      return retryOnFileSystemTimeout({
+        operationFunction: () => vault.readBinary(attachmentFile),
+        operationName: `Read '${attachmentFile.path}'`
+      });
+    }
 
     /*
      * The file has only just been created, so the name the creating plugin gave it IS the one it arrived with. A

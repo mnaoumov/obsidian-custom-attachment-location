@@ -3,6 +3,7 @@ import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/pl
 
 import { LocalDataStore } from '@mnaoumov/obsidian-lib/data-stores/local-data-store';
 import { SharedDataStore } from '@mnaoumov/obsidian-lib/data-stores/shared-data-store';
+import { FILE_SYSTEM_TIMEOUT_MESSAGE } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { initI18N } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { alert } from '@mnaoumov/obsidian-lib/modals/alert';
 import {
@@ -321,6 +322,45 @@ describe('OriginalAttachmentNamesComponent', () => {
       await expect(createComponent()).rejects.toThrow('transport unavailable');
       // The consent fixture closes its connection as well as the component's failed open.
       expect(close).toHaveBeenCalledTimes(2);
+    });
+
+    it('retries a load that timed out, so a busy vault does not stop the plugin', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      vi.spyOn(SharedDataStore, 'open').mockRejectedValueOnce(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+      const creating = createComponent();
+      await vi.waitFor(() => {
+        expect(warn).toHaveBeenCalledOnce();
+      });
+      await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_IN_MILLISECONDS);
+      const created = await creating;
+      created.set('assets/a.png', 'first.png');
+      expect(created.get('assets/a.png')).toBe('first.png');
+      created.unload();
+    });
+
+    it('retries the legacy store when reading it timed out, instead of calling it damaged', async () => {
+      await getApp().vault.adapter.write(STORE_FILE_PATH, JSON.stringify({ names: { 'assets/legacy.png': 'arrival.png' }, version: 1 }));
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.stubGlobal('indexedDB', new IDBFactory());
+      const read = getApp().vault.adapter.read.bind(getApp().vault.adapter);
+      let hasTimedOut = false;
+      vi.spyOn(getApp().vault.adapter, 'read').mockImplementation(async (path) => {
+        if (path === STORE_FILE_PATH && !hasTimedOut) {
+          hasTimedOut = true;
+          throw new Error(FILE_SYSTEM_TIMEOUT_MESSAGE);
+        }
+        return await read(path);
+      });
+      const creating = createComponent();
+      await vi.waitFor(() => {
+        expect(warn).toHaveBeenCalledOnce();
+      });
+      await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_IN_MILLISECONDS);
+      const created = await creating;
+      expect(created.get('assets/legacy.png')).toBe('arrival.png');
+      expect(error).not.toHaveBeenCalled();
+      created.unload();
     });
 
     it('touches no store from a foreground change after a failed load', async () => {

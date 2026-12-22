@@ -32,6 +32,10 @@ import { DataStoreLocations } from '@mnaoumov/obsidian-lib/data-stores/data-stor
 import { DataStoreTransport } from '@mnaoumov/obsidian-lib/data-stores/data-store-transport';
 import { LocalDataStore } from '@mnaoumov/obsidian-lib/data-stores/local-data-store';
 import { SharedDataStore } from '@mnaoumov/obsidian-lib/data-stores/shared-data-store';
+import {
+  isFileSystemTimeoutError,
+  retryOnFileSystemTimeout
+} from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { appendCodeBlock } from '@mnaoumov/obsidian-lib/html-element';
 import { t } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { alert } from '@mnaoumov/obsidian-lib/modals/alert';
@@ -57,7 +61,6 @@ import type { ActionContext } from '../tokens/token-evaluator-context.ts';
 import type { OriginalAttachmentNameOperation } from './original-attachment-name-history.ts';
 
 import { isNonInteractiveActionContext } from '../tokens/token-evaluator-context.ts';
-import { isFileSystemTimeoutError } from './file-system-timeout.ts';
 import {
   isRetiredSourcePathOperation,
   OriginalAttachmentNameHistory
@@ -435,12 +438,18 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
         // Every earlier version wrote its history under the legacy folder, so its replica keeps that anchor.
         await this.local.set(ANCHOR_FOLDER_KEY, hasLocalHistory ? LEGACY_PLUGIN_DATA_FOLDER : PENDING_ANCHOR_FOLDER);
       }
-      this.anchorFolder = await this.resolveAnchorFolder(false);
-      this.shared = await this.openShared();
+      // Every step here can be repeated: the stores only ever gain records, and the migration is marked when it ends.
+      await retryOnFileSystemTimeout({
+        operationFunction: async () => {
+          this.anchorFolder = await this.resolveAnchorFolder(false);
+          this.shared = await this.openShared();
+          await this.deleteRetiredSourcePaths(this.shared);
+          this.history.merge(this.shared.entries());
+          await this.migrateLegacy();
+        },
+        operationName: 'Original name history: load'
+      });
       this.showMovedAnchorBlockedNotice();
-      await this.deleteRetiredSourcePaths(this.shared);
-      this.history.merge(this.shared.entries());
-      await this.migrateLegacy();
     } catch (error) {
       /*
        * The component stays loaded after a failed load, so its interval, `visibilitychange` and vault listeners keep
@@ -933,7 +942,11 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
       let listed: ListedFiles;
       try {
         listed = await adapter.list(folder);
-      } catch {
+      } catch (error) {
+        // A busy vault says nothing about the folder, and skipping it could make the history look gone.
+        if (isFileSystemTimeoutError(error)) {
+          throw error;
+        }
         // A folder removed mid-walk holds nothing to find.
         continue;
       }
@@ -969,6 +982,9 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
     try {
       stored = JSON.parse(await adapter.read(this.storeFilePath));
     } catch (error) {
+      if (isFileSystemTimeoutError(error)) {
+        throw error;
+      }
       // A damaged file must not stop the plugin loading. Every name then falls back to the current one, with the warning.
       console.error(`Could not read '${this.storeFilePath}'. Original attachment names are unknown until it is rewritten.`, error);
       return;
