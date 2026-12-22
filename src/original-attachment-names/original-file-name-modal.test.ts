@@ -5,6 +5,7 @@ import type { App as AppOriginal } from 'obsidian';
 import type { MockInstance } from 'vitest';
 
 import { initI18N } from '@mnaoumov/obsidian-lib/i18n/i18n';
+import { CopyableValueComponent } from '@mnaoumov/obsidian-lib/setting-components/copyable-value-component';
 import { noopAsync } from '@mnaoumov/typescript-lib/function';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
@@ -31,6 +32,7 @@ let app: AppOriginal;
 let buttonHandlers: Map<string, () => unknown>;
 let copyHandler: (() => unknown) | null;
 let openSpy: MockInstance<Modal['open']>;
+let selectValueSpy: MockInstance<CopyableValueComponent['selectValue']>;
 let showNotice: MockInstance<PluginNoticeComponent['showNotice']> & PluginNoticeComponent['showNotice'];
 
 async function flush(): Promise<void> {
@@ -45,6 +47,14 @@ function getModal(): Modal {
     throw new Error('No modal was opened.');
   }
   return modal;
+}
+
+function getValueEl(): HTMLElement {
+  const valueEl = getModal().contentEl.querySelector<HTMLElement>(':scope .original-file-name-value .copyable-value-text');
+  if (!valueEl) {
+    throw new Error('No value element.');
+  }
+  return valueEl;
 }
 
 function open(): Promise<void> {
@@ -74,6 +84,7 @@ beforeEach(() => {
     return this;
   });
   openSpy = vi.spyOn(Modal.prototype, 'open');
+  selectValueSpy = vi.spyOn(CopyableValueComponent.prototype, 'selectValue');
 });
 
 afterEach(() => {
@@ -82,14 +93,13 @@ afterEach(() => {
 });
 
 describe('showOriginalFileNameModal', () => {
-  it('should show the name in a read-only box, naming the attachment', async () => {
+  it('should show the whole name as text, not in a box, naming the attachment', async () => {
     const promise = open();
     const modal = getModal();
     expect(modal.titleEl.textContent).toBe('Original file name');
     expect(modal.contentEl.textContent).toContain('assets/renamed.pdf');
-    const input = modal.contentEl.querySelector('input');
-    expect(input?.value).toBe('alpha-bravo-charlie.pdf');
-    expect(input?.readOnly).toBe(true);
+    expect(modal.contentEl.querySelector('input')).toBeNull();
+    expect(getValueEl().textContent).toBe('alpha-bravo-charlie.pdf');
     buttonHandlers.get('Close')?.();
     await promise;
   });
@@ -102,11 +112,12 @@ describe('showOriginalFileNameModal', () => {
     await flush();
     expect(writeText.mock.calls).toStrictEqual([['alpha-bravo-charlie.pdf']]);
     expect(showNotice.mock.calls).toStrictEqual([['Copied the original file name: alpha-bravo-charlie.pdf']]);
+    expect(selectValueSpy).not.toHaveBeenCalled();
     getModal().close();
     await promise;
   });
 
-  it('should tell the user to copy by hand when the clipboard refuses', async () => {
+  it('should select the name and tell the user to copy it by hand when the clipboard refuses', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     vi.spyOn(console, 'error').mockImplementation(vi.fn());
@@ -116,19 +127,15 @@ describe('showOriginalFileNameModal', () => {
     expect(showNotice.mock.calls).toStrictEqual([[
       'Could not copy the original file name to the clipboard. Select it in the box and copy it by hand.'
     ]]);
+    expect(selectValueSpy).toHaveBeenCalled();
     getModal().close();
     await promise;
   });
 
-  it('should select the whole name when the box is focused', async () => {
+  it('should select the whole name when it is clicked', async () => {
     const promise = open();
-    const input = getModal().contentEl.querySelector('input');
-    if (!input) {
-      throw new Error('No input.');
-    }
-    const selectSpy = vi.spyOn(input, 'select');
-    input.dispatchEvent(new FocusEvent('focus'));
-    expect(selectSpy).toHaveBeenCalled();
+    getValueEl().dispatchEvent(new MouseEvent('click'));
+    expect(selectValueSpy).toHaveBeenCalled();
     getModal().close();
     await promise;
   });

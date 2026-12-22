@@ -122,7 +122,7 @@ interface MenuCopyResult {
   readonly clipboard: string;
   readonly copied: string;
   /**
-  What the dialog's read-only box showed.
+  What the dialog showed as the name.
   */
   readonly shown: string;
 }
@@ -189,16 +189,20 @@ async function clickActionUntilCopied(params: ClickActionUntilCopiedParams): Pro
   }
 
   const modal = document.querySelector<HTMLElement>(modalSelector);
-  const input = modal?.querySelector<HTMLInputElement>(':scope .original-file-name-value input');
+  const valueEl = modal?.querySelector<HTMLElement>(':scope .original-file-name-value .copyable-value-text');
   const copyButton = modal?.querySelector<HTMLElement>(':scope .original-file-name-value .clickable-icon');
   const closeButton = modal?.querySelector<HTMLElement>(':scope .modal-button-container button');
-  if (!modal || !input || !copyButton || !closeButton) {
-    throw new Error(`The ${menuName}'s dialog lacks its box, its copy button or its Close button.`);
+  if (!modal || !valueEl || !copyButton || !closeButton) {
+    throw new Error(`The ${menuName}'s dialog lacks its name, its copy button or its Close button.`);
   }
-  if (!input.readOnly) {
-    throw new Error(`The ${menuName}'s dialog box is editable.`);
+  if (modal.querySelector(':scope input') !== null) {
+    throw new Error(`The ${menuName}'s dialog shows the name in an input box, which cuts a long name off.`);
   }
-  const shown = input.value;
+  // The whole name is shown: it wraps instead of scrolling out of sight.
+  if (valueEl.scrollWidth > valueEl.clientWidth) {
+    throw new Error(`The ${menuName}'s dialog cuts the name off.`);
+  }
+  const shown = valueEl.textContent;
 
   // On desktop `clickElement` does not check what is at the element's center, and the click lands on whatever is.
   // A dialog or notice the previous suite left fading out can still cover the copy button there, which is how this

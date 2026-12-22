@@ -3,8 +3,8 @@
  *
  * The dialog behind `Show original file name`.
  *
- * It shows the name an attachment arrived with in a read-only box the user can select, and a copy button beside it, so
- * the user sees the value before anything reaches the clipboard.
+ * It shows the whole name an attachment arrived with, wrapped across the dialog's width and selectable, with a copy
+ * button beside it, so the user sees the value before anything reaches the clipboard.
  */
 
 import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
@@ -17,17 +17,18 @@ import {
   showModal
 } from '@mnaoumov/obsidian-lib/modals/modal';
 import { addPluginCssClasses } from '@mnaoumov/obsidian-lib/plugin/plugin-context';
-import { convertAsyncToSync } from '@mnaoumov/typescript-lib/async';
-import {
-  ButtonComponent,
-  ExtraButtonComponent,
-  TextComponent
-} from 'obsidian';
+import { CopyableValueComponent } from '@mnaoumov/obsidian-lib/setting-components/copyable-value-component';
+import { ButtonComponent } from 'obsidian';
 
 /**
  * Parameters for {@link copyOriginalFileName}.
  */
 export interface CopyOriginalFileNameParams {
+  /**
+   * Called after the failure notice when the clipboard refuses the name, so the caller can offer it by hand.
+   */
+  readonly onCopyFailed?: () => void;
+
   /**
    * The name to copy.
    */
@@ -89,30 +90,24 @@ class OriginalFileNameModal extends ModalBase<void> {
     this.titleEl.setText(t(($) => $.originalAttachmentNames.originalFileNameModal.title));
     this.contentEl.createEl('p', { text: t(($) => $.originalAttachmentNames.originalFileNameModal.description, { path: this.attachmentPath }) });
 
-    const valueEl = this.contentEl.createDiv('original-file-name-value');
-    const textComponent = new TextComponent(valueEl).setValue(this.originalFileName);
-    textComponent.inputEl.readOnly = true;
-    textComponent.inputEl.addEventListener('focus', () => {
-      textComponent.inputEl.select();
-    });
-
-    new ExtraButtonComponent(valueEl)
-      .setIcon('copy')
-      .setTooltip(t(($) => $.originalAttachmentNames.originalFileNameModal.copy))
-      .onClick(convertAsyncToSync(this.copy.bind(this)));
+    const valueComponent = new CopyableValueComponent(this.contentEl.createDiv('original-file-name-value'))
+      .setValue(this.originalFileName)
+      .onCopy(() =>
+        copyOriginalFileName({
+          onCopyFailed: () => {
+            valueComponent.selectValue();
+          },
+          originalFileName: this.originalFileName,
+          pluginNoticeComponent: this.pluginNoticeComponent
+        })
+      );
+    valueComponent.copyButton.setTooltip(t(($) => $.originalAttachmentNames.originalFileNameModal.copy));
 
     const buttonsEl = this.contentEl.createDiv('modal-button-container');
     new ButtonComponent(buttonsEl)
       .setButtonText(t(($) => $.originalAttachmentNames.originalFileNameModal.close))
       .setCta()
       .onClick(this.close.bind(this));
-  }
-
-  private async copy(): Promise<void> {
-    await copyOriginalFileName({
-      originalFileName: this.originalFileName,
-      pluginNoticeComponent: this.pluginNoticeComponent
-    });
   }
 }
 
@@ -129,13 +124,14 @@ export async function copyOriginalFileName(params: CopyOriginalFileNameParams): 
   } catch (error) {
     console.error('Failed to copy the original file name to the clipboard.', error);
     params.pluginNoticeComponent.showNotice(t(($) => $.originalAttachmentNames.originalFileNameModal.copyFailed));
+    params.onCopyFailed?.();
     return;
   }
   params.pluginNoticeComponent.showNotice(t(($) => $.originalAttachmentNames.originalFileNameModal.copiedNotice, { name: params.originalFileName }));
 }
 
 /**
- * Shows the name an attachment arrived with, in a read-only box with a copy button.
+ * Shows the whole name an attachment arrived with, with a copy button.
  *
  * @param params - The attachment, its original name and the app.
  * @returns A {@link Promise} that resolves when the dialog closes.
