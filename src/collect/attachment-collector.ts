@@ -22,6 +22,7 @@ import {
   isFolder,
   isNote
 } from '@mnaoumov/obsidian-lib/file-system';
+import { retryOnFileSystemTimeout } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { t } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import {
   editReferences,
@@ -980,7 +981,11 @@ export class AttachmentCollector {
         continue;
       }
 
-      const content = await this.app.vault.cachedRead(noteFile);
+      const content = await retryOnFileSystemTimeout({
+        abortSignal: params.abortSignal,
+        operationFunction: () => this.app.vault.cachedRead(noteFile),
+        operationName: `Read '${noteFile.path}'`
+      });
       if (isReferencedByRawPath({ attachmentPath: params.attachmentPath, content })) {
         return noteFile.path;
       }

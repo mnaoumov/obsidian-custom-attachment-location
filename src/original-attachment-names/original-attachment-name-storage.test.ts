@@ -5,6 +5,7 @@ import type { Mock } from 'vitest';
 import { DataStoreLocations } from '@mnaoumov/obsidian-lib/data-stores/data-store-locations';
 import { LocalDataStore } from '@mnaoumov/obsidian-lib/data-stores/local-data-store';
 import { SharedDataStore } from '@mnaoumov/obsidian-lib/data-stores/shared-data-store';
+import { FILE_SYSTEM_TIMEOUT_MESSAGE } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { initI18N } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { waitForAllAsyncOperations } from '@mnaoumov/typescript-test-toolkit/async-operation-tracking';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
@@ -659,6 +660,24 @@ it('walks past a folder that disappears while it looks for moved history on disk
     return await list(path);
   });
   const component = await createComponent();
+  expect(component.transportRoots).toContain(MOVED_LEGACY_ROOT);
+});
+
+it('looks again for moved history on disk when listing its folder timed out, instead of taking it as gone', async () => {
+  await publishOwnLegacyHistory();
+  await moveFolderOutsideIndex(LEGACY_PLUGIN_DATA_FOLDER, MOVED_LEGACY);
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const list = app.vault.adapter.list.bind(app.vault.adapter);
+  let hasTimedOut = false;
+  vi.spyOn(app.vault.adapter, 'list').mockImplementation(async (path) => {
+    if (path === '!Meta' && !hasTimedOut) {
+      hasTimedOut = true;
+      throw new Error(FILE_SYSTEM_TIMEOUT_MESSAGE);
+    }
+    return await list(path);
+  });
+  const component = await createComponent();
+  expect(warn).toHaveBeenCalledOnce();
   expect(component.transportRoots).toContain(MOVED_LEGACY_ROOT);
 });
 

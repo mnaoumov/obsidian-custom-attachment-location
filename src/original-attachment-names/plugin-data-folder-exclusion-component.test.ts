@@ -1,4 +1,9 @@
+import { FILE_SYSTEM_TIMEOUT_MESSAGE } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { AsyncEvents } from '@mnaoumov/typescript-lib/async-events';
+import {
+  drainCollectedUnhandledAsyncErrors,
+  registerAsyncErrorEventHandler
+} from '@mnaoumov/typescript-lib/error';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { waitForAllAsyncOperations } from '@mnaoumov/typescript-test-toolkit/async-operation-tracking';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
@@ -20,7 +25,8 @@ import {
   PLUGIN_DATA_FOLDER_DOCS_URL,
   PLUGIN_DATA_FOLDER_README,
   PLUGIN_DATA_SUBFOLDER_README,
-  PluginDataFolderExclusionComponent
+  PluginDataFolderExclusionComponent,
+  RECONCILE_RETRY_DELAY_IN_MILLISECONDS
 } from './plugin-data-folder-exclusion-component.ts';
 import {
   DEFAULT_PLUGIN_DATA_FOLDER,
@@ -302,6 +308,82 @@ describe('PluginDataFolderExclusionComponent', () => {
 
     component.unload();
     expect(storageChangedCallbacks).toEqual([]);
+  });
+
+  it('should report any other failure of a background run', async () => {
+    const errors: unknown[] = [];
+    const handler = registerAsyncErrorEventHandler((asyncError) => {
+      errors.push(asyncError);
+    });
+    existingFolders = [DEFAULT_PLUGIN_DATA_FOLDER];
+    vi.spyOn(app.vault.adapter, 'exists').mockRejectedValue(new Error('offline'));
+
+    component.load();
+    castTo<LayoutReadyTrigger>(component).onLayoutReady();
+    await vi.waitFor(() => {
+      expect(errors).toHaveLength(1);
+    });
+    handler.dispose();
+    drainCollectedUnhandledAsyncErrors();
+  });
+
+  describe('while the vault is busy', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should retry a reconciliation that timed out, with one warning', async () => {
+      existingFolders = [DEFAULT_PLUGIN_DATA_FOLDER];
+      await app.vault.createFolder(DEFAULT_PLUGIN_DATA_FOLDER);
+      vi.spyOn(app.vault.adapter, 'exists').mockRejectedValueOnce(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+
+      const reconciliation = component.reconcile();
+      await vi.runAllTimersAsync();
+      await reconciliation;
+
+      expect(console.warn).toHaveBeenCalledOnce();
+      expect(await app.vault.adapter.read(`${DEFAULT_PLUGIN_DATA_FOLDER}/README.md`)).toBe(PLUGIN_DATA_FOLDER_README);
+    });
+
+    it('should run again a minute after every retry timed out, reporting no error', async () => {
+      await app.vault.createFolder(DEFAULT_PLUGIN_DATA_FOLDER);
+      const checkExists = vi.spyOn(app.vault.adapter, 'exists').mockRejectedValue(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+      existingFolders = [DEFAULT_PLUGIN_DATA_FOLDER];
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      component.load();
+      castTo<LayoutReadyTrigger>(component).onLayoutReady();
+      await vi.advanceTimersByTimeAsync(RECONCILE_RETRY_DELAY_IN_MILLISECONDS / 2);
+      expect(getFilters()).toEqual([]);
+
+      checkExists.mockRestore();
+      await vi.advanceTimersByTimeAsync(RECONCILE_RETRY_DELAY_IN_MILLISECONDS);
+
+      expect(getFilters()).toEqual([`${DEFAULT_PLUGIN_DATA_FOLDER}/`]);
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['during the retries', 0],
+      ['before the next run', RECONCILE_RETRY_DELAY_IN_MILLISECONDS / 2]
+    ])('should not run again when unloaded %s', async (_name, delayInMilliseconds) => {
+      const checkExists = vi.spyOn(app.vault.adapter, 'exists').mockRejectedValue(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+
+      component.load();
+      castTo<LayoutReadyTrigger>(component).onLayoutReady();
+      await vi.advanceTimersByTimeAsync(delayInMilliseconds);
+      component.unload();
+      await vi.advanceTimersByTimeAsync(RECONCILE_RETRY_DELAY_IN_MILLISECONDS / 2);
+      const callCount = checkExists.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(RECONCILE_RETRY_DELAY_IN_MILLISECONDS * 2);
+
+      expect(checkExists).toHaveBeenCalledTimes(callCount);
+    });
   });
 
   it('should keep reconciling after a failed run', async () => {
