@@ -22,13 +22,15 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  # Lets the release workflow (toolkit 16.2.0 and later) start build-pages.yml, which a release cut on CI does not trigger.
+  actions: write
   contents: write
   id-token: write
   attestations: write
 
 jobs:
   release:
-    uses: mnaoumov/obsidian-dev-toolkit/.github/workflows/obsidian-plugin-release.yml@15.4.0
+    uses: mnaoumov/obsidian-dev-toolkit/.github/workflows/obsidian-plugin-release.yml@16.5.0
     with:
       bump: ${{ inputs.bump }}
       dry-run: ${{ inputs.dry-run }}
