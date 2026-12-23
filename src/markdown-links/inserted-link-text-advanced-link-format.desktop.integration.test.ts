@@ -15,11 +15,11 @@ import { waitForPluginSettingsLoaded } from '../../scripts/helpers/plugin-settin
  * after this plugin in a typical vault, so its patch landed on top of this plugin's, and a dropped attachment got
  * Obsidian's default link text, its renamed file name, whatever `Inserted link text` said. This suite enables the
  * RELEASED plugin after this one, which is that order, and drops a file for each of the two name tokens. The pinned
- * release predates its 6.10.0, so it still calls itself `Better Markdown Links`; the id and repository never changed.
+ * release predates its 6.10.0, so it still calls itself `Better Markdown Links`; the id never changed.
  */
 
 const ADVANCED_LINK_FORMAT_PLUGIN_ID = 'better-markdown-links';
-const ADVANCED_LINK_FORMAT_REPO = 'mnaoumov/obsidian-better-markdown-links';
+const ADVANCED_LINK_FORMAT_REPO = 'mnaoumov/obsidian-advanced-link-format';
 const ADVANCED_LINK_FORMAT_VERSION = '6.7.1';
 
 interface ProbeResult {
