@@ -27,7 +27,7 @@ This release has 2 new features and 2 documentation changes. 6 maintenance commi
 
 ### New
 
-- Download network images from frontmatter properties (#112)
+- Download network images from frontmatter properties ([#112](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/112))
 - **settings:** link the update notice straight to the repository changelog
 
 ### Documentation
@@ -41,7 +41,7 @@ This release has 1 improvement and 4 documentation changes. 11 maintenance commi
 
 ### Improved
 
-- Slow startup on Windows: Defender scans the minified main.js for over a second (#111)
+- Slow startup on Windows: Defender scans the minified main.js for over a second ([#111](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/111))
 
 ### Documentation
 
@@ -69,16 +69,16 @@ This release has 8 new features, 14 fixes, 1 improvement and 10 documentation ch
 
 - **prompt:** keep the prompt's validation message under the input instead of a fading bubble
 - **original-names:** a timed-out background save of the original-name history warns and retries
-- mobile name editor in settings works strangely (#109)
-- Windows: very long file names produce corrupted files on paste image (200 chars), or stop pasting altogether (256 chars) (#108)
+- mobile name editor in settings works strangely ([#109](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/109))
+- Windows: very long file names produce corrupted files on paste image (200 chars), or stop pasting altogether (256 chars) ([#108](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/108))
 - **markdown-links:** keep inserted link text when another plugin patches generateMarkdownLink later
 - **pasted-images:** drop files above the frontmatter no more; keep the cursor
-- Error: Resolved path ... is invalid: File name "`filename with "...`" contains invalid symbols when renaming with `{{heading}}` that contains double quotes `"` (not sanitized to `-` like `:`) (#106)
+- Error: Resolved path ... is invalid: File name "`filename with "...`" contains invalid symbols when renaming with `{{heading}}` that contains double quotes `"` (not sanitized to `-` like `:`) ([#106](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/106))
 - **original-names:** take `obsidian-lib` 11 and skip flushes on a store the browser closed
-- Make the hardcoded `Plugin data/` folder location configurable (#99)
-- Some image alt text does not update when renaming a note after automatic attachment collection (#104)
+- Make the hardcoded `Plugin data/` folder location configurable ([#99](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/99))
+- Some image alt text does not update when renaming a note after automatic attachment collection ([#104](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/104))
 - **original-names:** stop flushing a closed store after a failed load or unload
-- **original-names:** leave a user folder used for plugin data alone (#99)
+- **original-names:** leave a user folder used for plugin data alone ([#99](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/99))
 - **original-attachment-names:** follow moved history into a folder the vault index hides
 - **plugin-api:** load again after an update or Hot Reload
 
@@ -105,7 +105,7 @@ This release has 1 fix. 5 maintenance commits (tests, build, CI, refactoring, de
 
 ### Fixed
 
-- \[BUG\] Doc: minor: option hyperlinks to available tokens points to main README which points to moved doc (#105)
+- \[BUG\] Doc: minor: option hyperlinks to available tokens points to main README which points to moved doc ([#105](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/105))
 
 ## 17.4.0
 
@@ -133,14 +133,14 @@ This release has 3 new features, 4 fixes and 1 documentation change. 6 maintenan
 
 - **attachments:** per-operation folder and file name templates for new attachments
 - **rename-attachments:** rename a note's attachments in place with a template of their own
-- \[FR\] Make the hardcoded `Plugin data/` folder location configurable (#99)
+- \[FR\] Make the hardcoded `Plugin data/` folder location configurable ([#99](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/99))
 
 ### Fixed
 
 - **deps:** load at Obsidian startup again, on @mnaoumov/obsidian-lib 10.11.0
 - **settings:** let a cleared sidecar extension list disable pairing
-- \[BUG\] When using your plugin and syncthing between 2 vaults used by 2 different person, many sync warnings (#102)
-- \[FR\] Make the hardcoded `Plugin data/` folder location configurable (#99)
+- \[BUG\] When using your plugin and syncthing between 2 vaults used by 2 different person, many sync warnings ([#102](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/102))
+- \[FR\] Make the hardcoded `Plugin data/` folder location configurable ([#99](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/99))
 
 ### Documentation
 
@@ -152,7 +152,7 @@ This release has 3 new features, 1 fix and 3 documentation changes. 8 maintenanc
 
 ### New
 
-- \[FR\] Make the hardcoded `Plugin data/` folder location configurable (#99)
+- \[FR\] Make the hardcoded `Plugin data/` folder location configurable ([#99](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/99))
 - store only original attachment names, and drop Copy original path
 - fold the link display text toggle into Inserted link text
 
@@ -267,7 +267,7 @@ This release has 4 fixes and 5 documentation changes. 8 maintenance commits (tes
 - **agents:** merge saying how a demo-vault Try it promise is asserted
 - **demo-vault:** merge giving every Try it a button for its setup and steps
 - **tokens:** merge a custom-token example that renames only images (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/226>)
-- **settings:** say the Markdown URL format applies only when an attachment is added (#182)
+- **settings:** say the Markdown URL format applies only when an attachment is added (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/182>)
 
 ## 15.1.0
 
@@ -335,7 +335,7 @@ This release has 2 fixes, 1 documentation change and 1 other change. 4 maintenan
 
 ### Fixed
 
-- **external-attachments:** merge leaving a note's auto-export where it is written (#92)
+- **external-attachments:** merge leaving a note's auto-export where it is written ([#92](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/92))
 - **release-notes:** merge naming the plugin in the release notes popup
 
 ### Documentation
@@ -344,7 +344,7 @@ This release has 2 fixes, 1 documentation change and 1 other change. 4 maintenan
 
 ### Other changes
 
-- leave no special case for a note's auto-export (#92)
+- leave no special case for a note's auto-export ([#92](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/92))
 
 ## 14.0.0
 
@@ -366,7 +366,7 @@ This release has 1 breaking change, 2 new features, 6 fixes and 2 documentation 
 - **links:** a drawing treated as an attachment gets its base name as link text
 - **tokens:** stored custom tokens are registered when the plugin is enabled after the layout is ready
 - **settings:** loading the settings no longer rewrites `data.json` every time
-- **ui:** the plugin's multiple-choice dropdown expands correctly (#86)
+- **ui:** the plugin's multiple-choice dropdown expands correctly ([#86](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/86))
 
 ### Documentation
 
@@ -402,7 +402,7 @@ This release has 2 breaking changes, 9 new features, 9 fixes and 8 documentation
 - **rename-by-plugin:** merge leaving an unlinked foreign file in place, re #88
 - **settings:** merge the expanded Plugins picker, re #86
 - **delete-unused:** an empty note no longer keeps an attachment unit folder alive (re #83 - \[BUG\] `Delete unused attachments in entire vault` still doesn't delete `attachment unit folders`)
-- \[BUG\] Enabling renaming of attachments created by other plugins duplicates the Markdown (#82)
+- \[BUG\] Enabling renaming of attachments created by other plugins duplicates the Markdown ([#82](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/82))
 - **deps:** float devalue to 5.9.4, clearing GHSA-9rgm-9g3h-6x36
 - **deps:** override smol-toml to clear a denial-of-service advisory
 
@@ -444,12 +444,12 @@ This release has 1 breaking change, 5 new features and 2 fixes.
 - **collect:** name the higher-priority notes when collecting from an outranked note (re #75 - \[FR\] Show a higher priority notification when `collect attachments in current note` is triggered on a note of lower priority)
 - **note-priority:** report only the notes tying for the highest rank (re #74 - \[FR\] A lower priority item should not appear on the notification box, when there is ambiguity in collection)
 - **collect:** stay quiet when the priority winner already holds the attachment (re #73 - \[FR\] `Multiple notes` notification box should not appear when triggering `collect attachments in current file`, when all notes have different priorities)
-- \[FR\] Include `Attachment Unit Folders` In `Delete unused attachments in entire vault` (#72)
+- \[FR\] Include `Attachment Unit Folders` In `Delete unused attachments in entire vault` ([#72](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/72))
 - **attachment-unit-folder:** publish the unit folder designation on the vault (re #70 - \[BUG\] Delete Interception doesn't work with `Attachment Unit Folders`)
 
 ### Fixed
 
-- \[BUG\] Empty attachment folder persists, when an `attachment unit folder` is the last item to be moved (#69)
+- \[BUG\] Empty attachment folder persists, when an `attachment unit folder` is the last item to be moved ([#69](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/69))
 - **build:** wire build:compile to buildCompile and drop the duplicate leaf script
 
 ## 11.11.0
@@ -471,7 +471,7 @@ This release has 1 new feature, 4 fixes and 1 documentation change. 1 maintenanc
 
 ### New
 
-- \[FR\] Add clickable headers in settings (#68)
+- \[FR\] Add clickable headers in settings ([#68](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/68))
 
 ### Fixed
 
@@ -490,21 +490,21 @@ This release has 3 new features, 4 fixes and 4 documentation changes. 2 maintena
 
 ### New
 
-- **commands:** delete unused attachments across the entire vault (#64)
-- **tokens:** add title case and whitespace collapsing to the string format (#59)
-- **collect:** say why the priority list left a shared attachment behind (#66)
+- **commands:** delete unused attachments across the entire vault ([#64](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/64))
+- **tokens:** add title case and whitespace collapsing to the string format ([#59](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/59))
+- **collect:** say why the priority list left a shared attachment behind ([#66](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/66))
 
 ### Fixed
 
 - **test:** reword a comment `cspell` rejects
-- **test:** wait for the relocation to settle, not merely to start (#65)
+- **test:** wait for the relocation to settle, not merely to start ([#65](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/65))
 - **delete-unused-attachments:** stop showing a progress bar for a single note
 - **rename:** stop a concurrent edit orphaning a moved note's embeds (re #60 - The image link is not updated)
 
 ### Documentation
 
-- **demo-vault:** explain why an image pasted into a drawing is left alone (#65)
-- **demo-vault:** show what deleting a note or its folder does to a shared attachment (#67)
+- **demo-vault:** explain why an image pasted into a drawing is left alone ([#65](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/65))
+- **demo-vault:** show what deleting a note or its folder does to a shared attachment ([#67](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/67))
 - **demo-vault:** unwrap the notes so Obsidian stops rendering a break per line
 - **readme:** render the same in Obsidian's plugin page as on `GitHub`
 
@@ -514,7 +514,7 @@ This release has 1 new feature. 1 maintenance commit (tests, build, CI, refactor
 
 ### New
 
-- **prompt:** focus the input, name the heading, and catch foreign attachments (#59)
+- **prompt:** focus the input, name the heading, and catch foreign attachments ([#59](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/59))
 
 ## 11.7.0
 
@@ -522,11 +522,11 @@ This release has 5 new features, 1 fix and 2 documentation changes. 8 maintenanc
 
 ### New
 
-- **attachment-rescue:** rescue a still-referenced attachment from a deletion (#57)
-- **jpeg:** keep the image's metadata across the conversion, behind a setting (#55)
+- **attachment-rescue:** rescue a still-referenced attachment from a deletion ([#57](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/57))
+- **jpeg:** keep the image's metadata across the conversion, behind a setting ([#55](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/55))
 - **plugin:** expose collecting a specific note's attachments to other plugins
-- **collect:** let a priority list decide which note owns a shared attachment (#57)
-- **collect:** treat designated folders as one attachment so the whole tree travels (#56)
+- **collect:** let a priority list decide which note owns a shared attachment ([#57](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/57))
+- **collect:** treat designated folders as one attachment so the whole tree travels ([#56](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/56))
 
 ### Fixed
 
@@ -567,8 +567,8 @@ This release has 2 fixes.
 
 ### Fixed
 
-- Adopt the two refinements from PR #51 (@lingkai5wu): per-occurrence replacement (#50)
-- \[BUG\] Downloaded network images bypass Obsidian's relative link generation (#50)
+- Adopt the two refinements from PR #51 (@lingkai5wu): per-occurrence replacement ([#50](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/50))
+- \[BUG\] Downloaded network images bypass Obsidian's relative link generation ([#50](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/50))
 
 ## 11.6.1
 
@@ -598,14 +598,14 @@ This release has 1 new feature, 4 fixes and 1 documentation change. 2 maintenanc
 
 ### New
 
-- \[FR\] Attachment file name as link description text (#24)
+- \[FR\] Attachment file name as link description text ([#24](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/24))
 
 ### Fixed
 
-- \[BUG\] iCloud Sync Loop (#16)
-- \[BUG\] Empty attachments folder is created automatically (#26)
-- \[BUG\] Renaming attachments only works if "Attachment Rename mode" is set to "All" (#31)
-- \[BUG\] Cannot write literal string "at" in Generated attachment file name (#29)
+- \[BUG\] iCloud Sync Loop ([#16](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/16))
+- \[BUG\] Empty attachments folder is created automatically ([#26](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/26))
+- \[BUG\] Renaming attachments only works if "Attachment Rename mode" is set to "All" ([#31](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/31))
+- \[BUG\] Cannot write literal string "at" in Generated attachment file name ([#29](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/29))
 
 ### Documentation
 
@@ -617,7 +617,7 @@ This release has 1 new feature. 1 maintenance commit (tests, build, CI, refactor
 
 ### New
 
-- Add the `excludePathsFromMultipleNotesCheck` setting. Backlink source (#33)
+- Add the `excludePathsFromMultipleNotesCheck` setting. Backlink source ([#33](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/33))
 
 ## 11.2.6
 
@@ -625,7 +625,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- collect canvas text-node embed attachments (#34)
+- collect canvas text-node embed attachments ([#34](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/34))
 
 ## 11.2.5
 
@@ -633,7 +633,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- reuse `obsidian-dev-utils` cleanupEmptyFolders after (#35)
+- reuse `obsidian-dev-utils` cleanupEmptyFolders after ([#35](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/35))
 
 ## 11.2.4
 
@@ -668,11 +668,11 @@ This release has 1 new feature, 1 fix and 1 improvement.
 
 ### New
 
-- \[FR\] Let Obsidian handle aspect ratio for (#28)
+- \[FR\] Let Obsidian handle aspect ratio for ([#28](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/28))
 
 ### Fixed
 
-- \[BUG\] sequenceNumber should ignore (#38)
+- \[BUG\] sequenceNumber should ignore ([#38](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/38))
 
 ### Improved
 
@@ -688,7 +688,7 @@ This release has 1 new feature. 3 maintenance commits (tests, build, CI, refacto
 
 ### New
 
-- Download Network Images During Collect Attachments (#42)
+- Download Network Images During Collect Attachments ([#42](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/42))
 
 ## 11.0.0
 
@@ -845,7 +845,7 @@ This release has 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dep
 
 ### Fixed
 
-- add reference to `Backlink Cache` re #235
+- add reference to `Backlink Cache` re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/235>
 
 ## 9.26.0
 
@@ -853,7 +853,7 @@ This release has 1 new feature.
 
 ### New
 
-- convert images to jpeg re #258
+- convert images to jpeg re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/258>
 
 ## 9.25.0
 
@@ -861,7 +861,7 @@ This release has 1 new feature. 1 maintenance commit (tests, build, CI, refactor
 
 ### New
 
-- visualize whitespace in replacement setting re #232
+- visualize whitespace in replacement setting re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/232>
 
 ## 9.24.0
 
@@ -869,7 +869,7 @@ This release has 1 new feature.
 
 ### New
 
-- increase JPEG quality choices re #236
+- increase JPEG quality choices re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/236>
 
 ## 9.23.3
 
@@ -877,7 +877,7 @@ This release has 1 documentation change.
 
 ### Documentation
 
-- improve description re #238
+- improve description re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/238>
 
 ## 9.23.2
 
@@ -885,7 +885,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- handle . and .. templates re #239
+- handle . and .. templates re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/239>
 
 ## 9.23.1
 
@@ -901,7 +901,7 @@ This release has 1 new feature. 1 maintenance commit (tests, build, CI, refactor
 
 ### New
 
-- add links to attachment/notes re #256
+- add links to attachment/notes re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/256>
 
 ## 9.22.0
 
@@ -910,7 +910,7 @@ This release has 2 new features.
 ### New
 
 - add modal for MoveAttachmentToProperFolder
-- check for duplicates even if attachment is already in place re #257
+- check for duplicates even if attachment is already in place re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/257>
 
 ## 9.21.0
 
@@ -918,7 +918,7 @@ This release has 1 new feature.
 
 ### New
 
-- add shouldHandleRenames re #251
+- add shouldHandleRenames re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/251>
 
 ## 9.20.0
 
@@ -926,11 +926,11 @@ This release has 1 new feature and 1 fix. 2 maintenance commits (tests, build, C
 
 ### New
 
-- add cancel mode re #234
+- add cancel mode re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/234>
 
 ### Fixed
 
-- hide notice on cancel re #252
+- hide notice on cancel re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/252>
 
 ## 9.19.0
 
@@ -938,7 +938,7 @@ This release has 2 new features and 1 fix.
 
 ### New
 
-- move attachment to proper folder re #253
+- move attachment to proper folder re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/253>
 - allow select multiple notes/folder to collect
 
 ### Fixed
@@ -959,7 +959,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- don't interrupt on timeout re #243
+- don't interrupt on timeout re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/243>
 
 ## 9.18.2
 
@@ -967,7 +967,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- attachment paths for excalidraw re #249
+- attachment paths for excalidraw re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/249>
 
 ## 9.18.1
 
@@ -975,7 +975,7 @@ This release has 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dep
 
 ### Fixed
 
-- change link on copied collected attachment re #250
+- change link on copied collected attachment re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/250>
 
 ## 9.18.0
 
@@ -984,7 +984,7 @@ This release has 2 new features.
 ### New
 
 - add individual rename/collect name settings
-- add ${sequenceNumber} token re #247
+- add ${sequenceNumber} token re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/247>
 
 ## 9.17.17
 
@@ -992,7 +992,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- show version mismatch alert only once. re #246
+- show version mismatch alert only once. re <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/246>
 
 ## 9.17.16
 
@@ -1029,7 +1029,7 @@ This release has maintenance changes only. 1 maintenance commit (tests, build, C
 ## 9.17.10
 
 - chore: update libs
-  - fix #231
+  - fix <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/231>
 
 ## 9.17.9
 
@@ -1054,7 +1054,7 @@ This release has 1 fix.
 ## 9.17.6
 
 - fix: properly handle unicode chars
-  - fix #229
+  - fix <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/229>
 
 ## 9.17.5
 
@@ -1067,7 +1067,7 @@ This release has 1 fix.
 ## 9.17.4
 
 - fix: init cursor line to extract headings
-  - fix: #228
+  - fix: <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/228>
 - chore: update libs
 - chore: enable `markdownlint`
 
@@ -1093,7 +1093,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Add default image size (#224)
+- Add default image size (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/224>)
 
 ## 9.16.5
 
@@ -1101,7 +1101,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Update libs (#223)
+- Update libs (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/223>)
 
 ## 9.16.4
 
@@ -1109,7 +1109,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Update libs (#222)
+- Update libs (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/222>)
 
 ## 9.16.3
 
@@ -1117,8 +1117,8 @@ This release has 2 other changes.
 
 ### Other changes
 
-- Simplify AttachmentCollector as links already handled by Rename handler (#221)
-- Ensure MetadataDeleted processed before queue (#220)
+- Simplify AttachmentCollector as links already handled by Rename handler (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/221>)
+- Ensure MetadataDeleted processed before queue (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/220>)
 
 ## 9.16.2
 
@@ -1127,7 +1127,7 @@ This release has 2 other changes.
 ### Other changes
 
 - Don't hide Notice until done
-- Collect each attachment once (#219)
+- Collect each attachment once (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/219>)
 
 ## 9.16.1
 
@@ -1135,7 +1135,7 @@ This release has 2 other changes.
 
 ### Other changes
 
-- Update libs (#217)
+- Update libs (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/217>)
 - Improve default placeholders
 
 ## 9.16.0
@@ -1165,7 +1165,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Substitute headings on collect (#214)
+- Substitute headings on collect (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/214>)
 
 ## 9.15.6
 
@@ -1173,7 +1173,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Clarify term `pasted image` (#215)
+- Clarify term `pasted image` (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/215>)
 
 ## 9.15.5
 
@@ -1181,7 +1181,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Fix enum binding (#213)
+- Fix enum binding (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/213>)
 
 ## 9.15.4
 
@@ -1197,7 +1197,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Fix infinite rename (#211)
+- Fix infinite rename (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/211>)
 
 ## 9.15.2
 
@@ -1205,7 +1205,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Additional check for dummy path (#210)
+- Additional check for dummy path (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/210>)
 
 ## 9.15.1
 
@@ -1277,7 +1277,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Add Chinese translation (#201)
+- Add Chinese translation (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/201>)
 
 ## 9.12.0
 
@@ -1285,7 +1285,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Fix paths with trailing spaces and dots (#204)
+- Fix paths with trailing spaces and dots (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/204>)
 
 ## 9.11.1
 
@@ -1293,7 +1293,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- #206
+- <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/206>
 
 ## 9.11.0
 
@@ -1301,7 +1301,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Add timeout setting (#203)
+- Add timeout setting (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/203>)
 
 ## 9.10.6
 
@@ -1318,7 +1318,7 @@ This release has 2 other changes.
 ### Other changes
 
 - Fix uninitialized stats on rename
-- Fix #202
+- Fix <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/202>
 
 ## 9.10.4
 
@@ -1342,7 +1342,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Register patch without using temp files (#199)
+- Register patch without using temp files (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/199>)
 
 ## 9.10.1
 
@@ -1371,7 +1371,7 @@ This release has 4 other changes.
 
 ### Other changes
 
-- Don't add extra new lines (#196)
+- Don't add extra new lines (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/196>)
 - Improve description
 - Pass content and stats to every substitutions
 - Copy original times when creating attachments
@@ -1398,7 +1398,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Prevent double prompt (#196)
+- Prevent double prompt (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/196>)
 
 ## 9.7.0
 
@@ -1406,7 +1406,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Allow generated file names with slash (#195)
+- Allow generated file names with slash (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/195>)
 
 ## 9.6.0
 
@@ -1414,7 +1414,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Insert shared text into cursor position (#196)
+- Insert shared text into cursor position (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/196>)
 
 ## 9.5.1
 
@@ -1497,7 +1497,7 @@ This release has 2 other changes.
 
 ### Other changes
 
-- Use platform-specific getInvalidFileNamePathCharsRegExp (#189)
+- Use platform-specific getInvalidFileNamePathCharsRegExp (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/189>)
 - More abort signals
 
 ## 9.0.6
@@ -1514,8 +1514,8 @@ This release has 2 other changes.
 
 ### Other changes
 
-- removeUndefinedProperties (#186, #188)
-- Refactor abortSignal  (#186, #188)
+- removeUndefinedProperties (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/186>, <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/188>)
+- Refactor abortSignal  (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/186>, <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/188>)
 
 ## 9.0.4
 
@@ -1540,7 +1540,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Register custom tokens on startup (#187)
+- Register custom tokens on startup (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/187>)
 
 ## 9.0.1
 
@@ -1561,7 +1561,7 @@ This release has 5 other changes.
 - Improve validation message
 - Add formats for prompt
 - Deprecate shouldRenameAttachmentsToLowerCase
-- Add preview (#184)
+- Add preview (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/184>)
 
 ## 8.8.2
 
@@ -1569,7 +1569,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Don't use new API (#181)
+- Don't use new API (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/181>)
 
 ## 8.8.1
 
@@ -1585,7 +1585,7 @@ This release has 5 other changes.
 
 ### Other changes
 
-- Custom token from heading where the attachment is (#183)
+- Custom token from heading where the attachment is (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/183>)
 - Trim end whitespaces
 - Clean validation
 - Improve validation
@@ -1597,7 +1597,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Rename share files (#181)
+- Rename share files (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/181>)
 
 ## 8.6.0
 
@@ -1666,7 +1666,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Properly exclude paths (Fixes #175)
+- Properly exclude paths (Fixes <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/175>)
 
 ## 8.3.0
 
@@ -1674,7 +1674,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Add left/right formatting (fixes #174)
+- Add left/right formatting (fixes <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/174>)
 
 ## 8.2.2
 
@@ -1682,7 +1682,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Update libs (#170)
+- Update libs (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/170>)
 
 ## 8.2.1
 
@@ -1706,7 +1706,7 @@ This release has 3 other changes.
 
 ### Other changes
 
-- \[FR\] Slugify as an option (#167)
+- \[FR\] Slugify as an option (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/167>)
 - Refactor random
 - Upper, lower, slugify file/folder names
 
@@ -1732,7 +1732,7 @@ This release has 3 other changes.
 
 ### Other changes
 
-- \[FR\] File Size (#168)
+- \[FR\] File Size (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/168>)
 - Add attachmentFileSize
 - Rename tokens
 
@@ -1743,7 +1743,7 @@ This release has 2 other changes.
 ### Other changes
 
 - Fix the lib version
-- Update libs (Fixes #169)
+- Update libs (Fixes <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/169>)
 
 ## 7.10.0
 
@@ -1751,7 +1751,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Add toggle for avoiding attachment duplication during collection. #166 (by @Accelsnow)
+- Add toggle for avoiding attachment duplication during collection. <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/166> (by @Accelsnow)
 
 ## 7.9.0
 
@@ -1840,7 +1840,7 @@ This release has 2 other changes.
 ### Other changes
 
 - Modify url generation not faking the file instances
-- Add markdown URL format customization #152 (thanks to @Kamesuta)
+- Add markdown URL format customization <https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/152> (thanks to @Kamesuta)
 
 ## 7.6.1
 
@@ -1899,7 +1899,7 @@ This release has 2 other changes.
 ### Other changes
 
 - Add Treat as attachment extensions.
-- Support .md Attachments (#147)
+- Support .md Attachments (<https://github.com/RainCat1998/obsidian-custom-attachment-location/issues/147>)
 
 ## 7.3.0
 
