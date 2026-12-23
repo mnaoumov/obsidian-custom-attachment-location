@@ -14,8 +14,8 @@ This release makes the plugin start faster. 4 maintenance commits (tests, depend
 
 ### Improved
 
-- Faster startup when original-name synchronization is off: the plugin no longer walks the whole vault looking for its history folder at every start (#113)
-- Faster startup: the syntax highlighting the settings tab uses (Obsidian's Prism, about 135 ms to load) is now set up after the workspace is ready instead of during plugin load (#114)
+- Faster startup when original-name synchronization is off: the plugin no longer walks the whole vault looking for its history folder at every start ([#113](https://github.com/mnaoumov/obsidian-custom-attachment-location/pull/113), thanks @Comprehensive-Jason)
+- Faster startup: the syntax highlighting the settings tab uses (Obsidian's Prism, about 135 ms to load) is now set up after the workspace is ready instead of during plugin load ([#114](https://github.com/mnaoumov/obsidian-custom-attachment-location/pull/114), thanks @Comprehensive-Jason)
 
 ### Fixed
 
@@ -56,7 +56,7 @@ This release has 8 new features, 14 fixes, 1 improvement and 10 documentation ch
 
 ### New
 
-- **i18n:** complete the Chinese translation
+- **i18n:** complete the Chinese translation ([#110](https://github.com/mnaoumov/obsidian-custom-attachment-location/pull/110), thanks @wujie272)
 - **settings:** add the command switches for the context-menu commands
 - **settings:** preview where a new attachment goes as the templates are typed
 - **collect:** preview a folder or vault collect as a plan before it applies
