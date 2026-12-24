@@ -4,8 +4,10 @@ import type { PluginEventSource } from '@mnaoumov/obsidian-lib/plugin/plugin-eve
 import type { AsyncEventRef } from '@mnaoumov/typescript-lib/async-events';
 
 import { initI18N } from '@mnaoumov/obsidian-lib/i18n/i18n';
+import { getRecommendedSettingsPreset } from '@mnaoumov/obsidian-lib/settings-presets';
 import { EmptyFolderBehavior } from '@mnaoumov/obsidian-lib/vault';
 import { noopAsync } from '@mnaoumov/typescript-lib/function';
+import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import { ValueWrapper } from '@mnaoumov/typescript-lib/value-wrapper';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import { App } from 'obsidian-test-mocks/obsidian';
@@ -167,6 +169,51 @@ describe('PluginSettingsComponent', () => {
       expect(component.settings.shouldFollowObsidianAttachmentLocation).toBe(false);
       const saved = await dataHandler.loadData() as Partial<PluginSettings>;
       expect(saved.shouldFollowObsidianAttachmentLocation).toBe(false);
+    });
+  });
+
+  describe('getPresets', () => {
+    async function applyPreset(component: PluginSettingsComponent, id: string): Promise<string[]> {
+      const preset = component.getPresets().find((candidate) => candidate.id === id);
+      const changes = await component.applyPreset(ensureNonNullable(preset));
+      return changes.map(({ name, newValueText, oldValueText }) => `${name}: ${oldValueText} -> ${newValueText}`);
+    }
+
+    it('should recommend the folder per note, which is what changes a fresh install', async () => {
+      const component = await createComponent(null);
+      expect(getRecommendedSettingsPreset(component.getPresets())?.id).toBe('folder-per-note');
+      expect(await applyPreset(component, 'folder-per-note')).toEqual(['Follow Obsidian attachment location: on -> off']);
+      expect(component.settings.shouldFollowObsidianAttachmentLocation).toBe(false);
+      expect(component.settings.attachmentFolderPath).toBe('./assets/{{noteFileName}}');
+    });
+
+    it('should name each folder in the description as it is written in the settings', async () => {
+      const component = await createComponent(null);
+      expect(component.getPresets().map(({ description, name }) => [name, description])).toEqual([
+        ['A folder per note', 'New attachments go into a folder of their note, ./assets/{{noteFileName}}.'],
+        ['Same place as Obsidian', 'New attachments go wherever Obsidian\'s own Files and links > Default location for new attachments says.']
+      ]);
+    });
+
+    it('should replace a pattern of the user\'s own, change nothing else, and put it back on undo', async () => {
+      const component = await createComponent({ attachmentFolderPath: 'mine', droppedFileAttachmentFolderPath: 'dropped', shouldFollowObsidianAttachmentLocation: false });
+      expect(await applyPreset(component, 'folder-per-note')).toEqual(['Location for new attachments: mine -> ./assets/{{noteFileName}}']);
+      expect(component.settings.droppedFileAttachmentFolderPath).toBe('dropped');
+      await component.undoPreset();
+      expect(component.settings.attachmentFolderPath).toBe('mine');
+    });
+
+    it('should name any other setting after its property', async () => {
+      const component = await createComponent(null);
+      const changes = component.getPresetChanges({ description: '', id: 'other', name: '', settings: { duplicateNameSeparator: '-' } });
+      expect(changes.map(({ name }) => name)).toEqual(['Duplicate name separator']);
+    });
+
+    it('should keep the pattern when going back to the location of Obsidian', async () => {
+      const component = await createComponent({ attachmentFolderPath: 'mine', shouldFollowObsidianAttachmentLocation: false });
+      await applyPreset(component, 'same-as-obsidian');
+      expect(component.settings.shouldFollowObsidianAttachmentLocation).toBe(true);
+      expect(component.settings.attachmentFolderPath).toBe('mine');
     });
   });
 

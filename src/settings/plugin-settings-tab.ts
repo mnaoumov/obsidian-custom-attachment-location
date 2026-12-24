@@ -205,6 +205,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
         searchable: false,
         visible: () => this.getPluginGateComponent().hasActiveWarningConflicts()
       }),
+      this.quickSetupEx(),
       this.settingGroupEx({
         heading: t(($) => $.pluginSettingsTab.groups.core),
         items: this.getCoreItems()

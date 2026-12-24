@@ -66,7 +66,7 @@
     "typescript": "$typescript"
   },
   "dependencies": {
-    "@mnaoumov/obsidian-lib": "^15.0.0",
+    "@mnaoumov/obsidian-lib": "^15.1.0",
     "@mnaoumov/typescript-lib": "^4.2.0",
     "@noble/hashes": "^2.5.0"
   },

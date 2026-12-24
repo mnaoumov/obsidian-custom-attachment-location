@@ -728,5 +728,16 @@ export const defaultTranslations = {
     explanation: '{{sourcePluginName}} used to collect attachments itself and no longer does. It proposes the settings it held, so this vault keeps behaving the way it did.\n\nEach row shows what this plugin holds now and what is proposed. Edit a suggested value, or reset a row to keep the current one. Nothing is written until you press OK.',
     resetTooltip: 'Reset to the current value, leaving this setting as it is',
     title: 'Settings proposed by {{sourcePluginName}}'
+  },
+  settingsPresets: {
+    firstRunNotice: 'Installed. New attachments still go where Obsidian puts them, and only pasted images get a new name.\nUse the recommended settings to save each note\'s attachments in a folder of its own, {{attachmentFolderPath}}, or choose your own settings.',
+    folderPerNote: {
+      description: 'New attachments go into a folder of their note, {{attachmentFolderPath}}.',
+      name: 'A folder per note'
+    },
+    sameAsObsidian: {
+      description: 'New attachments go wherever Obsidian\'s own Files and links > Default location for new attachments says.',
+      name: 'Same place as Obsidian'
+    }
   }
 } as const satisfies DefaultTranslationsBase;

@@ -12,6 +12,12 @@ import {
   getAttachmentOperation
 } from './attachment-operation.ts';
 
+/**
+ * The folder of the `A folder per note` preset, which the first-run notice names. It is also the default pattern, which
+ * a fresh install does not use, because it follows Obsidian's own location.
+ */
+export const FOLDER_PER_NOTE_ATTACHMENT_FOLDER_PATH = './assets/{{noteFileName}}';
+
 export const SAMPLE_CUSTOM_TOKENS = String.raw`registerCustomToken('foo', (ctx) => {
   const formatValue = ctx.format?.formatKey ?? 'defaultFormatValue';
   return ctx.noteFileName + ctx.app.appId + formatValue + ctx.obsidian.apiVersion;
@@ -109,7 +115,7 @@ export enum RenameAttachmentsCreatedByOtherPluginsMode {
 }
 
 export class PluginSettings {
-  public attachmentFolderPath = './assets/{{noteFileName}}';
+  public attachmentFolderPath = FOLDER_PER_NOTE_ATTACHMENT_FOLDER_PATH;
   public attachmentRenameMode: AttachmentRenameMode = AttachmentRenameMode.OnlyPastedImages;
   public collectAttachmentUsedByMultipleNotesMode: CollectAttachmentUsedByMultipleNotesMode = CollectAttachmentUsedByMultipleNotesMode.Skip;
   public collectedAttachmentFileName = '';

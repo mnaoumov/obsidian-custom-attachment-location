@@ -18,7 +18,7 @@ Choose where each attachment is saved and what it is called, from a pattern of t
 ## Quick start
 
 1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/obsidian-custom-attachment-location) and enable it. It asks for its companion, `Advanced Rename and Delete Handler`, and installs it in one click.
-2. In the plugin's settings, turn off **Follow Obsidian attachment location**, so the pattern `./assets/{{noteFileName}}` takes effect.
+2. Until you choose, attachments stay where Obsidian puts them. In the notice the plugin shows on its first run, click **Use recommended settings** to give each note a folder of its own, `./assets/{{noteFileName}}`. The same choice is in **Quick setup**, at the top of the plugin's settings.
 3. Paste an image into a note, and find it in `assets/<note name>/` beside the note.
 
 The documentation is an interactive demo vault, where every feature has a note to try it with. You can open it by:

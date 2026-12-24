@@ -21,6 +21,7 @@ import { CommandHandlerComponent } from '@mnaoumov/obsidian-lib/command-handlers
 import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { UndoBulkOperationCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-handler';
+import { FirstRunNoticeComponent } from '@mnaoumov/obsidian-lib/components/first-run-notice-component';
 import { PluginConflictSeverity } from '@mnaoumov/obsidian-lib/components/plugin-gate-component';
 import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
 import { RenameDeleteHandlerComponent } from '@mnaoumov/obsidian-lib/components/rename-delete-handler-component';
@@ -111,6 +112,13 @@ const hoisted = vi.hoisted(() => {
 });
 
 // --- Collaborator obsidian-lib components added as children: stub as constructor spies returning a real Component so the real addChild lifecycle can load them while capturing constructor args. ---
+
+vi.mock('@mnaoumov/obsidian-lib/components/first-run-notice-component', () => ({
+  // eslint-disable-next-line prefer-arrow-callback -- a vi.fn constructor stub must be a function (not an arrow) so `new` works and returns a loadable Component.
+  FirstRunNoticeComponent: vi.fn(function firstRunNoticeComponentStub() {
+    return new Component();
+  })
+}));
 
 vi.mock('@mnaoumov/obsidian-lib/components/plugin-settings-tab-component', () => ({
   // eslint-disable-next-line prefer-arrow-callback -- a vi.fn constructor stub must be a function (not an arrow) so `new` works and returns a loadable Component.
@@ -459,6 +467,18 @@ describe('Plugin', () => {
       expect.any(OpenDemoVaultCommandHandler)
     ]);
     expect(AppSaveAttachmentPatchComponent).toHaveBeenCalledOnce();
+  });
+
+  it('should tell a new user where attachments go and what the recommended settings change', async () => {
+    const plugin = new Plugin(app, manifest);
+    await plugin.onload();
+    expect(FirstRunNoticeComponent).toHaveBeenCalledOnce();
+    const params = vi.mocked(FirstRunNoticeComponent).mock.calls[0]?.[0];
+    expect(params?.pluginId).toBe(manifest.id);
+    const message = castTo<DocumentFragment>(params?.message).textContent;
+    expect(message).toContain('still go where Obsidian puts them');
+    expect(message).toContain('./assets/{{noteFileName}}');
+    plugin.unload();
   });
 
   it('should unload the tokenized-string grammar with the feature surface', async () => {
