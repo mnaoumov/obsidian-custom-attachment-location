@@ -1,5 +1,8 @@
 import type { ReleaseNotes } from '@mnaoumov/obsidian-lib/components/release-notes-component';
-import type { App } from 'obsidian';
+import type {
+  App,
+  PluginManifest
+} from 'obsidian';
 
 import { ReleaseNotesComponent } from '@mnaoumov/obsidian-lib/components/release-notes-component';
 import { t } from '@mnaoumov/obsidian-lib/i18n/i18n';
@@ -20,41 +23,48 @@ import {
   translateFragment
 } from './i18n/translate-fragment.ts';
 
+/**
+ * The release that stopped the defaults from being saved over settings that could not be read (issue #115), whose note
+ * asks the user to check them.
+ */
+const SETTINGS_RESET_FIX_VERSION = '17.7.0';
+
 interface CreateReleaseNotesComponentParams {
   readonly app: App;
-  readonly pluginDirectory: string;
-  readonly pluginName: string;
+  readonly gitHubRepo: string;
+  readonly manifest: PluginManifest;
   readonly pluginSettingsComponent: PluginSettingsComponent;
-  readonly pluginVersion: string;
 }
 
 interface ShowVersionMismatchWarningParams {
   readonly app: App;
-  readonly pluginDirectory: string;
-  readonly pluginName: string;
-  readonly pluginVersion: string;
+  readonly manifest: PluginManifest;
   readonly storedVersion: string;
 }
 
 /*
- * The popup itself is `@mnaoumov/obsidian-lib`'s `ReleaseNotesComponent`: it names the plugin in its title and waits for
- * `data.json` to be read before deciding what was already shown. What stays here is this plugin's storage, the
+ * The announcement is `@mnaoumov/obsidian-lib`'s `ReleaseNotesComponent`: it waits for `data.json` to be read before
+ * deciding what was already shown, then puts the unseen notes behind `What's new` in the shared update notice. What stays here is this plugin's storage, the
  * version-mismatch warning, and the notes themselves.
  *
  * The shown list is not stored. It is derived from `settings.version`, the plugin version last started: every
- * note up to it counts as shown. A fresh install has no stored version, and counts every note as shown, because
- * a note about a change is news only to someone who used the plugin before it.
+ * note up to it counts as shown. A fresh install has no stored version, and the library announces nothing there,
+ * because a note about a change is news only to someone who used the plugin before it.
+ *
+ * An empty version in an EXISTING `data.json` is what a settings reset left behind (issue #115), so the note about that
+ * reset is the one note it does not count as shown.
  */
 export function createReleaseNotesComponent(params: CreateReleaseNotesComponentParams): ReleaseNotesComponent {
-  const { app, pluginDirectory, pluginName, pluginSettingsComponent, pluginVersion } = params;
+  const { app, gitHubRepo, manifest, pluginSettingsComponent } = params;
 
   // The version stored before this start, captured before it is overwritten below.
   let previousVersion = '';
 
   return new ReleaseNotesComponent({
     app,
-    getShownReleaseNoteVersions: (): readonly string[] => Object.keys(buildReleaseNotes()).filter((version) => !previousVersion || compare(version, previousVersion) <= 0),
-    pluginName,
+    getShownReleaseNoteVersions: (): readonly string[] => Object.keys(buildReleaseNotes()).filter((version) => previousVersion ? compare(version, previousVersion) <= 0 : version !== SETTINGS_RESET_FIX_VERSION),
+    gitHubRepo,
+    manifest,
     pluginSettingsComponent,
     releaseNotesProvider: buildReleaseNotes,
     // `shouldShowReleaseNotes` has already written the plugin version, which is what records every note up to it.
@@ -70,14 +80,14 @@ export function createReleaseNotesComponent(params: CreateReleaseNotesComponentP
     shouldShowReleaseNotes: async (): Promise<boolean> => {
       const storedVersion = pluginSettingsComponent.settings.version;
 
-      if (storedVersion && compare(pluginVersion, storedVersion) < 0) {
-        await showVersionMismatchWarning({ app, pluginDirectory, pluginName, pluginVersion, storedVersion });
+      if (storedVersion && compare(manifest.version, storedVersion) < 0) {
+        await showVersionMismatchWarning({ app, manifest, storedVersion });
         return false;
       }
 
       previousVersion = storedVersion;
       await pluginSettingsComponent.editAndSave((settings) => {
-        settings.version = pluginVersion;
+        settings.version = manifest.version;
       });
       return true;
     }
@@ -112,21 +122,26 @@ function buildReleaseNotes(): ReleaseNotes {
       documentation: linkNode(CUSTOM_TOKENS_DOCUMENTATION_URL, t(($) => $.links.documentation)),
       newMethod: codeNode('await context.getAttachmentFileContent()'),
       oldProperty: codeNode('context.attachmentFileContent')
+    }),
+    [SETTINGS_RESET_FIX_VERSION]: translateFragment(($) => $.releaseNotes.versions['17.7.0'], {
+      followSetting: codeNode(t(($) => $.pluginSettingsTab.shouldFollowObsidianAttachmentLocation.name)),
+      recoveryCopies: codeNode('Recovery copies'),
+      settingsFile: codeNode('data.json')
     })
     /* eslint-enable perfectionist/sort-objects -- Need to keep versions in order. */
   };
 }
 
 async function showVersionMismatchWarning(params: ShowVersionMismatchWarningParams): Promise<void> {
-  const { app, pluginDirectory, pluginName, pluginVersion, storedVersion } = params;
+  const { app, manifest, storedVersion } = params;
 
   await alert({
     app,
     message: translateFragment(($) => $.releaseNotes.versionMismatch.message, {
-      pluginVersion: codeNode(pluginVersion),
-      settingsFile: codeNode(`${pluginDirectory}/data.json`),
+      pluginVersion: codeNode(manifest.version),
+      settingsFile: codeNode(`${manifest.dir ?? ''}/data.json`),
       storedVersion: codeNode(storedVersion)
     }),
-    title: t(($) => $.releaseNotes.versionMismatch.title, { pluginName })
+    title: t(($) => $.releaseNotes.versionMismatch.title, { pluginName: manifest.name })
   });
 }

@@ -8,7 +8,7 @@ import {
   generateMarkdownLink,
   hasAngleBrackets,
   hasWikilinkSyntax,
-  LinkStyle
+  LinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
 import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import { encodeUrl } from '@mnaoumov/typescript-lib/url';
@@ -127,7 +127,7 @@ export class FileManagerGenerateMarkdownLinkPatchComponent extends MonkeyAroundC
         if (hasWikilinkSyntax(defaultLink)) {
           defaultLink = generateMarkdownLink({
             app: this.app,
-            linkStyle: LinkStyle.Markdown,
+            linkSyntax: LinkSyntax.Markdown,
             originalLink: defaultLink,
             sourcePathOrFile: sourcePath,
             targetPathOrFile: file

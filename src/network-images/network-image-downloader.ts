@@ -7,7 +7,7 @@ import type {
 import {
   generateMarkdownLink,
   hasEmbedSyntax,
-  LinkStyle
+  LinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
 import { runWithTimeout } from '@mnaoumov/typescript-lib/async';
 import {
@@ -356,7 +356,7 @@ export class NetworkImageDownloader {
           link: generateMarkdownLink({
             app: this.app,
             isEmbed: false,
-            linkStyle: LinkStyle.Wikilink,
+            linkSyntax: LinkSyntax.Wikilink,
             sourcePathOrFile: noteFile,
             targetPathOrFile: attachmentFile
           }),

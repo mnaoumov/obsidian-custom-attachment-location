@@ -10,8 +10,11 @@
  * would quietly turn those suites into tests of Obsidian's own setting. Seeding the mode off keeps each suite
  * meaning what it meant. The follow-Obsidian suite switches the mode on itself, as a user would.
  *
- * One key and nothing else: the plugin fills in every other setting from its defaults and writes the full
- * record back on load.
+ * The seed also turns the changelog notice off. A `data.json` with no stored version is what a settings reset leaves
+ * behind (issue #115), so without that key every suite would start under the notice announcing the reset.
+ *
+ * Nothing else is seeded: the plugin fills in every other setting from its defaults and writes the full record back on
+ * load.
  */
 
 import type { PopulateFilesParams } from 'obsidian-integration-testing';
@@ -23,6 +26,7 @@ const PLUGIN_ID = 'obsidian-custom-attachment-location';
 const VAULT_CONFIG_FOLDER = '.obsidian';
 
 const SEEDED_SETTINGS = {
+  __obsidianLib: { changelogNotice: { showChangelogOn: 'never' } },
   shouldFollowObsidianAttachmentLocation: false
 };
 
