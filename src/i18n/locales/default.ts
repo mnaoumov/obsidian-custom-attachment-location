@@ -708,7 +708,8 @@ export const defaultTranslations = {
     },
     versions: {
       '10.0.0': 'The format of tokens has been changed. Please update your tokens accordingly. See the {{documentation}} for more information.',
-      '11.0.0': 'Custom tokens that read the attachment content must be updated. The synchronous {{oldProperty}} property was replaced with the lazy {{newMethod}} method. See the {{documentation}} for migration details.'
+      '11.0.0': 'Custom tokens that read the attachment content must be updated. The synchronous {{oldProperty}} property was replaced with the lazy {{newMethod}} method. See the {{documentation}} for migration details.',
+      '17.7.0': 'Your settings may have been reset to their defaults. Please check them.\n\nIn earlier versions, if Obsidian could not read this plugin\'s {{settingsFile}} (a very busy vault, or a locked file), the plugin could save its defaults over your settings without telling you.\n\n1. Open the plugin\'s settings and look at {{followSetting}} first. If you had turned it off and it is on again, your settings were probably reset, and new attachments have been going to Obsidian\'s own location.\n2. To get the other settings back, use the {{recoveryCopies}} button in the plugin\'s settings, if it is there. It appears only when this device kept a copy, and a reset did not always leave one. Otherwise, restore {{settingsFile}} from a backup or from your sync tool\'s version history.\n\nFrom this version on, a settings file that cannot be read is left untouched, and a notice tells you.'
     }
   },
   renameAttachments: {

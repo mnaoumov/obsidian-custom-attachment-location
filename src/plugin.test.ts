@@ -21,7 +21,6 @@ import { CommandHandlerComponent } from '@mnaoumov/obsidian-lib/command-handlers
 import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { UndoBulkOperationCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-handler';
-import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { PluginConflictSeverity } from '@mnaoumov/obsidian-lib/components/plugin-gate-component';
 import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
 import { RenameDeleteHandlerComponent } from '@mnaoumov/obsidian-lib/components/rename-delete-handler-component';
@@ -31,12 +30,6 @@ import {
   publishPluginApi,
   watchPluginApi
 } from '@mnaoumov/obsidian-lib/plugin/plugin-api';
-import {
-  drainCollectedUnhandledAsyncErrors,
-  errorToString,
-  registerAsyncErrorEventHandler,
-  SilentError
-} from '@mnaoumov/typescript-lib/error';
 import {
   noop,
   noopAsync
@@ -329,8 +322,8 @@ interface PluginGateProbe {
 }
 
 interface ReleaseNotesParamsProbe {
-  readonly pluginDirectory: string;
-  readonly pluginName: string;
+  readonly gitHubRepo: string;
+  readonly manifest: PluginManifest;
 }
 
 interface SettingsTabParamsProbe {
@@ -468,101 +461,17 @@ describe('Plugin', () => {
     expect(AppSaveAttachmentPatchComponent).toHaveBeenCalledOnce();
   });
 
-  it('should register the tokenized-string grammar only after layout ready, so Prism stays out of onload', async () => {
-    const layoutReadyCallbacks: (() => void)[] = [];
-    vi.mocked(app.workspace.onLayoutReady).mockImplementation((callback: () => void) => {
-      layoutReadyCallbacks.push(callback);
-    });
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    try {
-      const plugin = new Plugin(app, manifest);
-      await plugin.onload();
-      await vi.runAllTimersAsync();
-      expect(createTokenizedStringLanguageComponent).not.toHaveBeenCalled();
+  it('should unload the tokenized-string grammar with the feature surface', async () => {
+    const plugin = new Plugin(app, manifest);
+    await plugin.onload();
+    expect(createTokenizedStringLanguageComponent).toHaveBeenCalledExactlyOnceWith(app);
+    const grammarComponent = vi.mocked(createTokenizedStringLanguageComponent).mock.results[0]?.value as Component;
+    expect(grammarComponent._loaded).toBe(true);
 
-      for (const callback of layoutReadyCallbacks) {
-        callback();
-      }
-      await vi.runAllTimersAsync();
-      expect(createTokenizedStringLanguageComponent).toHaveBeenCalledOnce();
-      const grammarComponent = vi.mocked(createTokenizedStringLanguageComponent).mock.results[0]?.value as Component;
-      expect(grammarComponent._loaded).toBe(true);
-
-      // The feature surface unloads when the dependency goes away; the grammar must go with it.
-      unpublishProviderApi();
-      expect(grammarComponent._loaded).toBe(false);
-      plugin.unload();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  describe('tokenized-string grammar load failures', () => {
-    // Like the real grammar component, it fails in its async load step, the one that awaits Prism.
-    class FailingGrammarComponent extends ComponentEx {
-      public constructor(private readonly loadError: Error) {
-        super();
-      }
-
-      public override async onloadAsync(): Promise<void> {
-        await noopAsync();
-        throw this.loadError;
-      }
-    }
-
-    async function loadGrammarAfterLayoutReady(loadError: Error): Promise<Plugin> {
-      vi.mocked(createTokenizedStringLanguageComponent).mockImplementationOnce(() => castTo<ReturnType<typeof createTokenizedStringLanguageComponent>>(new FailingGrammarComponent(loadError)));
-      const layoutReadyCallbacks: (() => void)[] = [];
-      vi.mocked(app.workspace.onLayoutReady).mockImplementation((callback: () => void) => {
-        layoutReadyCallbacks.push(callback);
-      });
-      const plugin = new Plugin(app, manifest);
-      await plugin.onload();
-      await vi.runAllTimersAsync();
-      for (const callback of layoutReadyCallbacks) {
-        callback();
-      }
-      await vi.runAllTimersAsync();
-      return plugin;
-    }
-
-    it('should stay silent when the load fails only with silent errors, as unloading mid-load does', async () => {
-      const asyncErrors: unknown[] = [];
-      const handler = registerAsyncErrorEventHandler((asyncError) => {
-        asyncErrors.push(asyncError);
-      });
-      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-      try {
-        const plugin = await loadGrammarAfterLayoutReady(new SilentError('unloaded while Prism loads'));
-        expect(createTokenizedStringLanguageComponent).toHaveBeenCalledOnce();
-        expect(asyncErrors).toEqual([]);
-        plugin.unload();
-      } finally {
-        vi.useRealTimers();
-        handler.dispose();
-      }
-    });
-
-    it('should report a load failure that is not silent', async () => {
-      const asyncErrors: unknown[] = [];
-      const handler = registerAsyncErrorEventHandler((asyncError) => {
-        asyncErrors.push(asyncError);
-      });
-      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-      try {
-        const plugin = await loadGrammarAfterLayoutReady(new Error('Prism failed to load'));
-        await vi.waitFor(() => {
-          expect(asyncErrors).toHaveLength(1);
-        });
-        expect(errorToString(asyncErrors[0])).toContain('Prism failed to load');
-        plugin.unload();
-      } finally {
-        vi.useRealTimers();
-        handler.dispose();
-        // The collector the test setup installs would fail this test for the very error it asserts.
-        drainCollectedUnhandledAsyncErrors();
-      }
-    });
+    // The feature surface unloads when the dependency goes away; the grammar must go with it.
+    unpublishProviderApi();
+    expect(grammarComponent._loaded).toBe(false);
+    plugin.unload();
   });
 
   describe('Consistent Attachments and Links overlap', () => {
@@ -881,18 +790,13 @@ describe('Plugin', () => {
     });
   });
 
-  it('should fall back to an empty plugin directory when the manifest has none', async () => {
+  it('should load when the manifest names no plugin directory', async () => {
     // eslint-disable-next-line unicorn/name-replacements -- `dir` is an Obsidian `PluginManifest` member name.
     const manifestWithoutDirectory = castTo<PluginManifest>({ ...manifest, dir: undefined });
     const plugin = new Plugin(app, manifestWithoutDirectory);
     await plugin.onload();
 
-    const call = vi.mocked(createReleaseNotesComponent).mock.calls[0];
-    if (!call) {
-      throw new Error('The release notes component was not created.');
-    }
-    const params = castTo<ReleaseNotesParamsProbe>(call[0]);
-    expect(params.pluginDirectory).toBe('');
+    expect(createReleaseNotesComponent).toHaveBeenCalledOnce();
   });
 
   it('should name the plugin in the release notes', async () => {
@@ -904,7 +808,8 @@ describe('Plugin', () => {
       throw new Error('The release notes component was not created.');
     }
     const params = castTo<ReleaseNotesParamsProbe>(call[0]);
-    expect(params.pluginName).toBe(manifest.name);
+    expect(params.manifest).toBe(manifest);
+    expect(params.gitHubRepo).toBe('mnaoumov/obsidian-custom-attachment-location');
   });
 });
 

@@ -9,6 +9,7 @@
  */
 
 import type { PrismTokenObject } from '@obsidian-typings/obsidian-public-latest';
+import type { App } from 'obsidian';
 
 import { TemplatesLanguageComponent } from '@mnaoumov/obsidian-lib/components/templates-language-component';
 
@@ -48,10 +49,12 @@ const SCALAR_FORMAT_PATTERN = /^[^{}]+/;
  * The shared component emits ONE `format` entry, so the two shapes split inside it: the object format nests
  * `javascript`, and the scalar format reads as a string, the way core's own `{{date:YYYY-MM-DD}}` does.
  *
+ * @param app - The Obsidian app instance, whose layout the component waits for before it loads Prism.
  * @returns The component.
  */
-export function createTokenizedStringLanguageComponent(): TemplatesLanguageComponent {
+export function createTokenizedStringLanguageComponent(app: App): TemplatesLanguageComponent {
   return new TemplatesLanguageComponent({
+    app,
     extraGrammar: {
       important: {
         pattern: /^\./

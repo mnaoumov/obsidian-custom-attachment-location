@@ -11,7 +11,6 @@ import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-hand
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { UndoBulkOperationCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-handler';
 import { BulkOperationCommitComponent } from '@mnaoumov/obsidian-lib/components/bulk-operation-commit-component';
-import { CallbackLayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
 import { PluginConflictSeverity } from '@mnaoumov/obsidian-lib/components/plugin-gate-component';
 import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
 import { SettingsMigrationComponent } from '@mnaoumov/obsidian-lib/components/settings-migration-component';
@@ -23,7 +22,6 @@ import {
 import { t } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { PluginBase } from '@mnaoumov/obsidian-lib/plugin/plugin';
 import { PluginEventSourceImpl } from '@mnaoumov/obsidian-lib/plugin/plugin-event-source';
-import { handleSilentError } from '@mnaoumov/typescript-lib/async';
 import { join } from '@mnaoumov/typescript-lib/path';
 import { ValueWrapper } from '@mnaoumov/typescript-lib/value-wrapper';
 import {
@@ -95,6 +93,8 @@ import { NoteOwnerResolver } from './shared-attachments/note-owner-resolver.ts';
 import { SidecarAttachmentsComponent } from './sidecars/sidecar-attachments-component.ts';
 import { TokenValidator } from './tokens/token-validator.ts';
 import { createTokenizedStringLanguageComponent } from './tokens/tokenized-string-language.ts';
+
+const GITHUB_REPO = 'mnaoumov/obsidian-custom-attachment-location';
 
 export class Plugin extends PluginBase {
   private attachmentCollector: AttachmentCollector | null = null;
@@ -328,10 +328,9 @@ export class Plugin extends PluginBase {
     this.addChild(
       createReleaseNotesComponent({
         app: this.app,
-        pluginDirectory: this.manifest.dir ?? '',
-        pluginName: this.manifest.name,
-        pluginSettingsComponent,
-        pluginVersion: this.manifest.version
+        gitHubRepo: GITHUB_REPO,
+        manifest: this.manifest,
+        pluginSettingsComponent
       })
     );
 
@@ -508,7 +507,7 @@ export class Plugin extends PluginBase {
       }),
       new OpenBugReportCommandHandler({
         app: this.app,
-        gitHubRepo: 'mnaoumov/obsidian-custom-attachment-location',
+        gitHubRepo: GITHUB_REPO,
         pluginId: this.manifest.id
       }),
       new OpenDemoVaultCommandHandler({
@@ -524,7 +523,7 @@ export class Plugin extends PluginBase {
     this.addChild(
       new PluginSettingsTabComponent({
         commandHandlerComponent: this.commandHandlerComponent,
-        gitHubRepo: 'mnaoumov/obsidian-custom-attachment-location',
+        gitHubRepo: GITHUB_REPO,
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           getAttachmentPathManager: (): AttachmentPathManager => attachmentPathManager,
@@ -544,36 +543,6 @@ export class Plugin extends PluginBase {
       })
     );
 
-    // The first `loadPrism()` call in a session loads and evaluates Obsidian's Prism bundle (about 135 ms in one
-    // desktop trace). Added directly, that sat in the load `onload` awaits. Only the settings tab's highlighters read
-    // the grammar, so it registers after layout ready, as a child of the loader so it unloads with the feature surface.
-    const tokenizedStringLanguageLoader = this.addChild(
-      new CallbackLayoutReadyComponent(this.app, async () => {
-        tokenizedStringLanguageLoader.addChild(createTokenizedStringLanguageComponent());
-        try {
-          // A loaded parent only records a child's failure; awaiting the load reports it, as `onload` used to.
-          await tokenizedStringLanguageLoader.loadWithPromises();
-        } catch (error) {
-          // Unloading mid-load, e.g. disabling the plugin while Prism loads, fails the load with silent errors only.
-          if (isSilentLoadFailure(error)) {
-            return;
-          }
-          throw error;
-        }
-      })
-    );
+    this.addChild(createTokenizedStringLanguageComponent(this.app));
   }
-}
-
-/**
- * Tells whether a load failure consists of silent errors only.
- *
- * A failing `ComponentEx` child reports its own `AggregateError`, which its parent records inside the parent's, so the
- * silent errors of an unload mid-load sit one level down per nested component.
- *
- * @param error - The load failure.
- * @returns Whether every leaf error of the failure is silent.
- */
-function isSilentLoadFailure(error: unknown): boolean {
-  return error instanceof AggregateError ? error.errors.every((loadError) => isSilentLoadFailure(loadError)) : handleSilentError(error);
 }
