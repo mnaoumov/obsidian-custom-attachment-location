@@ -1,7 +1,11 @@
 import type { DataHandler } from '@mnaoumov/obsidian-lib/data-handler';
 import type { PathOrAbstractFile } from '@mnaoumov/obsidian-lib/file-system';
 import type { PluginEventSource } from '@mnaoumov/obsidian-lib/plugin/plugin-event-source';
-import type { MaybeReturn } from '@mnaoumov/typescript-lib/type';
+import type { SettingsPreset } from '@mnaoumov/obsidian-lib/settings-presets';
+import type {
+  MaybeReturn,
+  StringKeys
+} from '@mnaoumov/typescript-lib/type';
 import type { ValueWrapper } from '@mnaoumov/typescript-lib/value-wrapper';
 
 import { PluginSettingsComponentBase } from '@mnaoumov/obsidian-lib/components/plugin-settings-component';
@@ -38,6 +42,7 @@ import {
 import {
   CollectAttachmentUsedByMultipleNotesMode,
   ConvertImagesToJpegMode,
+  FOLDER_PER_NOTE_ATTACHMENT_FOLDER_PATH,
   PluginSettings,
   RenameAttachmentsCreatedByOtherPluginsMode
 } from './plugin-settings.ts';
@@ -480,6 +485,36 @@ export class PluginSettingsComponent extends PluginSettingsComponentBase<PluginS
   }
 
   /**
+   * The presets of the `Quick setup` row and the first-run notice: where new attachments go.
+   *
+   * Each sets only the default location. A folder template of a single operation wins over it and is left alone,
+   * because the user wrote it on purpose. The recommended one is what the notice applies in one click, so it is the
+   * one that changes something on a fresh install.
+   *
+   * @returns The presets.
+   */
+  public override getPresets(): readonly SettingsPreset<PluginSettings>[] {
+    return [
+      {
+        description: t(($) => $.settingsPresets.folderPerNote.description, { attachmentFolderPath: FOLDER_PER_NOTE_ATTACHMENT_FOLDER_PATH }),
+        id: 'folder-per-note',
+        isRecommended: true,
+        name: t(($) => $.settingsPresets.folderPerNote.name),
+        settings: {
+          attachmentFolderPath: FOLDER_PER_NOTE_ATTACHMENT_FOLDER_PATH,
+          shouldFollowObsidianAttachmentLocation: false
+        }
+      },
+      {
+        description: t(($) => $.settingsPresets.sameAsObsidian.description),
+        id: 'same-as-obsidian',
+        name: t(($) => $.settingsPresets.sameAsObsidian.name),
+        settings: { shouldFollowObsidianAttachmentLocation: true }
+      }
+    ];
+  }
+
+  /**
    * Whether a file is a note rather than an attachment.
    *
    * The attachment-extension list this consults belongs to `Advanced Rename and Delete Handler` since 12.0.0,
@@ -526,6 +561,26 @@ export class PluginSettingsComponent extends PluginSettingsComponentBase<PluginS
     }
 
     return await super.validate(settings);
+  }
+
+  /**
+   * Names a setting in a preset's list of changes the way the settings tab does.
+   *
+   * @param propertyName - The property name.
+   * @returns The name.
+   */
+  protected override getSettingDisplayName(propertyName: StringKeys<PluginSettings>): string {
+    switch (propertyName) {
+      case 'attachmentFolderPath': {
+        return t(($) => $.pluginSettingsTab.locationForNewAttachments.name);
+      }
+      case 'shouldFollowObsidianAttachmentLocation': {
+        return t(($) => $.pluginSettingsTab.shouldFollowObsidianAttachmentLocation.name);
+      }
+      default: {
+        return super.getSettingDisplayName(propertyName);
+      }
+    }
   }
 
   protected override registerLegacySettingsConverters(): void {

@@ -96,8 +96,8 @@ vi.mock('@obsidian-typings/obsidian-public-latest/implementations', async (impor
 const DEBOUNCE_REVALIDATION_TEST_TIMEOUT_IN_MILLISECONDS = 30_000;
 
 // Every declared row across the inline Core group and the nine sub-pages, guarding against a whole section being dropped when rows are moved between pages.
-// 53 = 52 setting rows + the overlap banner row that rides at the top.
-const EXPECTED_ROW_COUNT = 58;
+// 59 = 57 setting rows + the overlap banner row and the `Quick setup` row that ride at the top.
+const EXPECTED_ROW_COUNT = 59;
 
 const STRICT_PROXY_TARGET_SYMBOL = Symbol.for('strictProxyTarget');
 
@@ -680,8 +680,9 @@ describe('PluginSettingsTab', () => {
     const { tab } = await createTab();
     // The overlap banner rides at the top as a bare ROW: Obsidian never calls `display()` once the declarative
     // definitions are non-empty, so there is nowhere else to put it.
-    const [conflictBanner, coreGroup, ...pages] = tab.getSettingDefinitions();
+    const [conflictBanner, quickSetup, coreGroup, ...pages] = tab.getSettingDefinitions();
     expect(castTo<SettingDefinitionRender>(conflictBanner).name).toBe('');
+    expect(castTo<SettingDefinitionRender>(quickSetup).name).toBe('Quick setup');
 
     const core = castTo<SettingDefinitionGroup>(coreGroup);
     expect(core.type).toBe('group');
@@ -1719,7 +1720,7 @@ function findMultipleValueComponent(components: CapturedMultipleValueComponent[]
 }
 
 function getResetButton(buttons: ButtonComponentClass[]): ButtonComponentClass {
-  const button = buttons[0];
+  const button = buttons.find((candidate) => candidate.buttonEl.textContent === 'Reset to sample custom tokens');
   if (!button) {
     throw new Error('Reset button was not captured.');
   }

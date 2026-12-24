@@ -2,10 +2,14 @@
 
 Open **Settings -> Community plugins -> `Custom Attachment Location`** to configure the plugin. Each option below lists the setting key stored in the plugin's `data.json`. Many of these accept **patterns with tokens** - see [03 Tokens and patterns](<./03 Tokens and patterns.md>).
 
+## Quick setup
+
+The row at the top of the settings. It holds two presets, `A folder per note` and `Same place as Obsidian`. A preset sets `shouldFollowObsidianAttachmentLocation` and, for the first one, `attachmentFolderPath`; it changes nothing else. **Apply** shows the changes and asks first, and **Undo** puts the earlier values back. See [01 Attachment folder location](<./01 Attachment folder location.md#quick-setup>).
+
 ## Location for new attachments
 
 - `shouldFollowObsidianAttachmentLocation`
-  - **On by default since 13.0.0.** New attachments go wherever Obsidian's own **Files and links -> Default location for new attachments** says, and `attachmentFolderPath` is not used. So a fresh install changes nothing until you turn it off and pick a pattern. This vault has it off, so the pattern demos work. See [01 Attachment folder location](<./01 Attachment folder location.md>).
+  - **On by default since 13.0.0.** New attachments go wherever Obsidian's own **Files and links -> Default location for new attachments** says, and `attachmentFolderPath` is not used. So a fresh install does not move your attachments until you turn it off and pick a pattern, or apply the `A folder per note` preset. This vault has it off, so the pattern demos work. See [01 Attachment folder location](<./01 Attachment folder location.md>).
 - `attachmentFolderPath`
   - the folder each new attachment is saved into (a pattern), while `shouldFollowObsidianAttachmentLocation` is off. Start it with `./` for a path relative to the note; otherwise it is relative to the vault root. Defaults to `./assets/{{noteFileName}}`, the location every release before 13.0.0 used out of the box.
 

@@ -6,7 +6,20 @@ The headline feature: **you** decide the folder each attachment is saved into, p
 ./assets/{{noteFileName}}
 ```
 
-A fresh install does not start here. It follows Obsidian's own attachment setting, so installing the plugin changes nothing until you turn off **Follow Obsidian attachment location** - see **Let Obsidian decide** below. This vault has already turned it off, so that the patterns on this page take effect.
+A fresh install does not start here. It follows Obsidian's own attachment setting, so installing the plugin does not move your attachments until you turn off **Follow Obsidian attachment location** - see **Let Obsidian decide** below. This vault has already turned it off, so that the patterns on this page take effect.
+
+## Quick setup
+
+Two presets answer the main question, where new attachments go, without going through the settings:
+
+- **A folder per note**
+  - the pattern above, `./assets/{{noteFileName}}`. This is the recommended one.
+- **Same place as Obsidian**
+  - whatever Obsidian's own setting says, which is what a fresh install does.
+
+On its first run the plugin shows a notice with two buttons: **Use recommended settings** applies the first preset in one click, and **Go to settings** opens the settings. Later, both presets are in the **Quick setup** row at the top of **Settings -> Community plugins -> `Custom Attachment Location`**. Pick one and press **Apply**: it lists what will change, from what to what, and asks first. After that, **Undo** puts the earlier values back.
+
+A preset copies its values into your settings and changes nothing else, so you can edit them afterwards, and a later version of the plugin never changes them for you. If you gave an operation, such as a dropped file, a folder of its own, that folder still wins.
 
 The `./` means "relative to the folder of the note you are editing", and `{{noteFileName}}` expands to the current note's name. So an attachment pasted here goes into a folder named after this note.
 

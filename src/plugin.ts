@@ -11,6 +11,7 @@ import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-hand
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { UndoBulkOperationCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-handler';
 import { BulkOperationCommitComponent } from '@mnaoumov/obsidian-lib/components/bulk-operation-commit-component';
+import { FirstRunNoticeComponent } from '@mnaoumov/obsidian-lib/components/first-run-notice-component';
 import { PluginConflictSeverity } from '@mnaoumov/obsidian-lib/components/plugin-gate-component';
 import { PluginSettingsTabComponent } from '@mnaoumov/obsidian-lib/components/plugin-settings-tab-component';
 import { SettingsMigrationComponent } from '@mnaoumov/obsidian-lib/components/settings-migration-component';
@@ -63,6 +64,10 @@ import { DeleteUnusedAttachmentsEntireVaultCommandHandler } from './delete-unuse
 import { DeleteUnusedAttachmentsInFileCommandHandler } from './delete-unused-attachments/delete-unused-attachments-in-file-command-handler.ts';
 import { UnusedAttachmentsRemover } from './delete-unused-attachments/unused-attachments-remover.ts';
 import { translationsMap } from './i18n/locales/translations-map.ts';
+import {
+  codeNode,
+  translateFragment
+} from './i18n/translate-fragment.ts';
 import { ImageSizeMap } from './markdown-links/image-size-map.ts';
 import { MarkdownUrlMap } from './markdown-links/markdown-url-map.ts';
 import { MoveAttachmentToProperFolderCommandHandler } from './move-attachment-to-proper-folder/move-attachment-to-proper-folder-command-handler.ts';
@@ -89,6 +94,7 @@ import { createReleaseNotesComponent } from './release-notes-component.ts';
 import { RenameAttachmentsInFileCommandHandler } from './rename-attachments/rename-attachments-in-file-command-handler.ts';
 import { PluginSettingsComponent } from './settings/plugin-settings-component.ts';
 import { PluginSettingsTab } from './settings/plugin-settings-tab.ts';
+import { FOLDER_PER_NOTE_ATTACHMENT_FOLDER_PATH } from './settings/plugin-settings.ts';
 import { NoteOwnerResolver } from './shared-attachments/note-owner-resolver.ts';
 import { SidecarAttachmentsComponent } from './sidecars/sidecar-attachments-component.ts';
 import { TokenValidator } from './tokens/token-validator.ts';
@@ -330,6 +336,16 @@ export class Plugin extends PluginBase {
         app: this.app,
         gitHubRepo: GITHUB_REPO,
         manifest: this.manifest,
+        pluginSettingsComponent
+      })
+    );
+
+    this.addChild(
+      new FirstRunNoticeComponent({
+        app: this.app,
+        message: translateFragment(($) => $.settingsPresets.firstRunNotice, { attachmentFolderPath: codeNode(FOLDER_PER_NOTE_ATTACHMENT_FOLDER_PATH) }),
+        pluginId: this.manifest.id,
+        pluginNoticeComponent: this.pluginNoticeComponent,
         pluginSettingsComponent
       })
     );
