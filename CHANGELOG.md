@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## 17.7.0
+
+**Your settings may have been reset to their defaults. Please check them.** In earlier versions, if Obsidian could not read this plugin's `data.json` (a very busy vault, or a locked file), the plugin could save its defaults over your settings without telling you.
+
+1. Open the plugin's settings and look at `Follow Obsidian attachment location` first. If you had turned it off and it is on again, your settings were probably reset, and new attachments have been going to Obsidian's own location.
+2. To get the other settings back, use the `Recovery copies` button in the plugin's settings, if it is there. It appears only when this device kept a copy, and a reset did not always leave one. Otherwise, restore `data.json` from a backup or from your sync tool's version history.
+
+From this version on, a settings file that cannot be read is left untouched, and a notice tells you.
+
+### Fixed
+
+- The plugin no longer saves its defaults over settings it could not read. If the file cannot be read when the plugin starts, the plugin does not load and a notice that stays names the file. If it cannot be read later, the settings in use are kept ([#115](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/115))
+- A busy vault at startup no longer makes the original-name history fail to load: the plugin waits and tries again
+- In Obsidian 1.16, pasting or dropping several files at once adds all their links in one step again, so one undo removes them all
+
+### New
+
+- A first install says where attachments go: they still go where Obsidian puts them, and `Use recommended settings` gives each note a folder of its own in one click ([#115](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/115))
+- `Quick setup`, at the top of the settings, offers two presets: `A folder per note` and `Same place as Obsidian`. It lists what will change before applying, and can be undone. The defaults and your saved settings stay as they are
+- Release notes are announced in the update notice, which every updated plugin shares, instead of opening a window at startup. `What's new` opens them
+- The `Show original file name` dialog shows the whole name, however long, instead of cutting it off
+
+Maintenance commits (tests, dependencies, documentation) are not listed.
+
 ## 17.6.2
 
 This release fixes one bug. 6 maintenance commits (tests, dependencies) are not listed.
