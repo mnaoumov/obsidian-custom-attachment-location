@@ -203,6 +203,12 @@ describe('PluginSettingsComponent', () => {
       expect(component.settings.attachmentFolderPath).toBe('mine');
     });
 
+    it('should name any other setting after its property', async () => {
+      const component = await createComponent(null);
+      const changes = component.getPresetChanges({ description: '', id: 'other', name: '', settings: { duplicateNameSeparator: '-' } });
+      expect(changes.map(({ name }) => name)).toEqual(['Duplicate name separator']);
+    });
+
     it('should keep the pattern when going back to the location of Obsidian', async () => {
       const component = await createComponent({ attachmentFolderPath: 'mine', shouldFollowObsidianAttachmentLocation: false });
       await applyPreset(component, 'same-as-obsidian');

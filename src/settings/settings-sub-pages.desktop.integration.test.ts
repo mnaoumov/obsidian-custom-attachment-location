@@ -56,6 +56,31 @@ const EXPECTED_COMMAND_SWITCH_ROW_NAMES = [
   'Remember current name as original'
 ];
 
+// The `Commands in the command palette` group `obsidian-lib` appends next: its heading, one switch per command of this
+// plugin, then a second heading with the commands every plugin built on the library shares.
+const EXPECTED_PALETTE_SWITCH_ROW_NAMES = [
+  'Commands in the command palette',
+  'Unlock active note',
+  'Collect attachments in current note',
+  'Delete unused attachments in current note',
+  'Collect attachments in current folder',
+  'Collect attachments in entire vault',
+  'Delete unused attachments in entire vault',
+  'Move attachment to proper folder',
+  'Download network images in current note',
+  'Rename attachments in current note',
+  'Go to attachment folder',
+  'Go to owning note',
+  'Show original attachment names',
+  'Prune original attachment names',
+  'Copy original file name',
+  'Remember current name as original',
+  'Undo a bulk operation...',
+  'Open demo vault',
+  'Community commands in the command palette',
+  'Report a bug'
+];
+
 // The `Updates` group `obsidian-lib` appends last, for its changelog notice.
 const EXPECTED_UPDATES_ROW_NAMES = [
   'Updates',
@@ -124,6 +149,15 @@ describe('Settings sub-pages (issue #68)', () => {
           return text(el.querySelector(':scope .setting-item-name'));
         }
 
+        // Obsidian 1.16 gives each sub-page a title bar with a back button of its own, and no longer has `backButtonEl`.
+        function goBack(): void {
+          const backButtonEl = setting.modalEl.findAll('.setting-page-back-button').find((el) => el.isShown());
+          if (!backButtonEl) {
+            throw new Error('The open sub-page has no back button.');
+          }
+          backButtonEl.click();
+        }
+
         function tabRowNames(): string[] {
           return [...setting.modalEl.querySelectorAll(':scope .vertical-tab-content .setting-item-name')]
             .map((el) => text(el))
@@ -147,7 +181,7 @@ describe('Settings sub-pages (issue #68)', () => {
         const subPageTitle = text(setting.titleTextEl);
         const pageStackDepthOnSubPage = setting.pageStack.length;
 
-        setting.backButtonEl.click();
+        goBack();
         await sleep(settleTimeoutInMilliseconds);
 
         const parentTabNamesAfterBack = tabRowNames();
@@ -184,14 +218,14 @@ describe('Settings sub-pages (issue #68)', () => {
         await settingsComponent.editAndSave((settings) => {
           settings.collectedAttachmentFileName = '{{noteFileName}}';
         });
-        setting.backButtonEl.click();
+        goBack();
         await sleep(settleTimeoutInMilliseconds);
         const operationEntryTextsAfterEdit = navigableEntryEls().map((entry) => text(entry));
         await settingsComponent.editAndSave((settings) => {
           settings.collectedAttachmentFileName = previousFileName;
         });
 
-        setting.backButtonEl.click();
+        goBack();
         await sleep(settleTimeoutInMilliseconds);
 
         // `JPEG Quality` lives on the `Images` sub-page, so a search that finds it proves Obsidian
@@ -236,6 +270,7 @@ describe('Settings sub-pages (issue #68)', () => {
     });
 
     expect(result.parentTabNames).toEqual([
+      'Quick setup',
       'Core',
       'Follow Obsidian attachment location',
       'Location for new attachments',
@@ -245,6 +280,7 @@ describe('Settings sub-pages (issue #68)', () => {
       'Warn when an original attachment name is unknown',
       ...EXPECTED_PAGE_NAMES,
       ...EXPECTED_COMMAND_SWITCH_ROW_NAMES,
+      ...EXPECTED_PALETTE_SWITCH_ROW_NAMES,
       ...EXPECTED_UPDATES_ROW_NAMES
     ]);
     expect(result.navigableEntries.map((entry) => entry.name)).toEqual(EXPECTED_PAGE_NAMES);
