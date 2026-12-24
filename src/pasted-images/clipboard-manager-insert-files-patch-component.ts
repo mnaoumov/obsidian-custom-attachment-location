@@ -1,4 +1,5 @@
 import type { ClipboardManager } from '@obsidian-typings/obsidian-public-latest';
+import type { Editor } from 'obsidian';
 
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
 import { getPrototypeOf } from '@mnaoumov/typescript-lib/object-utils';
@@ -47,10 +48,11 @@ export class ClipboardManagerInsertFilesPatchComponent extends MonkeyAroundCompo
       $object: prototype,
       methodName: 'insertFiles',
       patchHandler: async ({
-        fallback,
-        originalArguments: [importedAttachments],
+        originalArguments,
+        originalMethod,
         originalThis
       }) => {
+        const [importedAttachments] = originalArguments;
         // `insertFiles` is where both an editor paste and an editor drop end up. Read the gesture before the first
         // `await`: the tracker forgets it as soon as the DOM event has been dispatched.
         const gesture = this.insertGestureTrackerComponent.gesture;
@@ -64,40 +66,13 @@ export class ClipboardManagerInsertFilesPatchComponent extends MonkeyAroundCompo
         if (dropEditorView && selectionBeforeDrop) {
           keepDropInsertPositionInBody({ dropClientY, selectionBeforeDrop, view: dropEditorView });
         }
-        await this.runBatch(originalThis, async () => {
-          await (this.sidecarAttachmentsComponent ? this.sidecarAttachmentsComponent.runImportBatch(importedAttachments, fallback) : fallback());
-        });
-      }
-    });
-
-    this.registerMethodPatch({
-      $object: prototype,
-      methodName: 'insertAttachmentEmbed',
-      patchHandler: ({ fallback, originalThis }) => {
-        const pendingEmbeds = this.pendingEmbedsByClipboardManager.get(originalThis);
-        if (!pendingEmbeds) {
-          return fallback();
-        }
-
-        // Core builds the embed text and hands it straight to `replaceSelection`, synchronously (Obsidian 1.15.1;
-        // the typings say it returns a promise, but nothing in it awaits). Catch that one call, so the text joins the
-        // batch rather than the document; nothing else can run while the swap is in place.
-        const editor = originalThis.info.editor;
-        const hasOwnReplaceSelection = Object.hasOwn(editor, 'replaceSelection');
-        // eslint-disable-next-line @typescript-eslint/unbound-method -- Put back exactly as found.
-        const ownReplaceSelection = editor.replaceSelection;
-        editor.replaceSelection = (replacement: string): void => {
-          pendingEmbeds.texts.push(replacement);
-        };
-        try {
-          return fallback();
-        } finally {
-          if (hasOwnReplaceSelection) {
-            editor.replaceSelection = ownReplaceSelection;
-          } else {
-            Reflect.deleteProperty(editor, 'replaceSelection');
+        await this.runBatch(originalThis, async (batchClipboardManager) => {
+          async function insertFiles(): Promise<void> {
+            await originalMethod.call(batchClipboardManager, ...originalArguments);
           }
-        }
+
+          await (this.sidecarAttachmentsComponent ? this.sidecarAttachmentsComponent.runImportBatch(importedAttachments, insertFiles) : insertFiles());
+        });
       }
     });
   }
@@ -112,9 +87,9 @@ export class ClipboardManagerInsertFilesPatchComponent extends MonkeyAroundCompo
    * one ends.
    *
    * @param clipboardManager - The clipboard manager inserting the batch.
-   * @param run - Saves the batch.
+   * @param run - Saves the batch, through the clipboard manager it is given.
    */
-  private async runBatch(clipboardManager: ClipboardManager, run: () => Promise<void>): Promise<void> {
+  private async runBatch(clipboardManager: ClipboardManager, run: (batchClipboardManager: ClipboardManager) => Promise<void>): Promise<void> {
     let pendingEmbeds = this.pendingEmbedsByClipboardManager.get(clipboardManager);
     if (!pendingEmbeds) {
       pendingEmbeds = { depth: 0, texts: [] };
@@ -122,7 +97,7 @@ export class ClipboardManagerInsertFilesPatchComponent extends MonkeyAroundCompo
     }
     pendingEmbeds.depth++;
     try {
-      await run();
+      await run(createBatchClipboardManager(clipboardManager, pendingEmbeds.texts));
     } finally {
       pendingEmbeds.depth--;
       if (pendingEmbeds.depth === 0) {
@@ -133,4 +108,34 @@ export class ClipboardManagerInsertFilesPatchComponent extends MonkeyAroundCompo
       }
     }
   }
+}
+
+/**
+ * Creates a view of a clipboard manager whose editor collects the text core writes instead of inserting it.
+ *
+ * Core writes each embed with `this.info.editor.replaceSelection`: from `insertAttachmentEmbed` in Obsidian 1.15, and
+ * from `insertFiles` itself in 1.16. Running core's method on this view catches both, and leaves the real editor alone,
+ * so what the user, a command or another plugin writes while the batch is saving goes straight into the note.
+ *
+ * @param clipboardManager - The clipboard manager inserting the batch.
+ * @param texts - Receives each text core writes.
+ * @returns The view, or the clipboard manager itself when it has no editor, which core then handles on its own.
+ */
+function createBatchClipboardManager(clipboardManager: ClipboardManager, texts: string[]): ClipboardManager {
+  const { info } = clipboardManager;
+  const editor = info.editor as Editor | null | undefined;
+  if (!editor) {
+    return clipboardManager;
+  }
+
+  const batchEditor = createView(editor, {
+    replaceSelection: (replacement: string): void => {
+      texts.push(replacement);
+    }
+  });
+  return createView(clipboardManager, { info: createView(info, { editor: batchEditor }) });
+}
+
+function createView<T extends object>($object: T, overrides: object): T {
+  return Object.create($object, Object.getOwnPropertyDescriptors(overrides)) as T;
 }

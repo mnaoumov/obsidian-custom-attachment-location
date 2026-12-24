@@ -25,10 +25,12 @@ import type { PastedImageMarker } from './pasted-image-marker.ts';
 import { ClipboardManagerInsertFilesPatchComponent } from './clipboard-manager-insert-files-patch-component.ts';
 import { InsertGesture } from './insert-gesture-tracker-component.ts';
 
-interface ClipboardManagerPrototype {
+interface ClipboardManagerMethods {
   readonly insertAttachmentEmbed: InsertAttachmentEmbedFunction;
   readonly insertFiles: InsertFilesFunction;
 }
+
+interface ClipboardManagerPrototype extends ClipboardManagerMethods, EmbedWriter {}
 
 interface EmbedWriter {
   readonly info: EmbedWriterInfo;
@@ -47,7 +49,7 @@ interface GestureHolder {
   gesture: InsertGesture | null;
 }
 
-type InsertAttachmentEmbedFunction = (this: EmbedWriter, file: TFile, hasNext: boolean) => Promise<void>;
+type InsertAttachmentEmbedFunction = (this: ClipboardManagerPrototype, file: TFile, hasNext: boolean) => Promise<void>;
 type InsertFilesFunction = (this: ClipboardManagerPrototype, importedAttachments: ImportedAttachment[]) => Promise<void>;
 
 class FakeDoc {
@@ -153,9 +155,9 @@ describe('ClipboardManagerInsertFilesPatchComponent', () => {
   beforeEach(() => {
     gestureHolder = { gesture: null };
     insertFilesMock = vi.fn<InsertFilesFunction>().mockResolvedValue(undefined);
-    const clipboardManagerPrototype: ClipboardManagerPrototype = {
+    const clipboardManagerPrototype: ClipboardManagerMethods = {
       // Core's own body (Obsidian 1.15.1): build the embed, append a separator when more follow, write it.
-      insertAttachmentEmbed(file: TFile, hasNext: boolean): Promise<void> {
+      insertAttachmentEmbed(this: ClipboardManagerPrototype, file: TFile, hasNext: boolean): Promise<void> {
         this.info.editor.replaceSelection(`![[${file.path}]]${hasNext ? '\n\n' : ''}`);
         return noopAsync();
       },
@@ -207,13 +209,13 @@ describe('ClipboardManagerInsertFilesPatchComponent', () => {
     };
   }
 
-  it('should patch insertFiles and insertAttachmentEmbed on load', () => {
+  it('should patch insertFiles alone on load', () => {
     const component = createComponent();
     const registerMethodPatchSpy = vi.spyOn(component, 'registerMethodPatch');
 
     component.load();
 
-    expect(registerMethodPatchSpy.mock.calls.map(([params]) => params.methodName)).toEqual(['insertFiles', 'insertAttachmentEmbed']);
+    expect(registerMethodPatchSpy.mock.calls.map(([params]) => params.methodName)).toEqual(['insertFiles']);
   });
 
   it('writes a whole batch into the editor once, after every file is saved', async () => {
@@ -221,9 +223,9 @@ describe('ClipboardManagerInsertFilesPatchComponent', () => {
     component.load();
     const writesDuringSave: number[] = [];
     insertFilesMock.mockImplementation(async function insertFiles(this: ClipboardManagerPrototype) {
-      await this.insertAttachmentEmbed.call(castTo<EmbedWriter>(this), createFile('a.png'), true);
+      await this.insertAttachmentEmbed(createFile('a.png'), true);
       writesDuringSave.push(replaceSelectionMock.mock.calls.length);
-      await this.insertAttachmentEmbed.call(castTo<EmbedWriter>(this), createFile('b.png'), false);
+      await this.insertAttachmentEmbed(createFile('b.png'), false);
       writesDuringSave.push(replaceSelectionMock.mock.calls.length);
     });
 
@@ -237,7 +239,7 @@ describe('ClipboardManagerInsertFilesPatchComponent', () => {
     const component = createComponent();
     component.load();
     insertFilesMock.mockImplementation(async function insertFiles(this: ClipboardManagerPrototype) {
-      await this.insertAttachmentEmbed.call(castTo<EmbedWriter>(this), createFile('a.png'), true);
+      await this.insertAttachmentEmbed(createFile('a.png'), true);
       throw new Error('disk full');
     });
 
@@ -254,11 +256,11 @@ describe('ClipboardManagerInsertFilesPatchComponent', () => {
       releaseFirst = resolve;
     });
     insertFilesMock.mockImplementationOnce(async function insertFiles(this: ClipboardManagerPrototype) {
-      await this.insertAttachmentEmbed.call(castTo<EmbedWriter>(this), createFile('a.png'), false);
+      await this.insertAttachmentEmbed(createFile('a.png'), false);
       await firstSaved;
     });
     insertFilesMock.mockImplementationOnce(async function insertFiles(this: ClipboardManagerPrototype) {
-      await this.insertAttachmentEmbed.call(castTo<EmbedWriter>(this), createFile('b.png'), false);
+      await this.insertAttachmentEmbed(createFile('b.png'), false);
     });
 
     const proxy = strictProxy<ClipboardManagerPrototype>(clipboardManager);
@@ -271,30 +273,44 @@ describe('ClipboardManagerInsertFilesPatchComponent', () => {
     expect(replaceSelectionMock.mock.calls).toEqual([['![[a.png]]![[b.png]]']]);
   });
 
-  it('leaves an editor whose replaceSelection lives on its prototype as it found it', async () => {
+  it('writes a whole batch once when core writes each embed from insertFiles itself, as Obsidian 1.16 does', async () => {
     const component = createComponent();
     component.load();
-    const editorPrototype: EmbedWriterEditor = { replaceSelection: replaceSelectionMock };
-    const editor = castTo<EmbedWriterEditor>(Object.create(editorPrototype));
-    const writer = strictProxy<ClipboardManagerPrototype>(clipboardManager);
-    castTo<Record<string, unknown>>(castTo<Record<string, unknown>>(clipboardManager)['info'])['editor'] = editor;
     insertFilesMock.mockImplementation(async function insertFiles(this: ClipboardManagerPrototype) {
-      await this.insertAttachmentEmbed.call(castTo<EmbedWriter>(this), createFile('a.png'), false);
+      const { editor } = this.info;
+      await noopAsync();
+      editor.replaceSelection('![[a.png]]\n\n');
+      await noopAsync();
+      editor.replaceSelection('![[b.png]]');
     });
 
-    await writer.insertFiles([createAttachment('a.png')]);
+    await strictProxy<ClipboardManagerPrototype>(clipboardManager).insertFiles([createAttachment('a.png'), createAttachment('b.png')]);
 
-    expect(Object.hasOwn(editor, 'replaceSelection')).toBe(false);
-    expect(replaceSelectionMock.mock.calls).toEqual([['![[a.png]]']]);
+    expect(replaceSelectionMock.mock.calls).toEqual([['![[a.png]]\n\n![[b.png]]']]);
   });
 
-  it('writes an embed straight away outside a batch', async () => {
+  it('lets what something else writes to the editor during a batch straight through', async () => {
     const component = createComponent();
     component.load();
+    insertFilesMock.mockImplementation(async function insertFiles(this: ClipboardManagerPrototype) {
+      await this.insertAttachmentEmbed(createFile('a.png'), false);
+      clipboardManager.info.editor.replaceSelection('typed by a command');
+    });
 
-    await strictProxy<ClipboardManagerPrototype>(clipboardManager).insertAttachmentEmbed.call(castTo<EmbedWriter>(clipboardManager), createFile('a.png'), false);
+    await strictProxy<ClipboardManagerPrototype>(clipboardManager).insertFiles([createAttachment('a.png')]);
 
-    expect(replaceSelectionMock.mock.calls).toEqual([['![[a.png]]']]);
+    expect(replaceSelectionMock.mock.calls).toEqual([['typed by a command'], ['![[a.png]]']]);
+  });
+
+  it('runs core on the clipboard manager itself when it has no editor', async () => {
+    const component = createComponent();
+    component.load();
+    castTo<Record<string, unknown>>(castTo<Record<string, unknown>>(clipboardManager)['info'])['editor'] = null;
+
+    await strictProxy<ClipboardManagerPrototype>(clipboardManager).insertFiles([createAttachment('a.png')]);
+
+    expect(insertFilesMock.mock.contexts[0]?.info.editor).toBeNull();
+    expect(replaceSelectionMock).not.toHaveBeenCalled();
   });
 
   it('should record the attachments with the gesture in progress, then delegate to the original method', async () => {
