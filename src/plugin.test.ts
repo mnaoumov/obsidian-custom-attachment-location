@@ -18,7 +18,6 @@ import type {
 import type { Mock } from 'vitest';
 
 import { CommandHandlerComponent } from '@mnaoumov/obsidian-lib/command-handlers/command-handler-component';
-import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler';
 import { UndoBulkOperationCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-handler';
 import { FirstRunNoticeComponent } from '@mnaoumov/obsidian-lib/components/first-run-notice-component';
@@ -409,6 +408,10 @@ beforeEach(() => {
   });
 });
 
+interface GitHubRepoHost {
+  readonly getGitHubRepo: () => string;
+}
+
 function seedOnRawTarget(strictProxiedObject: object, key: string, value: unknown): void {
   const proxyWithTarget = castTo<Partial<Record<symbol, object>>>(strictProxiedObject);
   const rawTarget = proxyWithTarget[STRICT_PROXY_TARGET_SYMBOL] ?? strictProxiedObject;
@@ -423,6 +426,10 @@ function unpublishProviderApi(): void {
 }
 
 describe('Plugin', () => {
+  it('should name its GitHub repository, so the base registers the community commands', () => {
+    expect(castTo<GitHubRepoHost>(Plugin.prototype).getGitHubRepo()).toBe('mnaoumov/obsidian-custom-attachment-location');
+  });
+
   it('should wire up all collaborators on load', async () => {
     const plugin = new Plugin(app, manifest);
     await plugin.onload();
@@ -463,7 +470,6 @@ describe('Plugin', () => {
       expect.any(CopyOriginalFileNameCommandHandler),
       expect.any(RememberCurrentNameAsOriginalCommandHandler),
       expect.any(UndoBulkOperationCommandHandler),
-      expect.any(OpenBugReportCommandHandler),
       expect.any(OpenDemoVaultCommandHandler)
     ]);
     expect(AppSaveAttachmentPatchComponent).toHaveBeenCalledOnce();

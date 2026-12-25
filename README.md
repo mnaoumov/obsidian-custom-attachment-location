@@ -140,7 +140,7 @@ The original author's repository is preserved as an archive of issues/PRs/discus
 
 Open issues through the [issue forms](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/new/choose), not as blank issues.
 
-To report a bug from inside Obsidian, run the `Custom Attachment Location: Report a bug` command. It opens the bug form with the plugin version, the Obsidian version and your operating system already filled in.
+To report a bug from inside Obsidian, run the `Custom Attachment Location: Report a bug` command. It opens the bug form with the plugin version, the Obsidian version and your operating system already filled in. `Custom Attachment Location: Request a feature` opens the feature request form with the plugin version filled in, and `Custom Attachment Location: Start a discussion` opens a new question in the repository's Discussions.
 
 Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/obsidian-custom-attachment-location/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the plugin version, the Obsidian version and your operating system.
 

@@ -200,11 +200,15 @@ export const zh = {
       title: '代码块构建器'
     },
     commandSwitches: {
-      allCommandsDescription: '「全部隐藏」会把下面每个命令都从右键菜单中移除；它们仍可从命令面板和快捷键运行。「重置」会重新显示所有命令，并把子菜单设置恢复为默认值。',
+      allCommandsDescription: '「在菜单中全部隐藏」会把下面每个命令都从右键菜单中移除。「在命令面板中全部隐藏」会把下面每个命令都从命令面板中移除，并停用它们的快捷键。「重置」会重新显示所有命令，并把子菜单设置恢复为默认值。',
       allCommandsName: '所有命令',
-      commandDescription: '右键菜单是否提供该命令。无论开关如何，它都能从命令面板和快捷键运行。',
+      commandDescription: '右键菜单是否提供该命令。此开关不影响命令面板和快捷键。',
+      communityPaletteHeading: '命令面板中的社区命令',
       heading: '命令与菜单',
-      hideAll: '全部隐藏',
+      hideAll: '在菜单中全部隐藏',
+      hideAllInPalette: '在命令面板中全部隐藏',
+      paletteCommandDescription: '在命令面板中显示。隐藏时，该命令的快捷键不起作用；重新显示后即可恢复使用。',
+      paletteHeading: '命令面板中的命令',
       reset: '重置',
       submenuDescription: '本插件添加到右键菜单（编辑器菜单、页边距菜单，以及文件和文件夹菜单）的命令，是否归到同一个条目下、作为子菜单打开。关闭后，每个命令都直接列在菜单中。',
       submenuName: '将命令归入子菜单'

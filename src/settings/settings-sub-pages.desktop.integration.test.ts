@@ -78,7 +78,9 @@ const EXPECTED_PALETTE_SWITCH_ROW_NAMES = [
   'Undo a bulk operation...',
   'Open demo vault',
   'Community commands in the command palette',
-  'Report a bug'
+  'Report a bug',
+  'Request a feature',
+  'Start a discussion'
 ];
 
 // The `Updates` group `obsidian-lib` appends last, for its changelog notice.
