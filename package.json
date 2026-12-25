@@ -81,7 +81,7 @@
     "@astrojs/markdown-satteri": "^0.5.0",
     "@astrojs/starlight": "^0.43.3",
     "@commitlint/cli": "^21.3.0",
-    "@mnaoumov/obsidian-dev-toolkit": "^19.1.0",
+    "@mnaoumov/obsidian-dev-toolkit": "^19.3.0",
     "@mnaoumov/typescript-dev-toolkit": "^16.0.0",
     "@mnaoumov/typescript-test-toolkit": "^1.2.0",
     "@obsidian-typings/obsidian-public-latest": "^6.66.0",
