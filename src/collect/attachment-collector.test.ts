@@ -21,7 +21,10 @@ import type {
 
 import { CUSTOM_ATTACHMENT_LOCATION_PLUGIN_ID } from '@mnaoumov/obsidian-lib/attachment-path';
 import { getCanvasReferences } from '@mnaoumov/obsidian-lib/canvas';
-import { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
+import {
+  PluginNoticeComponent,
+  PluginNoticeMode
+} from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
 import { applyFileChanges } from '@mnaoumov/obsidian-lib/file-change';
 import {
   isCanvasFile,
@@ -1033,6 +1036,8 @@ describe('AttachmentCollector', () => {
         await runSingleFile(note);
 
         expect(noticeTexts.join('\n')).toContain('drawing.excalidraw.md');
+        // It only informs, so it hides by itself, but a second one must not replace it.
+        expect(vi.mocked(pluginNoticeComponent).showNotice).toHaveBeenCalledWith(expect.anything(), { mode: PluginNoticeMode.Separate });
       });
 
       it('should name every note above the collected one, not only the winner', async () => {
