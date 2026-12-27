@@ -1,5 +1,6 @@
 import type { ActiveFileProvider } from '@mnaoumov/obsidian-lib/active-file-provider';
 import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
+import type { NoticeButton } from '@mnaoumov/obsidian-lib/notice-buttons';
 import type {
   App,
   Notice,
@@ -13,6 +14,7 @@ import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { initI18N } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { createFolderSafe } from '@mnaoumov/obsidian-lib/vault';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
   beforeAll,
@@ -192,41 +194,38 @@ describe('GoToAttachmentFolderCommandHandler', () => {
     });
 
     describe('when the attachment folder does not exist', () => {
+      let button: NoticeButton;
       let fragment: DocumentFragment;
 
       beforeEach(async () => {
         await toTestable(handler).executeFile(createFile('notes/note.md'));
         fragment = castTo<DocumentFragment>(showNotice.mock.calls[0]?.[0]);
+        button = ensureNonNullable(showNotice.mock.calls[0]?.[1]?.buttons?.[0]);
       });
 
       it('should offer to create it instead of creating it', () => {
         expect(mockCreateFolderSafe).not.toHaveBeenCalled();
         expect(revealInFolder).not.toHaveBeenCalled();
-        expect(showNotice).toHaveBeenCalledExactlyOnceWith(expect.any(DocumentFragment), { shouldHideOnClick: false });
+        expect(showNotice).toHaveBeenCalledExactlyOnceWith(expect.any(DocumentFragment), { buttons: [button], shouldHideOnClick: false });
+        expect(button.shouldHideNotice).toBeUndefined();
         expect(fragment.textContent).toContain(ATTACHMENT_FOLDER_PATH);
       });
 
       it('should create and reveal the folder when the button is clicked', async () => {
         const createdFolder = createFolder();
         getFolderByPath.mockReturnValue(createdFolder);
-        fragment.querySelector('button')?.click();
-        await vi.waitFor(() => {
-          expect(revealInFolder).toHaveBeenCalledExactlyOnceWith(createdFolder);
-        });
+        await button.onClick();
+        expect(revealInFolder).toHaveBeenCalledExactlyOnceWith(createdFolder);
         expect(mockCreateFolderSafe).toHaveBeenCalledExactlyOnceWith(app, ATTACHMENT_FOLDER_PATH);
-        expect(hide).toHaveBeenCalledOnce();
       });
 
       it('should reveal nothing when the folder is still absent after creating it', async () => {
         // The lookup after createFolderSafe is allowed to come back null.
         // Nothing guarantees a folder: the path may be occupied by a file, or the create refused.
         getFolderByPath.mockReturnValue(null);
-        fragment.querySelector('button')?.click();
-        await vi.waitFor(() => {
-          expect(mockCreateFolderSafe).toHaveBeenCalledExactlyOnceWith(app, ATTACHMENT_FOLDER_PATH);
-        });
+        await button.onClick();
+        expect(mockCreateFolderSafe).toHaveBeenCalledExactlyOnceWith(app, ATTACHMENT_FOLDER_PATH);
         expect(revealInFolder).not.toHaveBeenCalled();
-        expect(hide).toHaveBeenCalledOnce();
       });
     });
   });

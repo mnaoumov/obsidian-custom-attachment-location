@@ -9,9 +9,7 @@ import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { FileCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/file-command-handler';
 import { t } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { createFolderSafe } from '@mnaoumov/obsidian-lib/vault';
-import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 import { InternalPluginName } from '@obsidian-typings/obsidian-public-latest/implementations';
-import { ButtonComponent } from 'obsidian';
 
 import type { HandedOverSettingsComponent } from '../advanced-rename-and-delete-handler/handed-over-settings-component.ts';
 import type { AttachmentPathManager } from '../attachment-location/attachment-path-manager.ts';
@@ -112,28 +110,21 @@ export class GoToAttachmentFolderCommandHandler extends FileCommandHandler {
    * the user reached for to navigate must not write to the vault on its own.
    */
   private showCreateFolderNotice(attachmentFolderPath: string): void {
-    const button = new ButtonComponent(createDiv());
-    button.setButtonText(t(($) => $.buttons.create));
-
-    const notice = this.pluginNoticeComponent.showNotice(
-      createFragment((f) => {
-        f.append(translateFragment(($) => $.goToAttachmentFolder.doesNotExist, { folder: codeNode(attachmentFolderPath) }));
-        f.createEl('br');
-        f.append(button.buttonEl);
-      }),
-      { shouldHideOnClick: false }
+    this.pluginNoticeComponent.showNotice(
+      translateFragment(($) => $.goToAttachmentFolder.doesNotExist, { folder: codeNode(attachmentFolderPath) }),
+      {
+        buttons: [{
+          onClick: async (): Promise<void> => {
+            await createFolderSafe(this.app, attachmentFolderPath);
+            const createdFolder = this.app.vault.getFolderByPath(attachmentFolderPath);
+            if (createdFolder) {
+              this.reveal(createdFolder);
+            }
+          },
+          text: t(($) => $.buttons.create)
+        }],
+        shouldHideOnClick: false
+      }
     );
-
-    // Wired after the notice exists so the handler can dismiss it; the fragment is built before it.
-    button.buttonEl.addEventListener('click', () => {
-      notice.hide();
-      invokeAsyncSafely(async () => {
-        await createFolderSafe(this.app, attachmentFolderPath);
-        const createdFolder = this.app.vault.getFolderByPath(attachmentFolderPath);
-        if (createdFolder) {
-          this.reveal(createdFolder);
-        }
-      });
-    });
   }
 }
