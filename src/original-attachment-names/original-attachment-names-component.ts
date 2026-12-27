@@ -39,10 +39,7 @@ import {
 import { appendCodeBlock } from '@mnaoumov/obsidian-lib/html-element';
 import { t } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { alert } from '@mnaoumov/obsidian-lib/modals/alert';
-import {
-  convertAsyncToSync,
-  invokeAsyncSafely
-} from '@mnaoumov/typescript-lib/async';
+import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 import { noopAsync } from '@mnaoumov/typescript-lib/function';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import {
@@ -50,7 +47,6 @@ import {
   isStringArray
 } from '@mnaoumov/typescript-lib/type-guards';
 import {
-  ButtonComponent,
   debounce,
   TFile,
   TFolder
@@ -1248,24 +1244,27 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
       createFragment((f) => {
         appendCodeBlock(f, '{{originalAttachmentFileName}}');
         f.appendText(t(($) => $.originalAttachmentNames.unknownNotice.message, { count: paths.length }));
-        f.appendText(' ');
-        const detailsButton = new ButtonComponent(f.createSpan());
-        detailsButton.setButtonText(t(($) => $.originalAttachmentNames.unknownNotice.details));
-        detailsButton.onClick(convertAsyncToSync(async () => {
-          await alert({
-            app: this.app,
-            message: createFragment((messageFragment) => {
-              messageFragment.createEl('p', { text: t(($) => $.originalAttachmentNames.unknownDetails.explanation) });
-              const listEl = messageFragment.createEl('ul');
-              for (const path of paths) {
-                listEl.createEl('li', { text: path });
-              }
-            }),
-            title: t(($) => $.originalAttachmentNames.unknownDetails.title)
-          });
-        }));
       }),
-      { mode: PluginNoticeMode.Separate }
+      {
+        buttons: [{
+          onClick: async (): Promise<void> => {
+            await alert({
+              app: this.app,
+              message: createFragment((messageFragment) => {
+                messageFragment.createEl('p', { text: t(($) => $.originalAttachmentNames.unknownDetails.explanation) });
+                const listEl = messageFragment.createEl('ul');
+                for (const path of paths) {
+                  listEl.createEl('li', { text: path });
+                }
+              }),
+              title: t(($) => $.originalAttachmentNames.unknownDetails.title)
+            });
+          },
+          shouldHideNotice: false,
+          text: t(($) => $.originalAttachmentNames.unknownNotice.details)
+        }],
+        mode: PluginNoticeMode.Separate
+      }
     );
   }
 

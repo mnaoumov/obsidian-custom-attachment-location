@@ -14,7 +14,6 @@ import {
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import { IDBFactory } from 'fake-indexeddb';
-import { ButtonComponent } from 'obsidian';
 import { App } from 'obsidian-test-mocks/obsidian';
 import {
   afterEach,
@@ -658,16 +657,13 @@ describe('OriginalAttachmentNamesComponent', () => {
       expect(consoleDebug).toHaveBeenCalledTimes(3);
     });
 
-    it('should list the paths behind Details', () => {
-      let onDetailsClick: (() => unknown) | null = null;
-      vi.spyOn(ButtonComponent.prototype, 'onClick').mockImplementation(function onClickMock(this: ButtonComponent, callback: (mouseEvent: MouseEvent) => unknown): ButtonComponent {
-        onDetailsClick = (): unknown => callback(new MouseEvent('click'));
-        return this;
-      });
+    it('should list the paths behind Details', async () => {
       component.reportUnknown({ actionContext: ActionContext.CollectAttachments, currentFileName: 'b.png', path: 'assets/b.png' });
       component.reportUnknown({ actionContext: ActionContext.CollectAttachments, currentFileName: 'a.png', path: 'assets/a.png' });
       vi.advanceTimersByTime(WARNING_DEBOUNCE_IN_MILLISECONDS);
-      castTo<() => unknown>(onDetailsClick)();
+      const button = showNotice.mock.calls[0]?.[1]?.buttons?.[0];
+      expect(button?.shouldHideNotice).toBe(false);
+      await button?.onClick();
 
       expect(mockAlert).toHaveBeenCalledOnce();
       const alertMessage = mockAlert.mock.calls[0]?.[0].message as DocumentFragment;
