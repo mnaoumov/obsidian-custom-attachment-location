@@ -1395,7 +1395,7 @@ describe('AttachmentPathManager', () => {
       expect(result).toBe('notes/screenshots/shot.png');
     });
 
-    it('should seed default content and stats for a dummy attachment base name', async () => {
+    it('should seed default content and stats for a placeholder attachment base name', async () => {
       mockGetFileOrNull.mockReturnValue(null);
       isNoteMock.mockReturnValue(false);
       const result = await context.manager.getAvailablePathForAttachments({
@@ -1431,7 +1431,7 @@ describe('AttachmentPathManager', () => {
       expect(readAttachmentFileContent).not.toHaveBeenCalled();
     });
 
-    it('should seed empty content for a dummy attachment base name on a note path', async () => {
+    it('should seed empty content for a placeholder attachment base name on a note path', async () => {
       context.settings.attachmentFolderPath = 'assets';
       const noteFile = createTFile({ path: 'note.md' });
       mockGetFileOrNull.mockReturnValue(noteFile);

@@ -523,7 +523,7 @@ describe('Plugin', () => {
     // The settings tab takes an ACCESSOR rather than the gate itself: the gate is what loads the feature
     // surface, so at the moment `onloadImpl` builds the tab the base has not assigned it yet, and reading
     // it eagerly throws.
-    it('should hand the settings tab a lazy route to the plugin gate', async () => {
+    it('should hand the settings tab a deferred route to the plugin gate', async () => {
       const plugin = new Plugin(app, manifest);
       await plugin.onload();
 

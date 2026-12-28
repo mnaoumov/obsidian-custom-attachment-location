@@ -65,7 +65,7 @@ describe('PromptToken', () => {
     expect(token.name).toBe('prompt');
   });
 
-  it('should return the dummy path when validating tokens', async () => {
+  it('should return the placeholder path when validating tokens', async () => {
     const token = new PromptToken();
     const result = await token.evaluate(createContext({
       actionContext: ActionContext.ValidateTokens,
@@ -76,7 +76,7 @@ describe('PromptToken', () => {
     expect(promptWithPreview).not.toHaveBeenCalled();
   });
 
-  it('should return the dummy path when the attachment file name is the dummy path', async () => {
+  it('should return the placeholder path when the attachment file name is the placeholder path', async () => {
     const token = new PromptToken();
     const result = await token.evaluate(createContext({
       actionContext: ActionContext.SaveAttachment,

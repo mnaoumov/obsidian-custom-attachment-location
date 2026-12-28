@@ -335,9 +335,9 @@ export class AttachmentPathManager {
     let attachmentFileBaseName = params.attachmentFileBaseName;
     let attachmentFileStats = params.attachmentFileStats;
     let shouldSkipGeneratedAttachmentFileName = this.isGeneratedAttachmentFileNameSkipped(params.context, params.shouldSkipGeneratedAttachmentFileName);
-    const isDummy = attachmentFileBaseName === DUMMY_PATH;
+    const isPlaceholder = attachmentFileBaseName === DUMMY_PATH;
 
-    if (isDummy) {
+    if (isPlaceholder) {
       const now = Math.trunc(Date.now());
       attachmentFileStats ??= {
         ctime: now,

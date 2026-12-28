@@ -73,7 +73,7 @@ export class GoToAttachmentFolderCommandHandler extends FileCommandHandler {
     });
 
     /*
-     * A dummy that survived into the resolved path means the folder genuinely varies per attachment
+     * A placeholder that survived into the resolved path means the folder genuinely varies per attachment
      * (`{{prompt}}` or `{{originalAttachmentFileName}}` in the folder template), so this note has no one
      * folder to go to.
      */

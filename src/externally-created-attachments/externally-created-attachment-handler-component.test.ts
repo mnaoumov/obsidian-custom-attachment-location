@@ -268,7 +268,7 @@ describe('ExternallyCreatedAttachmentHandlerComponent', () => {
     expect(await getApp().vault.exists('notes/assets')).toBe(true);
   });
 
-  it('should offer the attachment content lazily, so content-based tokens can resolve', async () => {
+  it('should offer the attachment content on demand, so content-based tokens can resolve', async () => {
     let readContent: (() => Promise<ArrayBuffer>) | undefined;
     await setUp({
       onGetAttachmentFolderFullPathForPath: (params): void => {
