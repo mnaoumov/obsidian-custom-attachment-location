@@ -148,7 +148,7 @@ const shouldConfirmMock = vi.mocked(confirmMinimizable);
 const mockRenderInternalLink = vi.mocked(renderInternalLink);
 const mockAddToQueueAndWait = vi.mocked(addToQueueAndWait);
 const mockCleanupEmptyFolders = vi.mocked(cleanupEmptyFolders);
-const mockTrashSafe = vi.mocked(trashSafe);
+const didTrashSafeMock = vi.mocked(trashSafe);
 
 const PLUGIN_NAME = 'Custom Attachment Location';
 const ATTACHMENT_FOLDER_PATH = 'assets/note';
@@ -456,7 +456,7 @@ describe('UnusedAttachmentsRemover', () => {
       } finally {
         recurseSpy.mockRestore();
       }
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
       expect(shouldConfirmMock).not.toHaveBeenCalled();
     });
 
@@ -484,7 +484,7 @@ describe('UnusedAttachmentsRemover', () => {
       } finally {
         recurseSpy.mockRestore();
       }
-      expect(mockTrashSafe.mock.calls.map(([, file]) => typeof file === 'string' ? file : file.name)).toEqual(deletedNames);
+      expect(didTrashSafeMock.mock.calls.map(([, file]) => typeof file === 'string' ? file : file.name)).toEqual(deletedNames);
     });
 
     it('should skip a note without a cache', async () => {
@@ -517,7 +517,7 @@ describe('UnusedAttachmentsRemover', () => {
         recurseSpy.mockRestore();
       }
       // The unresolved reference does not protect any file, so the orphan is trashed.
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, orphan);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, orphan);
     });
 
     it('should return nothing when the attachment folder does not exist', async () => {
@@ -556,7 +556,7 @@ describe('UnusedAttachmentsRemover', () => {
         pathOrFile: unused,
         timeoutInMilliseconds: 1000
       });
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unused);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unused);
     });
 
     it('should keep an attachment still referenced by another non-excluded note', async () => {
@@ -570,7 +570,7 @@ describe('UnusedAttachmentsRemover', () => {
       } finally {
         recurseSpy.mockRestore();
       }
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
       expect(showNoticeSpy).toHaveBeenCalledExactlyOnceWith('No unused attachments found.');
     });
 
@@ -589,7 +589,7 @@ describe('UnusedAttachmentsRemover', () => {
       } finally {
         recurseSpy.mockRestore();
       }
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unused);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unused);
     });
 
     /*
@@ -612,7 +612,7 @@ describe('UnusedAttachmentsRemover', () => {
       }
       expect(cachedRead).toHaveBeenCalledExactlyOnceWith(note);
       expect(mockGetBacklinksForFileSafe).not.toHaveBeenCalled();
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
       expect(showNoticeSpy).toHaveBeenCalledExactlyOnceWith('No unused attachments found.');
     });
 
@@ -651,7 +651,7 @@ describe('UnusedAttachmentsRemover', () => {
 
       it('should keep an attachment another scanned note names in its text', async () => {
         await runOperation([note, other]);
-        expect(mockTrashSafe).not.toHaveBeenCalled();
+        expect(didTrashSafeMock).not.toHaveBeenCalled();
         expect(showNoticeSpy).toHaveBeenCalledExactlyOnceWith('No unused attachments found.');
       });
 
@@ -660,13 +660,13 @@ describe('UnusedAttachmentsRemover', () => {
         vi.mocked(pluginSettingsComponent.isNoteEx).mockImplementation((f) => [note, other, third].includes(castTo<TFile>(f)));
         cachedRead.mockImplementation((file) => Promise.resolve(file === note ? '' : '![[test.png]]\n'));
         await runOperation([note, other, third]);
-        expect(mockTrashSafe).not.toHaveBeenCalled();
+        expect(didTrashSafeMock).not.toHaveBeenCalled();
       });
 
       it('should not let an excluded note keep another note\'s attachment', async () => {
         vi.mocked(settings.isExcludedFromMultipleNotesCheck).mockImplementation((path) => path === other.path);
         await runOperation([note, other]);
-        expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, image);
+        expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, image);
       });
     });
   });
@@ -727,13 +727,13 @@ describe('UnusedAttachmentsRemover', () => {
       // The drawing embeds its sibling image. That is the unit describing itself, so it must not count.
       backlinksByPath.set(image.path, [drawing.path]);
       await runOperation([note]);
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
     });
 
     it('preserves an entire attachment unit that intersects protected transport metadata', async () => {
       vi.mocked(settings.isPathIgnored).mockImplementation((path) => path === UNIT_FOLDER_PATH);
       await runOperation([note]);
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
       expect(shouldConfirmMock).not.toHaveBeenCalled();
     });
 
@@ -751,7 +751,7 @@ describe('UnusedAttachmentsRemover', () => {
       backlinksByPath.set(image.path, ['other.md']);
       await runOperation([note]);
       // The unreferenced drawing survives too: a unit that travels as one dies as one.
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
       expect(showNoticeSpy).toHaveBeenCalledExactlyOnceWith('No unused attachments found.');
     });
 
@@ -762,7 +762,7 @@ describe('UnusedAttachmentsRemover', () => {
        */
       backlinksByPath.set(image.path, [note.path]);
       await runOperation([note]);
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
     });
 
     it('should keep the unit whole when only the text of a note outside it names a member (#89)', async () => {
@@ -772,7 +772,7 @@ describe('UnusedAttachmentsRemover', () => {
       mockExtractLinkFile.mockImplementation((params) => params.reference.link === 'img.png' ? image : null);
       backlinksByPath.set(image.path, [drawing.path]);
       await runOperation([note, other]);
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
     });
 
     it('should not let the text of a drawing inside the unit keep it alive', async () => {
@@ -786,21 +786,21 @@ describe('UnusedAttachmentsRemover', () => {
       backlinksByPath.set(image.path, [drawing.path]);
       await runOperation([note, drawing]);
       expect(cachedRead).not.toHaveBeenCalledWith(drawing);
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
     });
 
     it('should keep the unit whole when a member is referenced from both inside and outside', async () => {
       // Guards against the inside-the-unit filter swallowing the outside hit alongside it.
       backlinksByPath.set(image.path, [drawing.path, 'other.md']);
       await runOperation([note]);
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
     });
 
     it('should ignore an excluded note when deciding the unit is unreferenced', async () => {
       backlinksByPath.set(image.path, ['excluded.md']);
       vi.mocked(settings.isExcludedFromMultipleNotesCheck).mockImplementation((path) => path === 'excluded.md');
       await runOperation([note]);
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
     });
 
     it('should fall back to the per-file rule when a real note lives inside the unit', async () => {
@@ -815,7 +815,7 @@ describe('UnusedAttachmentsRemover', () => {
       backlinksByPath.set(image.path, [drawing.path]);
       await runOperation([note]);
       // The folder survives; only the drawing, which nothing references at all, is trashed.
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, drawing);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, drawing);
     });
 
     it('should trash the whole unit folder when the only note inside it is empty', async () => {
@@ -827,7 +827,7 @@ describe('UnusedAttachmentsRemover', () => {
       await runOperation([note]);
       // The scanning note is read for its links (#89); of the unit, only the note is read.
       expect(cachedRead.mock.calls).toEqual([[note], [untitled]]);
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
     });
 
     it('should treat a note holding only whitespace as empty', async () => {
@@ -837,7 +837,7 @@ describe('UnusedAttachmentsRemover', () => {
       cachedRead.mockResolvedValue(' \n\t\n');
       backlinksByPath.set(image.path, [drawing.path]);
       await runOperation([note]);
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
     });
 
     it('should keep the unit when an empty note sits beside one with content', async () => {
@@ -849,7 +849,7 @@ describe('UnusedAttachmentsRemover', () => {
       backlinksByPath.set(image.path, [drawing.path]);
       await runOperation([note]);
       // Per-file again: only the drawing, which nothing references, goes.
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, drawing);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, drawing);
     });
 
     it('should read no file of the unit when it holds attachments alone', async () => {
@@ -882,7 +882,7 @@ describe('UnusedAttachmentsRemover', () => {
 
       await runOperation([note, otherNote]);
 
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
     });
 
     it('should fall back to the per-file rule when the designated folder is not in the vault', async () => {
@@ -897,7 +897,7 @@ describe('UnusedAttachmentsRemover', () => {
       await runOperation([note]);
 
       // Per-file again: the image keeps the drawing's link, and the drawing itself has none.
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, drawing);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, drawing);
     });
 
     it('should skip a folder inside the unit when reading its members', async () => {
@@ -909,7 +909,7 @@ describe('UnusedAttachmentsRemover', () => {
 
       await runOperation([note]);
 
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
     });
 
     it('should trash several unit folders in path order, ahead of the loose attachments', async () => {
@@ -958,7 +958,7 @@ describe('UnusedAttachmentsRemover', () => {
        * the point: a folder takes everything inside it, so anything below it must not be trashed
        * again afterwards.
        */
-      expect(mockTrashSafe.mock.calls.map((call) => castTo<TAbstractFile>(call[1]).path)).toStrictEqual([
+      expect(didTrashSafeMock.mock.calls.map((call) => castTo<TAbstractFile>(call[1]).path)).toStrictEqual([
         otherUnitFolderPath,
         UNIT_FOLDER_PATH,
         loose.path
@@ -991,9 +991,9 @@ describe('UnusedAttachmentsRemover', () => {
     it('should trash the confirmed attachments and clean up their folders', async () => {
       shouldConfirmMock.mockResolvedValue(true);
       await runOperation([note]);
-      expect(mockTrashSafe).toHaveBeenCalledTimes(2);
-      expect(mockTrashSafe).toHaveBeenCalledWith(app, unusedA);
-      expect(mockTrashSafe).toHaveBeenCalledWith(app, unusedB);
+      expect(didTrashSafeMock).toHaveBeenCalledTimes(2);
+      expect(didTrashSafeMock).toHaveBeenCalledWith(app, unusedA);
+      expect(didTrashSafeMock).toHaveBeenCalledWith(app, unusedB);
       expect(mockCleanupEmptyFolders).toHaveBeenCalledExactlyOnceWith({
         app,
         emptyFolderBehavior: EmptyFolderBehavior.DeleteWithEmptyParents,
@@ -1005,7 +1005,7 @@ describe('UnusedAttachmentsRemover', () => {
       vi.mocked(settings.isPathIgnored).mockImplementation((path) => path === unusedA.path);
       shouldConfirmMock.mockResolvedValue(true);
       await runOperation([note]);
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unusedB);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unusedB);
     });
 
     // An attachment at the top level of the vault has no parent folder to clean up: `dirname` answers `.`,
@@ -1020,7 +1020,7 @@ describe('UnusedAttachmentsRemover', () => {
 
       await runOperation([note]);
 
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unusedRoot);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unusedRoot);
       expect(mockCleanupEmptyFolders).toHaveBeenCalledExactlyOnceWith({
         app,
         emptyFolderBehavior: EmptyFolderBehavior.DeleteWithEmptyParents,
@@ -1031,7 +1031,7 @@ describe('UnusedAttachmentsRemover', () => {
     it('should not trash anything when the confirmation is declined', async () => {
       shouldConfirmMock.mockResolvedValue(false);
       await runOperation([note]);
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
       expect(mockCleanupEmptyFolders).not.toHaveBeenCalled();
     });
 
@@ -1174,7 +1174,7 @@ describe('UnusedAttachmentsRemover', () => {
     it('should trash an attachment whose owning note is gone', async () => {
       vi.mocked(settings.isOrphanAttachmentScanCandidate).mockReturnValue(true);
       await runEntireVaultOperation();
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, orphan);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, orphan);
     });
 
     it('should confine the scan to the listed paths', async () => {
@@ -1185,7 +1185,7 @@ describe('UnusedAttachmentsRemover', () => {
 
       await runEntireVaultOperation();
 
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, orphan);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, orphan);
     });
 
     it('should skip an attachment whose own path is ignored', async () => {
@@ -1195,7 +1195,7 @@ describe('UnusedAttachmentsRemover', () => {
       await runEntireVaultOperation();
 
       expect(mockGetBacklinksForFileSafe).not.toHaveBeenCalled();
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
       expect(warnSpy).toHaveBeenCalledWith(`Cannot delete unused attachment as its path is ignored: ${orphan.path}.`);
     });
 
@@ -1219,7 +1219,7 @@ describe('UnusedAttachmentsRemover', () => {
 
       await runEntireVaultOperation();
 
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
       expect(showNoticeSpy).toHaveBeenCalledExactlyOnceWith('No unused attachments found.');
     });
 
@@ -1236,7 +1236,7 @@ describe('UnusedAttachmentsRemover', () => {
 
       await runEntireVaultOperation();
 
-      expect(mockTrashSafe).not.toHaveBeenCalled();
+      expect(didTrashSafeMock).not.toHaveBeenCalled();
     });
 
     it('should trash an unowned attachment unit folder whole', async () => {
@@ -1251,7 +1251,7 @@ describe('UnusedAttachmentsRemover', () => {
 
       await runEntireVaultOperation();
 
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unitFolder);
     });
 
     // More than one candidate is what turns this pass's progress bar on and what makes the ordering
@@ -1269,7 +1269,7 @@ describe('UnusedAttachmentsRemover', () => {
 
       const judgedPaths = mockGetBacklinksForFileSafe.mock.calls.map((call) => castTo<TFile>(call[0].pathOrFile).path);
       expect(judgedPaths).toStrictEqual([earlier.path, later.path]);
-      expect(mockTrashSafe).toHaveBeenCalledTimes(2);
+      expect(didTrashSafeMock).toHaveBeenCalledTimes(2);
     });
 
     it('should not judge an attachment the note-driven pass already listed', async () => {
@@ -1288,7 +1288,7 @@ describe('UnusedAttachmentsRemover', () => {
         pathOrFile: unused,
         timeoutInMilliseconds: 1000
       });
-      expect(mockTrashSafe).toHaveBeenCalledExactlyOnceWith(app, unused);
+      expect(didTrashSafeMock).toHaveBeenCalledExactlyOnceWith(app, unused);
     });
   });
 });

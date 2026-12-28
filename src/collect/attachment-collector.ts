@@ -15,6 +15,7 @@ import {
   rebasePathOntoFolder
 } from '@mnaoumov/obsidian-lib/attachment-unit-folder';
 import { getCanvasReferences } from '@mnaoumov/obsidian-lib/canvas';
+import { PluginNoticeMode } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
 import { applyFileChanges } from '@mnaoumov/obsidian-lib/file-change';
 import {
   isCanvasFile,
@@ -551,7 +552,8 @@ export class AttachmentCollector {
                 );
                 pluginNoticeComponent.showNotice(
                   await this.buildHigherPriorityNotesNoticeMessage(attachmentMoveResult.oldAttachmentPath, higherPriorityNotePaths),
-                  { shouldHideOnClick: false }
+                  // One run can report several attachments, so none replaces another.
+                  { mode: PluginNoticeMode.Separate }
                 );
                 params.abortSignal.throwIfAborted();
               }
@@ -1377,7 +1379,7 @@ export class AttachmentCollector {
       return;
     }
 
-    this.pluginNoticeComponent.showNotice(this.buildNothingToCollectNoticeMessage(params.notePath), { shouldHideOnClick: false });
+    this.pluginNoticeComponent.showNotice(this.buildNothingToCollectNoticeMessage(params.notePath));
   }
 
   private async rewriteMovedCanvasReferences(params: AttachmentCollectorRewriteMovedCanvasReferencesParams): Promise<void> {
