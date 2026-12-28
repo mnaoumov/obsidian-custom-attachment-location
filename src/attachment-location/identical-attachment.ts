@@ -159,7 +159,7 @@ export async function mergeIntoIdenticalAttachment(params: MergeIntoIdenticalAtt
   });
   /*
    * A canvas never counts. Every one was either rewritten above or is the caller's to rewrite, and Obsidian
-   * re-indexes a canvas lazily, so its backlink outlives the rewrite that removed it.
+   * re-indexes a canvas with a delay, so its backlink outlives the rewrite that removed it.
    */
   const remainingNotePaths = remainingBacklinks.keys().filter((notePath) => !isCanvasFile(notePath));
   if (remainingNotePaths.length > 0) {

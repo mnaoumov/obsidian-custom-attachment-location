@@ -170,7 +170,7 @@ describe('Attachment-path bottleneck', () => {
         const extendedNoContentMs = await timeExtended(handlerSample.noteFile, handlerSample.attachmentFile, undefined);
 
         // THE FIX: with the default templates (no attachment-content token) the patched handler
-        // must never pull the bytes, so the lazy read provider is called zero times.
+        // must never pull the bytes, so the deferred read provider is called zero times.
         let defaultTemplateReadCount = 0;
         await invokeExtended({
           ...buildParams(handlerSample.noteFile, handlerSample.attachmentFile, undefined),

@@ -277,7 +277,7 @@ describe('Substitutions', () => {
       expect(result).toBe('2048');
     });
 
-    it('should read attachment content lazily through the provider', async () => {
+    it('should read attachment content on demand through the provider', async () => {
       const readAttachmentFileContent = vi.fn<() => Promise<ArrayBuffer>>().mockResolvedValue(new ArrayBuffer(1024));
       const result = await createSubstitutions({ readAttachmentFileContent }).fillTemplate(tk('attachmentFileSize'));
       expect(result).toBe('1024');

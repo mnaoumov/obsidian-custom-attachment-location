@@ -327,7 +327,7 @@ describe('identical-attachment', () => {
       expect(console.warn).toHaveBeenCalledWith(`Keeping attachment ${ATTACHMENT_PATH}, identical to ${DESTINATION_PATH}, as it is still referenced by:\n- note.md`);
     });
 
-    it('should not count a canvas as a surviving reference, since Obsidian re-indexes a rewritten canvas lazily', async () => {
+    it('should not count a canvas as a surviving reference, since Obsidian re-indexes a rewritten canvas with a delay', async () => {
       mockBacklinks([], ['board.canvas', 'other.canvas']);
       const trashFileSpy = vi.spyOn(getApp().fileManager, 'trashFile');
 

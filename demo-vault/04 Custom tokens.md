@@ -121,7 +121,7 @@ await require('/demoSetup.ts').saveSampleAttachment(app, { kind: 'pdf' });
 
 ## Reading the attachment's bytes
 
-`ctx.attachmentFileContent` (synchronous) was replaced by the lazy async `ctx.getAttachmentFileContent()`. Reading an attachment's bytes costs more the larger the file is, so they are now read on demand, only when a token actually asks for them, and never for the built-in tokens. Migrate a token that needs the content like this:
+`ctx.attachmentFileContent` (synchronous) was replaced by the deferred async `ctx.getAttachmentFileContent()`. Reading an attachment's bytes costs more the larger the file is, so they are now read on demand, only when a token actually asks for them, and never for the built-in tokens. Migrate a token that needs the content like this:
 
 ```javascript
 // Before

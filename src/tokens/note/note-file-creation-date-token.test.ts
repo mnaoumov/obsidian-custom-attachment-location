@@ -66,7 +66,7 @@ describe('NoteFileCreationDateToken', () => {
     });
   });
 
-  it('should format the current date for the dummy path', () => {
+  it('should format the current date for the placeholder path', () => {
     vi.spyOn(Date, 'now').mockReturnValue(CTIME);
     vi.mocked(getFile).mockClear();
 

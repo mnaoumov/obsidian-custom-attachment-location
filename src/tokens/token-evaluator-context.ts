@@ -188,7 +188,7 @@ export interface TokenEvaluatorContext {
   readonly generatedAttachmentFilePath: string;
 
   /**
-   * Lazily reads the content of the attachment file, memoizing the result.
+   * Reads the content of the attachment file on demand, memoizing the result.
    *
    * The bytes are read on demand only the first time this is called; subsequent calls return the
    * cached value without re-reading. For the default templates nothing pulls the bytes, so the

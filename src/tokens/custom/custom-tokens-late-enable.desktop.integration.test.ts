@@ -6,13 +6,13 @@ import {
 } from 'vitest';
 
 /*
- * An enable after layout-ready: a manual enable, an update, or a lazy loader that enables the plugin after
+ * An enable after layout-ready: a manual enable, an update, or a deferred loader that enables the plugin after
  * layout-ready on every start.
  *
  * On that path the layout-ready handler runs one tick after load, while `data.json` is still being read. It used
  * to register the custom tokens from whatever `customTokensStr` held at that moment, which was the DEFAULT, and
  * nothing registered them again. A folder template that uses one of the user's own tokens then resolved without it.
- * Disabling and re-enabling the plugin in a running vault is exactly that path, so it needs no lazy loader.
+ * Disabling and re-enabling the plugin in a running vault is exactly that path, so it needs no deferred loader.
  */
 
 const PLUGIN_ID = 'obsidian-custom-attachment-location';
