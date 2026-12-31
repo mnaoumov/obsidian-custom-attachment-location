@@ -39,7 +39,7 @@ interface ProgrammaticRenameResult {
 describe('Programmatic RenameNote resolution (Advanced Note Composer issue #259)', () => {
   it('keeps the attachment file name and opens no prompt, with attachment renaming off and on', async () => {
     const result = await evalInObsidian({
-      async callback({ app }): Promise<ProgrammaticRenameResult> {
+      async callback({ app, lib: { waitUntil } }): Promise<ProgrammaticRenameResult> {
         interface ApiRecord {
           readonly api: unknown;
           readonly isRevoked: boolean;
@@ -243,7 +243,7 @@ describe('Programmatic RenameNote resolution (Advanced Note Composer issue #259)
           }
           wasPromptShown = true;
           modalEl.querySelector<HTMLElement>('.cancel-button')?.click();
-          modalEl.querySelector<HTMLElement>('.modal-close-button')?.click();
+          modalEl.querySelector<HTMLElement>('.modal-close-button, .modal-header-button')?.click();
         }, 50);
 
         const errors: string[] = [];
@@ -283,8 +283,17 @@ describe('Programmatic RenameNote resolution (Advanced Note Composer issue #259)
         const pathWithRenamingOn = await resolve();
 
         await sleep(300);
-        window.clearInterval(watcherId);
-        restoreSettings(settings);
+        try {
+          // The watcher answers the prompt, so it has to run until the prompt is gone, or a later file reads it.
+          await waitUntil({
+            message: 'the prompt the watcher dismisses is gone',
+            predicate: () => document.querySelector('.modal-container.prompt-modal') === null,
+            timeoutInMilliseconds: 2000
+          });
+        } finally {
+          window.clearInterval(watcherId);
+          restoreSettings(settings);
+        }
 
         return {
           errors,
