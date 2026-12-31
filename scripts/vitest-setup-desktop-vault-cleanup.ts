@@ -186,7 +186,7 @@ afterAll(async () => {
       async callback({ app, isCleanupPluginReady: isPluginReady, lib: { waitUntil }, stuckPrefix }): Promise<string[]> {
         // The callback is serialized and evaluated inside Obsidian, so it closes over nothing: every
         // constant and helper it uses has to be declared in here.
-        const MODAL_DISMISS_SETTLE_IN_MILLISECONDS = 200;
+        const MODAL_DISMISS_TIMEOUT_IN_MILLISECONDS = 2000;
         const PLUGIN_ID = 'obsidian-custom-attachment-location';
         const DEPENDENCY_PLUGIN_ID = 'advanced-rename-and-delete-handler';
         const PLUGIN_READINESS_TIMEOUT_IN_MILLISECONDS = 10_000;
@@ -270,17 +270,24 @@ afterAll(async () => {
          */
         app.setting.close();
 
-        for (const closeEl of document.querySelectorAll<HTMLElement>('.modal-container .modal-close-button')) {
+        // Obsidian 1.13 renamed the class of the close button from the first to the second.
+        for (const closeEl of document.querySelectorAll<HTMLElement>('.modal-container :is(.modal-close-button, .modal-header-button)')) {
           closeEl.click();
         }
         for (const modalEl of document.querySelectorAll('.modal-container')) {
           modalEl.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
         }
-        await sleep(MODAL_DISMISS_SETTLE_IN_MILLISECONDS);
-
-        // A dialog the sweep could not close is the likeliest owner of a queue entry that never resolves, so name it.
-        for (const modalEl of document.querySelectorAll('.modal-container')) {
-          pending.add(`MODAL-LEFT-OPEN: ${modalEl.querySelector('.modal-title')?.textContent ?? '(untitled)'}`);
+        try {
+          await waitUntil({
+            message: 'every dialog the file left open is gone',
+            predicate: () => document.querySelector('.modal-container') === null,
+            timeoutInMilliseconds: MODAL_DISMISS_TIMEOUT_IN_MILLISECONDS
+          });
+        } catch {
+          // A dialog the sweep could not close is the likeliest owner of a queue entry that never resolves, so name it.
+          for (const modalEl of document.querySelectorAll('.modal-container')) {
+            pending.add(`MODAL-LEFT-OPEN: ${modalEl.querySelector('.modal-title')?.textContent ?? '(untitled)'}`);
+          }
         }
 
         /*

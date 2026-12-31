@@ -56,7 +56,7 @@ interface PromptFocusResult {
 describe('The prompt token modal (issue #59)', () => {
   it('opens focused with the default value selected, names the rename, and saves what is typed', async () => {
     const result = await evalInObsidian({
-      async callback({ app, findPluginSettingsComponent: findSettingsComponent }): Promise<PromptFocusResult> {
+      async callback({ app, findPluginSettingsComponent: findSettingsComponent, lib: { waitUntil } }): Promise<PromptFocusResult> {
         interface PromptSettings {
           // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
           attachmentFolderPath: string;
@@ -67,13 +67,14 @@ describe('The prompt token modal (issue #59)', () => {
         }
 
         /*
-         * Together these declare ~23s — the modal and queue waits once, the abandon twice, plus two 500 ms
+         * Together these declare ~25s — the modal and queue waits once, the abandon twice, plus two 500 ms
          * settles — under the transport's ~30s per-closure default. The project raises its command timeout
          * past that, but only as a backstop: a closure that spends it dies as a bare transport timeout
          * rather than as the unfocused modal this test exists to report.
          */
         // How long a cancelled `saveAttachment` is given to unwind before this gives up on it.
         const ABANDON_TIMEOUT_IN_MILLISECONDS = 3000;
+        const MODAL_CLOSE_TIMEOUT_IN_MILLISECONDS = 1000;
         const PROMPT_MODAL_TIMEOUT_IN_MILLISECONDS = 8000;
         const QUEUE_DRAIN_POLL_IN_MILLISECONDS = 100;
         const QUEUE_DRAIN_TIMEOUT_IN_MILLISECONDS = 8000;
@@ -193,11 +194,16 @@ describe('The prompt token modal (issue #59)', () => {
         async function abandon(): Promise<void> {
           // Its own close affordance, not its content buttons: cancelling is what resolves the queued
           // save, while clicking blindly would activate whatever the dialog happens to offer.
-          for (const closeEl of document.querySelectorAll<HTMLElement>('.modal-container .modal-close-button')) {
+          for (const closeEl of document.querySelectorAll<HTMLElement>('.modal-container :is(.modal-close-button, .modal-header-button)')) {
             closeEl.click();
           }
           await Promise.race([savePromise.catch(() => undefined), sleep(ABANDON_TIMEOUT_IN_MILLISECONDS)]);
           await restoreSettings();
+          await waitUntil({
+            message: 'the abandoned prompt is gone',
+            predicate: () => document.querySelector('.modal-container.prompt-modal') === null,
+            timeoutInMilliseconds: MODAL_CLOSE_TIMEOUT_IN_MILLISECONDS
+          });
         }
 
         const modalEl = await waitForPromptModal();
