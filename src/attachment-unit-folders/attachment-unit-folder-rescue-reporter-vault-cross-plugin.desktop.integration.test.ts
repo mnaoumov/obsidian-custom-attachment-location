@@ -181,7 +181,7 @@ describe('Deleting a folder on the layout of the reporter\'s second sample vault
             && typeof (value as Record<string, unknown>)['isAttachmentUnitFolder'] === 'function';
         }
 
-        // By title, never a bare `.modal-container` lookup — see this repo's `AGENTS.md`.
+        // By title, never a bare `.modal-container` lookup — see `docs/agents/advanced-rename-and-delete-handler.md`.
         function findModalElByTitlePrefix(titlePrefix: string): HTMLElement | null {
           for (const containerEl of document.querySelectorAll<HTMLElement>('.modal-container')) {
             if (containerEl.querySelector('.modal-title')?.textContent.startsWith(titlePrefix) ?? false) {
