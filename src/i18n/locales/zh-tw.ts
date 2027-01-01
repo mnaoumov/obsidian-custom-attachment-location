@@ -1,3 +1,4 @@
+// Terms follow Obsidian's own Chinese interface (`i18n/zh-TW.txt` in its `.asar`): a vault is 儲存庫.
 export const zhTW = {
   attachmentCollector: {
     confirm: '是否要遞迴收集下列資料夾中所有筆記的附件？\n{{folders}}\n此操作無法復原。',
@@ -25,7 +26,7 @@ export const zhTW = {
   commands: {
     collectAttachmentsCurrentFolder: '收集當前資料夾中的附件',
     collectAttachmentsCurrentNote: '收集當前筆記中的附件',
-    collectAttachmentsEntireVault: '收集整個庫中的附件'
+    collectAttachmentsEntireVault: '收集整個儲存庫中的附件'
   },
   links: {
     documentation: '官方文件',
