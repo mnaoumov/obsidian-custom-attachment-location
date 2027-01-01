@@ -1,35 +1,31 @@
 /**
  * @file
  *
- * Everything this plugin knows about `Consistent Attachments and Links`, which still ships its own copy of
- * the attachment-collecting commands this plugin owns.
+ * Everything this plugin knows about `Consistent Attachments and Links`, whose attachment-collecting commands
+ * overlap with this plugin's.
  *
  * Both plugins register `collect-attachments-entire-vault`, `collect-attachments-in-current-folder`,
  * `collect-attachments-in-file` and `move-attachment-to-proper-folder`, under the same English names.
  * Obsidian namespaces command ids per plugin, so nothing fails to register — the user simply sees each
- * command twice, with nothing but the plugin name to tell the copies apart, and running either one does
- * the work twice.
+ * command twice, with nothing but the plugin name to tell the copies apart.
  *
- * That is annoying rather than destructive, so this is declared as a WARNING and both plugins keep
- * running. Refusing to load over a duplicated palette entry would cost the user far more than the
- * duplicate does.
+ * Both also have a setting that collects a note's attachments each time the note changes. That plugin asks
+ * Obsidian for the attachment folder, which this plugin answers, so the two agree on it. It does not know
+ * `collectedAttachmentFolderPath`: with that set, it takes an attachment back out of the folder this plugin
+ * has just collected it into.
+ *
+ * That is annoying rather than destructive, since links stay valid, so this is declared as a WARNING and both
+ * plugins keep running. Refusing to load would cost the user far more than the overlap does.
  */
 
 /**
  * The versions of that plugin whose collecting commands overlap with this plugin's.
  *
- * A range, not a minimum, and closed at that plugin's next major on purpose: dropping a user-facing
- * command is a breaking change for it, so the release that gives collecting up cannot be a minor. Nothing
- * below `5.0.0` has shipped that removal yet, which is why every released version conflicts today.
- *
- * `5.0.0` is also the release that hands its collect settings over through this plugin's `migrateSettings`, so
- * from that version on the two plugins never both collect: the older one warns here, the newer one has
- * stopped.
- *
- * TODO: pin this to the real version once that release exists, and delete the declaration outright once
- * every version that still collects is old enough to have aged out.
+ * Versions `5.0.0` to 6.x do not collect: they hand their collect settings over through this plugin's
+ * `migrateSettings`. `7.0.0` collects again. That range has no upper end, because collecting is a feature of
+ * that plugin.
  */
-export const CONSISTENT_ATTACHMENTS_AND_LINKS_COLLECTING_VERSION_RANGE = '<5.0.0';
+export const CONSISTENT_ATTACHMENTS_AND_LINKS_COLLECTING_VERSION_RANGE = '<5.0.0 || >=7.0.0';
 
 /**
  * The plugin id, as listed in Obsidian's community plugin registry.

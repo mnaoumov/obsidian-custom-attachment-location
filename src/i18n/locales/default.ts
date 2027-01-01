@@ -254,7 +254,9 @@ export const defaultTranslations = {
       reason: 'Both plugins add the same attachment collecting commands, under the same names:'
         + ' Collect attachments in entire vault, Collect attachments in current folder,'
         + ' Collect attachments in current note and Move attachment to proper folder.'
-        + ' Each one appears twice in the command palette, and running either copy does the work twice.'
+        + ' Each one appears twice in the command palette, so pick one plugin and use its commands.'
+        + ' Both plugins can also collect attachments automatically. Turn that on in only one of them:'
+        + ' if your collected attachments have a folder of their own here, the two plugins move the same attachment in and out of it.'
     }
   },
   pluginDependency: {

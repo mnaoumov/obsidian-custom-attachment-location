@@ -6,14 +6,14 @@ import {
 } from 'vitest';
 
 /*
- * The overlap guard driven end to end: with a plugin installed that still ships its own copy of this
- * plugin's attachment collecting commands, this one says so and BOTH keep running.
+ * The overlap guard driven end to end: with a plugin installed that has the same attachment collecting
+ * commands as this one, this one says so and BOTH keep running.
  *
  * That is the whole distinction being tested. A rename/delete overlap corrupts a vault and is answered by
  * refusing to load; a duplicated command merely doubles a palette entry, so refusing would cost the user
  * more than the overlap does. The observable difference is that this plugin is still loaded afterwards.
  *
- * A stub is installed under the overlapping plugin's id at a version that still collects, and this plugin
+ * A stub is installed under the overlapping plugin's id at a version that collects, and this plugin
  * is then reloaded so its load-time read of the manifests runs with the stub present. The intermediate
  * state is reported rather than awaited, so a setup that did not take (the stub never registering, say)
  * fails as a readable expectation instead of an opaque timeout.
@@ -25,7 +25,7 @@ import {
 const PLUGIN_ID = 'obsidian-custom-attachment-location';
 const OVERLAPPING_PLUGIN_ID = 'consistent-attachments-and-links';
 const OVERLAPPING_PLUGIN_NAME = 'Consistent Attachments and Links';
-const OVERLAPPING_PLUGIN_VERSION = '4.0.1';
+const OVERLAPPING_PLUGIN_VERSION = '7.5.1';
 
 interface OverlapWarningResult {
   readonly enableError: null | string;
@@ -36,7 +36,7 @@ interface OverlapWarningResult {
   readonly isWarningNoticeShown: boolean;
 }
 
-describe('A plugin that still ships its own attachment collecting commands', () => {
+describe('A plugin that has the same attachment collecting commands', () => {
   it('is announced as an overlap, with both plugins left running', async () => {
     const result = await evalInObsidian({
       async callback({
@@ -75,7 +75,7 @@ describe('A plugin that still ships its own attachment collecting commands', () 
             `${pluginFolder}/manifest.json`,
             JSON.stringify({
               author: 'test',
-              description: 'A stub standing in for a version that still collects attachments.',
+              description: 'A stub standing in for a version that collects attachments.',
               id: overlappingPluginId,
               minAppVersion: '0.0.1',
               name: overlappingPluginName,
