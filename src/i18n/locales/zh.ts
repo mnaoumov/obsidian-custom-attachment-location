@@ -1,3 +1,5 @@
+// Terms follow Obsidian's own Chinese interface (`i18n/zh.txt` in its `.asar`): a vault is 仓库.
+// A git repository is `git 仓库`, so the two are never mixed up.
 export const zh = {
   attachmentCollector: {
     confirm: '是否要递归收集以下文件夹中所有笔记的附件？\n{{folders}}\n此操作无法撤销。',
@@ -57,10 +59,10 @@ export const zh = {
   commands: {
     collectAttachmentsCurrentFolder: '收集当前文件夹中的附件',
     collectAttachmentsCurrentNote: '收集当前笔记中的附件',
-    collectAttachmentsEntireVault: '收集整个库中的附件',
+    collectAttachmentsEntireVault: '收集整个仓库中的附件',
     copyOriginalFileName: '复制原始文件名',
     deleteUnusedAttachmentsCurrentNote: '删除当前笔记中未使用的附件',
-    deleteUnusedAttachmentsEntireVault: '删除整个库中未使用的附件',
+    deleteUnusedAttachmentsEntireVault: '删除整个仓库中未使用的附件',
     goToAttachmentFolder: '前往附件文件夹',
     goToOwningNote: '前往所属笔记',
     moveAttachmentToProperFolder: '将附件移动到合适的位置',
@@ -155,13 +157,13 @@ export const zh = {
     asyncWithNotice: {
       operation: '操作',
       runningTime: '已运行 {{duration}} 毫秒…',
-      terminateOperation: '你可以点击下方按钮终止操作，但请注意这可能会让库处于不一致的状态。',
+      terminateOperation: '你可以点击下方按钮终止操作，但请注意这可能会让仓库处于不一致的状态。',
       timedOut: '操作在 {{duration, number}} 毫秒后超时。'
     },
     bugReport: {
-      clipboardCopied: '错误报告太长，无法放进链接，因此已复制到你的剪贴板。请把它粘贴到即将打开的窗体的「环境」字段中。',
+      clipboardCopied: '错误报告太长，无法放进链接，因此已复制到你的剪贴板。请把它粘贴到即将打开的窗体的「Environment」（环境）字段中。',
       continue: '继续',
-      copyManuallyMessage: '错误报告太长，无法放进链接，也无法复制到剪贴板。请复制下面的文本，然后粘贴到即将打开的窗体的「环境」字段中。',
+      copyManuallyMessage: '错误报告太长，无法放进链接，也无法复制到剪贴板。请复制下面的文本，然后粘贴到即将打开的窗体的「Environment」（环境）字段中。',
       copyManuallyTitle: '复制错误报告',
       openIssueForm: '打开问题表单',
       potentiallyPrivate: '可能包含私人数据，例如文件名、笔记或密钥。除非你打开开关，否则不会包含。',
@@ -170,11 +172,11 @@ export const zh = {
       reviewTitle: '检查错误报告'
     },
     bulkOperation: {
-      noOperations: '在库的仓库中没有找到本插件的批量操作。',
-      notActive: '批量操作提交已关闭，或者库不在 git 仓库中。',
+      noOperations: '在仓库的 git 仓库中没有找到本插件的批量操作。',
+      notActive: '批量操作提交已关闭，或者仓库不在 git 仓库中。',
       recoveredInterrupted: '有批量操作被中断。它的改动已作为 {{operationId}}（中断）提交。',
       resumedAfterRecovery: '{{recoveredOperationId}} 运行期间锁失效了，因此它此前的改动已作为 {{recoveredOperationId}}（中断）提交，其余改动作为 {{operationId}} 提交。要撤销整个操作，需要同时回滚这两次提交。',
-      revertConflict: '回滚 {{operationId}} 时遇到冲突而停止，库仓库停在回滚中途：解决冲突后运行 git revert --continue，或运行 git revert --abort 放弃。',
+      revertConflict: '回滚 {{operationId}} 时遇到冲突而停止，仓库的 git 仓库停在回滚中途：解决冲突后运行 git revert --continue，或运行 git revert --abort 放弃。',
       reverted: '已回滚 {{operationId}}。',
       revertFailed: '回滚 {{operationId}} 失败：{{error}}',
       selectOperation: '选择要撤销的批量操作'
@@ -196,7 +198,7 @@ export const zh = {
       invalidValue: '该值与预期的模式不匹配。',
       output: '输出',
       reset: '重置为 {{value}}',
-      rootFolder: '（库根目录）',
+      rootFolder: '（仓库根目录）',
       title: '代码块构建器'
     },
     commandSwitches: {
@@ -256,8 +258,8 @@ export const zh = {
       unclosedCharacterClass: '字符类 [ 没有用 ] 闭合'
     },
     pluginConflict: {
-      blockedNotice: '{{conflictingPluginName}} 启用期间，{{pluginName}} 不会工作。请更新或禁用后者以继续。',
-      conflictAppearedNotice: '{{conflictingPluginName}} 现已启用，因此 {{pluginName}} 停止了工作。更新或禁用后者以恢复。',
+      blockedNotice: '{{conflictingPluginName}} 启用期间，{{pluginName}} 不会工作。请更新或禁用前者以继续。',
+      conflictAppearedNotice: '{{conflictingPluginName}} 现已启用，因此 {{pluginName}} 停止了工作。更新或禁用前者以恢复。',
       disable: '禁用 {{conflictingPluginName}}',
       settingsHeading: '冲突的插件',
       warningNotice: '{{pluginName}} 与 {{conflictingPluginName}} 功能重叠，且都在运行。'
@@ -317,7 +319,7 @@ export const zh = {
     resourceLock: {
       lockedByTooltip: '锁定者',
       lockedNoteTooltip: '操作进行期间，该笔记处于锁定状态。',
-      unlockConfirmMessage: '这会取消当前持有该笔记锁定的操作，可能让库处于不一致的状态。该笔记的锁定者是：',
+      unlockConfirmMessage: '这会取消当前持有该笔记锁定的操作，可能让仓库处于不一致的状态。该笔记的锁定者是：',
       unlockConfirmTitle: '解锁笔记？',
       unlockMenuItem: '解锁'
     },
@@ -409,15 +411,15 @@ export const zh = {
     },
     storage: {
       advice: {
-        enabledWithoutObsidianSync: '本设备已设置为通过 Obsidian Sync 同步原始名称，但此处的 Obsidian Sync 没有连接到远程库，所以其他设备收不到任何内容。请在设置 → 同步中重新连接；如果你已不再使用 Obsidian Sync，就在本设备上关闭同步。',
+        enabledWithoutObsidianSync: '本设备已设置为通过 Obsidian Sync 同步原始名称，但此处的 Obsidian Sync 没有连接到远程仓库，所以其他设备收不到任何内容。请在设置 → 同步中重新连接；如果你已不再使用 Obsidian Sync，就在本设备上关闭同步。',
         notNeeded: 'Obsidian Sync 已连接，但目前没有任何模板读取 {{originalAttachmentFileName}}，所以其他设备暂时用不到这些名称。等有模板用到它时再设置 Obsidian Sync。',
-        obsidianSyncNotConnected: '本设备的 Obsidian Sync 没有连接到远程库，因此原始名称只留在本设备，也不会创建任何文件夹。只有当其他工具（Git、Syncthing、iCloud、WebDAV 客户端）会把本库带到你的其他设备，并且有模板读取 {{originalAttachmentFileName}} 时，才需要设置外部同步。',
-        recommended: '推荐：本库使用 Obsidian Sync，并且有模板读取 {{originalAttachmentFileName}}。不同步的话，其他设备只能根据附件当时的名称推算。请选择「设置 Obsidian Sync」。'
+        obsidianSyncNotConnected: '本设备的 Obsidian Sync 没有连接到远程仓库，因此原始名称只留在本设备，也不会创建任何文件夹。只有当其他工具（Git、Syncthing、iCloud、WebDAV 客户端）会把本仓库带到你的其他设备，并且有模板读取 {{originalAttachmentFileName}} 时，才需要设置外部同步。',
+        recommended: '推荐：本仓库使用 Obsidian Sync，并且有模板读取 {{originalAttachmentFileName}}。不同步的话，其他设备只能根据附件当时的名称推算。请选择「设置 Obsidian Sync」。'
       },
       applied: '原始名称存储已更新，所有已有历史都保留了下来。',
       apply: '应用文件夹',
       completeSetupBeforeRelocating: '在更改历史位置之前，请先在本设备上完成同步设置。',
-      description: '原始名称保存在本设备上。仅当其他设备使用本库、并且有模板读取 {{originalAttachmentFileName}} 时才需要同步，每台设备各自选择加入。已有设备历史在明确同意改用 JSON 之前，仍沿用旧的 Markdown 同步方式。切换之前请先更新所有设备。',
+      description: '原始名称保存在本设备上。仅当其他设备使用本仓库、并且有模板读取 {{originalAttachmentFileName}} 时才需要同步，每台设备各自选择加入。已有设备历史在明确同意改用 JSON 之前，仍沿用旧的 Markdown 同步方式。切换之前请先更新所有设备。',
       destinationInsideHistory: '目标文件夹 {{folder}} 就在历史文件夹内部，请选择它之外的文件夹。',
       destinationOccupied: '{{folder}} 中已有一份独立的原始名称历史，因此这份无法移入。请先确认要保留哪份历史，再移动或删除那个文件夹。',
       disable: '在本设备上关闭同步',
@@ -427,18 +429,18 @@ export const zh = {
       externalChecklist: '请确认你的外部同步工具在所有参与的设备上都包含 JSON 文件和下方列出的全部历史位置。迁移之前，请在每台设备上更新插件并重新执行一次设置。隐藏文件夹需要你的同步工具明确支持。第一台设备可以在没有其他设备的情况下加入。',
       externalSync: '设置外部同步',
       folder: '插件数据文件夹',
-      folderDescription: '相对于库的静态文件夹，不含令牌。先保存目标位置，再在下方应用。同步的设置永远不会自动移动正在使用的存储。应用文件夹会把历史移过去，其他设备在同步工具送达后会跟随这次移动。如果旧版本曾把历史复制到多个文件夹，应用文件夹会把它汇集到这一个并移除其余文件夹，最终只留下一个。',
+      folderDescription: '相对于仓库的静态文件夹，不含令牌。先保存目标位置，再在下方应用。同步的设置永远不会自动移动正在使用的存储。应用文件夹会把历史移过去，其他设备在同步工具送达后会跟随这次移动。如果旧版本曾把历史复制到多个文件夹，应用文件夹会把它汇集到这一个并移除其余文件夹，最终只留下一个。',
       hidden: '允许隐藏的插件数据文件夹',
-      hiddenDescription: '仅用于由外部管理的同步。Obsidian Sync 会排除任意隐藏文件夹，包括库配置文件夹中的自定义文件。',
+      hiddenDescription: '仅用于由外部管理的同步。Obsidian Sync 会排除任意隐藏文件夹，包括仓库配置文件夹中的自定义文件。',
       hiddenFolderPermission: '在使用隐藏的路径段之前，请先启用「允许隐藏的插件数据文件夹」。',
       hiddenObsidianSync: 'Obsidian Sync 无法承载这个隐藏的历史位置。请改用可见的目标位置，并包含所有保留的根目录；或选择外部同步方式。',
-      invalidFolder: '请输入一个非空的、相对于库的文件夹，不能包含路径穿越、令牌、反斜杠或非法路径字符。',
+      invalidFolder: '请输入一个非空的、相对于仓库的文件夹，不能包含路径穿越、令牌、反斜杠或非法路径字符。',
       local: '仅本地',
       movedHistoryCannotBeFollowed: '原始名称历史已从 {{previousFolder}} 移到 {{folder}}，但它关于更早迁移的记录由旧版本写入，没有标明是从哪个文件夹离开的，因此无法跟随这次移动。本设备的同步已暂停，名称仍然保留在这里。把文件夹移回 {{previousFolder}} 即可恢复。',
-      obsidianChecklist: '本设备已连接到一个 Obsidian Sync 远程库，其同步设置会承载这份历史。其他所有参与的设备也需要同样处理：连接同一个远程库，打开「同步其他所有类型」，并把历史位置排除在设置 → 同步的「排除的文件夹」之外，重启 Obsidian，更新本插件并在那里也执行一次本设置。本插件无法检查其他设备，也无法更改同步设置。任意隐藏文件夹都会被排除。第一台设备可以在没有其他设备的情况下加入。',
+      obsidianChecklist: '本设备已连接到一个 Obsidian Sync 远程仓库，其同步设置会承载这份历史。其他所有参与的设备也需要同样处理：连接同一个远程仓库，打开「同步其他所有类型」，并把历史位置排除在设置 → 同步的「排除的文件夹」之外，重启 Obsidian，更新本插件并在那里也执行一次本设置。本插件无法检查其他设备，也无法更改同步设置。任意隐藏文件夹都会被排除。第一台设备可以在没有其他设备的情况下加入。',
       obsidianSync: '设置 Obsidian Sync',
       obsidianSyncNotCarried: '本设备的 Obsidian Sync 不会承载 {{path}}。历史以 JSON 文件形式保存，因此请在设置 → 同步中打开「同步其他所有类型」，并确认该文件夹不在「排除的文件夹」中。更改同步设置后重启 Obsidian，然后重试。',
-      obsidianSyncUnavailable: '本设备的 Obsidian Sync 没有连接到远程库。请先在设置 → 同步中连接；或者在其他工具会带着本库同步时设置外部同步。',
+      obsidianSyncUnavailable: '本设备的 Obsidian Sync 没有连接到远程仓库。请先在设置 → 同步中连接；或者在其他工具会带着本仓库同步时设置外部同步。',
       roots: '历史位置：{{roots}}。请让这些位置全部保持同步，应用文件夹会把它们汇集到一个。',
       setupTitle: '启用原始名称同步？',
       sharedFolder: '{{folder}} 中已经有其他文件。历史会放进它的 {{subfolder}} 子文件夹，并且只会把那个子文件夹加入「排除的文件」。{{folder}} 中的其他内容不会被排除、移动或覆盖。要应用这个文件夹吗？',
@@ -456,7 +458,7 @@ export const zh = {
   },
   pluginConflict: {
     consistentAttachmentsAndLinks: {
-      reason: '两个插件添加了同名的附件收集命令：收集整个库中的附件、收集当前文件夹中的附件、收集当前笔记中的附件，以及将附件移动到合适的位置。每个命令都会在命令面板里出现两次，请选定一个插件并使用它的命令。两个插件还都可以自动收集附件，请只在其中一个里启用：如果在本插件中为收集的附件单独设置了文件夹，两个插件会把同一个附件反复移入和移出该文件夹。'
+      reason: '两个插件添加了同名的附件收集命令：收集整个仓库中的附件、收集当前文件夹中的附件、收集当前笔记中的附件，以及将附件移动到合适的位置。每个命令都会在命令面板里出现两次，请选定一个插件并使用它的命令。两个插件还都可以自动收集附件，请只在其中一个里启用：如果在本插件中为收集的附件单独设置了文件夹，两个插件会把同一个附件反复移入和移出该文件夹。'
     }
   },
   pluginDependency: {
@@ -543,8 +545,8 @@ export const zh = {
     },
     orphanAttachmentScanMode: {
       entireVault: {
-        description: '库中的每个非笔记文件都会被检查。这是范围最广的一种，也是最需要仔细阅读确认对话框的一种：你刻意保存在库中、没有被任何地方链接的文件，按此定义也算未使用的附件。',
-        displayText: '整个库'
+        description: '仓库中的每个非笔记文件都会被检查。这是范围最广的一种，也是最需要仔细阅读确认对话框的一种：你刻意保存在仓库中、没有被任何地方链接的文件，按此定义也算未使用的附件。',
+        displayText: '整个仓库'
       },
       listedPaths: {
         description: '只检查下方列出的路径中的文件。',
@@ -741,7 +743,7 @@ export const zh = {
       name: '笔记优先级'
     },
     orphanAttachmentScanMode: {
-      description: '{{command}} 是否也查找完全没有任何笔记归属的附件。\n扫描通常是通过拥有它的笔记找到附件文件夹的，因此笔记已被删除的文件夹（比如被一个同步客户端删除，它不会触发本插件能看到的任何事件）永远不会被访问，里面的文件会一直留着。\n要检查的文件夹必须手动指定，因为附件文件夹设置是一个无法反向求解的模板：并不存在某个固定位置，能让本插件自己推算出附件都在哪。\n{{modes}}\n仅对整个库的命令生效。未经确认对话框先行列出，任何东西都不会被删除。',
+      description: '{{command}} 是否也查找完全没有任何笔记归属的附件。\n扫描通常是通过拥有它的笔记找到附件文件夹的，因此笔记已被删除的文件夹（比如被一个同步客户端删除，它不会触发本插件能看到的任何事件）永远不会被访问，里面的文件会一直留着。\n要检查的文件夹必须手动指定，因为附件文件夹设置是一个无法反向求解的模板：并不存在某个固定位置，能让本插件自己推算出附件都在哪。\n{{modes}}\n仅对整个仓库的命令生效。未经确认对话框先行列出，任何东西都不会被删除。',
       name: '查找没有笔记归属的附件'
     },
     orphanAttachmentScanPaths: {
@@ -780,13 +782,13 @@ export const zh = {
     },
     pathEntrySyntax: {
       escape: '要按字面使用 *、? 或 [，请在其前面加反斜杠。',
-      glob: '是通配符：* 匹配名称内的字符，** 跨文件夹，? 匹配一个字符，[abc] 匹配集合中的一个。不含 / 的通配符匹配任意层级的文件或文件夹名，含 / 的通配符从库根目录开始匹配，结尾的 / 只匹配文件夹。',
+      glob: '是通配符：* 匹配名称内的字符，** 跨文件夹，? 匹配一个字符，[abc] 匹配集合中的一个。不含 / 的通配符匹配任意层级的文件或文件夹名，含 / 的通配符从仓库根目录开始匹配，结尾的 / 只匹配文件夹。',
       intro: '每行可以是一个普通路径、一个通配符或一个正则表达式。匹配不区分大小写。',
-      plainPath: '是普通路径：从库根目录开始匹配该路径及其内部的所有内容。',
+      plainPath: '是普通路径：从仓库根目录开始匹配该路径及其内部的所有内容。',
       regularExpression: '是正则表达式，针对完整路径进行测试，其标志会被遵循。'
     },
     renameAttachmentsCreatedByOtherPluginsMode: {
-      description: '是否将附件文件夹和文件名设置应用于其他插件创建的附件。\n有些插件不询问 Obsidian 附件应放在何处，直接以自己的命名把附件写入库中。启用此项后，这类文件一出现就会被移动并重命名。\n仅处理在打开笔记时创建、并且被笔记链接的文件：没有任何笔记链接的文件是其他插件自用的数据，会留在写入的位置。来自同步或库导入的文件绝不会被处理。\n{{modes}}\n创建文件的插件根据写入操作的调用栈来识别，这只是尽力而为：由 Obsidian 本身、同步客户端或延迟写入的插件写入的文件，无法识别出插件。这类文件视为不在下方列表中。',
+      description: '是否将附件文件夹和文件名设置应用于其他插件创建的附件。\n有些插件不询问 Obsidian 附件应放在何处，直接以自己的命名把附件写入仓库中。启用此项后，这类文件一出现就会被移动并重命名。\n仅处理在打开笔记时创建、并且被笔记链接的文件：没有任何笔记链接的文件是其他插件自用的数据，会留在写入的位置。来自同步或仓库导入的文件绝不会被处理。\n{{modes}}\n创建文件的插件根据写入操作的调用栈来识别，这只是尽力而为：由 Obsidian 本身、同步客户端或延迟写入的插件写入的文件，无法识别出插件。这类文件视为不在下方列表中。',
       name: '重命名其他插件创建的附件'
     },
     renameAttachmentsToLowerCase: '将附件重命名为小写',
@@ -799,7 +801,7 @@ export const zh = {
       title: '重置为示例自定义令牌'
     },
     screenshotFilePaths: {
-      description: '仅在「保留非截图的粘贴图片文件名」开启时使用。有些截图工具会把截图以文件形式复制到剪贴板，例如开启了「将图片复制为文件」的 PixPin，或 Windows 的截图工具。位于这些路径上的粘贴图片文件会被当作粘贴的图片；粘贴前不到一分钟写入的任何图片文件也算。\n每行输入一个路径。\n可以使用文件夹路径，也可以使用{{regularExpression}}。\n文件夹路径是你电脑上的完整路径，不是库内路径；在 macOS 和 Linux 上，结尾的斜杠要去掉。正则表达式针对文件的完整路径测试，不区分大小写。\n拖入的图片永远不算粘贴的图片，无论它的路径是什么。',
+      description: '仅在「保留非截图的粘贴图片文件名」开启时使用。有些截图工具会把截图以文件形式复制到剪贴板，例如开启了「将图片复制为文件」的 PixPin，或 Windows 的截图工具。位于这些路径上的粘贴图片文件会被当作粘贴的图片；粘贴前不到一分钟写入的任何图片文件也算。\n每行输入一个路径。\n可以使用文件夹路径，也可以使用{{regularExpression}}。\n文件夹路径是你电脑上的完整路径，不是仓库内的路径；在 macOS 和 Linux 上，结尾的斜杠要去掉。正则表达式针对文件的完整路径测试，不区分大小写。\n拖入的图片永远不算粘贴的图片，无论它的路径是什么。',
       name: '截图文件路径'
     },
     shouldCollectAttachmentsAutomatically: {
@@ -807,7 +809,7 @@ export const zh = {
       name: '自动收集附件'
     },
     shouldCommitBulkOperations: {
-      description: '启用后，如果库位于 git 仓库中，「收集附件」「删除未使用的附件」「将附件移动到合适的位置」和「清理原始附件名称」的每次运行都会单独记为一个提交，因此可以用「撤销批量操作」或 git revert 撤销。运行前未提交的改动会先单独提交一次。仅桌面端可用。',
+      description: '启用后，如果仓库位于 git 仓库中，「收集附件」「删除未使用的附件」「将附件移动到合适的位置」和「清理原始附件名称」的每次运行都会单独记为一个提交，因此可以用「撤销批量操作」或 git revert 撤销。运行前未提交的改动会先单独提交一次。仅桌面端可用。',
       name: '把批量操作提交到 git'
     },
     shouldConvertPastedImagesToJpeg: {
@@ -827,7 +829,7 @@ export const zh = {
       name: '保留非截图的粘贴图片文件名'
     },
     shouldPreserveImageMetadata: {
-      description: '启用后，转换后的图片会把原图的 EXIF、GPS、XMP 和 ICC 配置数据带入 JPEG。仅在原图本身就是 JPEG 时有效，其他格式不会以可复制的方式保存这些数据。\n如果你依赖照片的地理位置（例如在地图上标出它们），请打开它。如果你会分享自己的库，请保持关闭，因为同样的数据还带着相机序列号以及拍摄的时间和地点。\n方向总是会被重置，因为转换时像素已经旋转过了。',
+      description: '启用后，转换后的图片会把原图的 EXIF、GPS、XMP 和 ICC 配置数据带入 JPEG。仅在原图本身就是 JPEG 时有效，其他格式不会以可复制的方式保存这些数据。\n如果你依赖照片的地理位置（例如在地图上标出它们），请打开它。如果你会分享自己的仓库，请保持关闭，因为同样的数据还带着相机序列号以及拍摄的时间和地点。\n方向总是会被重置，因为转换时像素已经旋转过了。',
       name: '保留图片元数据'
     },
     shouldRenameCollectedAttachments: {
@@ -892,7 +894,7 @@ export const zh = {
     disabled: '已禁用',
     emptyList: '（空）',
     enabled: '已启用',
-    explanation: '{{sourcePluginName}} 过去自己收集附件，现在不再这样做。它把当时持有的设置提出来，以便本库保持原来的行为。\n\n每一行都显示本插件当前的值和建议的值。可以修改建议值，也可以把某一行重置为保留当前值。在你按下「确定」之前，什么都不会写入。',
+    explanation: '{{sourcePluginName}} 过去自己收集附件，现在不再这样做。它把当时持有的设置提出来，以便本仓库保持原来的行为。\n\n每一行都显示本插件当前的值和建议的值。可以修改建议值，也可以把某一行重置为保留当前值。在你按下「确定」之前，什么都不会写入。',
     resetTooltip: '重置为当前值，保持此设置不变',
     title: '{{sourcePluginName}} 建议的设置'
   }
