@@ -105,7 +105,7 @@
     "json5": "^2.2.3",
     "nano-staged": "^1.0.2",
     "obsidian": "^1.16.0",
-    "obsidian-integration-testing": "^19.0.0",
+    "obsidian-integration-testing": "^19.3.0",
     "obsidian-test-mocks": "^8.2.0",
     "satori": "^0.67.0",
     "satteri": "^0.11.7",

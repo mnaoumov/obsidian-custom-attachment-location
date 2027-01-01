@@ -79,7 +79,9 @@ describe('inserted attachment link text', () => {
             // share receiver, including its pre-save renaming, fetch and attachment save.
             const uri = URL.createObjectURL(new Blob(['%PDF-1.4'], { type: 'application/pdf' }));
             try {
-              await app.shareReceiver.importFiles([{ name: 'dropped report.pdf', uri }]);
+              // Obsidian 1.16 fetches the `url` its share handler puts beside the `uri`.
+              const sharedFile = { name: 'dropped report.pdf', uri, url: uri };
+              await app.shareReceiver.importFiles([sharedFile]);
               const file = app.vault.getFileByPath(`${folder}/renamed.pdf`);
               if (!file) {
                 throw new Error(`Shared PDF missing; vault files: ${JSON.stringify(app.vault.getFiles().map((entry) => entry.path))}`);
