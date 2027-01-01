@@ -13,7 +13,7 @@ body:
         >
         > A video and a sample vault are optional, but strongly encouraged: they are often the fastest way for the maintainer to reproduce the bug. Incomplete, vague, or poorly described bug reports will be closed.
         >
-        > The bug report and all attachments (screenshots, videos, sample vaults) must be in English. Exception: the bug is directly related to non-English language usage. Non-English bug reports will be closed.
+        > Write the bug report in English, even when the bug concerns another language or a translation. All attachments (screenshots, videos, sample vaults) must be in English too. Exception: examples and attachments that show a problem with non-English text. Non-English bug reports may be closed.
   - type: textarea
     attributes:
       label: Description
