@@ -127,4 +127,8 @@ To hand the folder back to this plugin's pattern, press **Restore this vault's d
 
 Manual equivalent: toggle **Follow Obsidian attachment location** in **Settings -> Community plugins -> `Custom Attachment Location`**, then change **Default location for new attachments** in **Settings -> Files and links**.
 
+## When files land in another folder
+
+Another plugin may be saving them. A plugin that handles the paste or the drop itself, such as `Image Converter`, can choose the folder and the file name instead of this plugin. **When another plugin handles the paste** in [02 Attachment file naming](<./02 Attachment file naming.md>) lists the settings that make the two work together.
+
 See [03 Tokens and patterns](<./03 Tokens and patterns.md>) for the full token list.
