@@ -84,6 +84,24 @@ The drawing keeps showing the image under its new name, whether `Excalidraw`'s *
 
 Related settings you can explore: `renamedAttachmentFileName`, `manuallyRenamedAttachmentFileName`, `shouldRenameAttachmentFiles`, `attachmentRenameMode`, `renameAttachmentsCreatedByOtherPluginsMode`, `otherPluginIdsForAttachmentRename`, `duplicateNameSeparator`, and `collectedAttachmentFileName`. Every key is described in [06 Settings](<./06 Settings.md>). The tokens themselves live in [03 Tokens and patterns](<./03 Tokens and patterns.md>).
 
+## When another plugin handles the paste
+
+Some plugins take over a paste or a drop before Obsidian saves the file. Then that plugin chooses the file name, and it can choose the folder too, so your patterns seem to be ignored.
+
+[`Image Converter`](https://community.obsidian.md/plugins/image-converter) is a common example. It saves the images you paste or drop into a note by itself:
+
+- **The file name** comes from its own **Filename** preset, such as `NoteName-Timestamp`.
+- **The folder** comes from its own **Folder** preset. `Default (Obsidian setting)` follows this plugin's folder pattern since `Image Converter` 1.5.5. Any other folder preset replaces it.
+
+Pick who decides:
+
+- **This plugin names and places the converted images**
+  - here, set **Rename attachments created by other plugins** (`renameAttachmentsCreatedByOtherPluginsMode`) to `Only listed plugins` and add `Image Converter` under **Plugins** (`otherPluginIdsForAttachmentRename`). `Image Converter` still converts the image. Right after it is saved, this plugin gives it your file name and folder, and the link in the note follows. This works with any folder preset.
+- **`Image Converter` names the images**
+  - change its **Filename** preset to the name you want, and keep `Default (Obsidian setting)` as its **Folder** preset to use this plugin's folders.
+- **`Image Converter` leaves pasted and dropped images alone**
+  - turn off **Enable drop/paste** in its settings. Obsidian saves the images again, so this plugin's settings apply, and `Image Converter` does not convert them.
+
 ## Rename a note's attachments where they are
 
 An attachment that kept the name it was pasted or dropped with can be renamed later. Open the note and run `Custom Attachment Location: Rename attachments in current note`, or pick **Rename attachments in file** from the note's file menu. Each attachment the note links gets the name **Manually renamed attachment file name** (`manuallyRenamedAttachmentFileName`) makes for it, and the note's links follow.
