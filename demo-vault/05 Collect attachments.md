@@ -21,6 +21,8 @@ There is also **Move attachment to proper folder**, which relocates a single att
 
 Turn on **Collect attachments automatically** (`shouldCollectAttachmentsAutomatically`) and the plugin collects a note's attachments every time the note changes, as if you had run **Collect attachments in current note** on it. Nothing happens while the link suggester is open, so a half-typed link is never acted on. It moves files without asking, on every save, so it is off by default.
 
+`Consistent Attachments and Links` has the same setting. If you use both plugins, turn it on in only one of them: with a **Collected attachment folder path** of its own here, the two plugins would move the same attachment in and out of that folder.
+
 ## Try it
 
 Every demo on this page works the same way. A set-up button creates a folder of its own under `Materials/05 Collect attachments/`, writes the notes and images the demo needs, sets every setting the demo depends on, and opens the demo's note. The buttons after it each do one step, and each one ends with a notice listing what the demo folder holds now, so you can watch the files move without hunting for them in the File Explorer. Pressing a set-up button again starts its demo over from scratch. The demos change settings that affect the whole vault, so the button at the end of this page puts them all back.

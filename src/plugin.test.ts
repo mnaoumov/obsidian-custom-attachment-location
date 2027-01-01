@@ -511,13 +511,30 @@ describe('Plugin', () => {
       const [conflict] = conflicts;
       expect(conflict?.pluginId).toBe('consistent-attachments-and-links');
       expect(conflict?.pluginName).toBe('Consistent Attachments and Links');
-      // Duplicate palette entries and doubled work are annoying, not vault-corrupting, so both plugins
+      // Duplicate palette entries and a repeated move are annoying, not vault-corrupting, so both plugins
       // keep running.
       expect(conflict?.severity).toBe(PluginConflictSeverity.Warn);
-      // A RANGE closed at that plugin's next major, not a minimum: the release that drops collecting has
-      // not shipped, so every released version still overlaps.
-      expect(conflict?.conflictingVersionRange).toBe('<5.0.0');
       expect(conflict?.reason).toContain('Collect attachments in entire vault');
+      expect(conflict?.reason).toContain('collect attachments automatically');
+    });
+
+    // Asked of the gate rather than of the range: the gate takes a range it cannot parse as a conflict, so a range
+    // that only reads right would warn beside every version.
+    it.each([
+      { isWarned: true, version: '4.1.0' },
+      { isWarned: false, version: '5.0.0' },
+      { isWarned: false, version: '6.0.0' },
+      { isWarned: true, version: '7.0.0' },
+      { isWarned: true, version: '7.5.1' }
+    ])('should answer $isWarned to an overlap warning beside version $version', async ({ isWarned, version }) => {
+      const pluginId = 'consistent-attachments-and-links';
+      app.plugins.manifests[pluginId] = castTo<PluginManifest>({ ...manifest, id: pluginId, version });
+      app.plugins.enabledPlugins.add(pluginId);
+      const plugin = new Plugin(app, manifest);
+      await plugin.onload();
+
+      expect(castTo<PluginGateProbe>(plugin).pluginGateComponent.hasActiveWarningConflicts()).toBe(isWarned);
+      plugin.unload();
     });
 
     // The settings tab takes an ACCESSOR rather than the gate itself: the gate is what loads the feature

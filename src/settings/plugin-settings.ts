@@ -315,8 +315,8 @@ export class PluginSettings {
    * `Collect attachments in current note` had been run on it.
    *
    * Off by default. Collecting moves files, and with this on it happens on every save of a note, without being
-   * asked. It is the setting `Consistent Attachments and Links` offered before it handed collecting over to this
-   * plugin, and it is migrated from there.
+   * asked. `Consistent Attachments and Links` has the same setting, and its versions 5 and 6, which did not
+   * collect, handed it over to this plugin.
    */
   public shouldCollectAttachmentsAutomatically = false;
 
