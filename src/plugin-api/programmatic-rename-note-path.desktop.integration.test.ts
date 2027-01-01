@@ -201,7 +201,7 @@ describe('Programmatic RenameNote resolution (Advanced Note Composer issue #259)
         }
 
         // The narrowing above does not reach into the `resolve` closure below, so pin it to a typed const.
-        const extendedResolver: ExtendedResolver = resolver;
+        const extendedResolver = resolver;
 
         /*
          * These tests share one Obsidian instance with every other integration file, and the settings

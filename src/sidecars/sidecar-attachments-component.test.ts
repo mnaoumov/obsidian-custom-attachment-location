@@ -5,6 +5,7 @@ import type { TFile } from 'obsidian';
 
 import { AttachmentPathContext } from '@mnaoumov/obsidian-lib/attachment-path';
 import { initI18N } from '@mnaoumov/obsidian-lib/i18n/i18n';
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import { App } from 'obsidian-test-mocks/obsidian';
 import {
@@ -22,6 +23,7 @@ import type { AttachmentSaver } from '../attachment-saving/attachment-saver.ts';
 import type { OriginalAttachmentNamesComponent } from '../original-attachment-names/original-attachment-names-component.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 
+import { readImportedAttachmentContent } from '../attachment-saving/imported-attachment-content.ts';
 import { translationsMap } from '../i18n/locales/translations-map.ts';
 import { PluginSettings } from '../settings/plugin-settings.ts';
 import { ActionContext } from '../tokens/token-evaluator-context.ts';
@@ -64,7 +66,7 @@ describe('sidecar attachment operations', () => {
     app.importAttachments = async (attachments): Promise<TFile[]> => {
       const files: TFile[] = [];
       for (const attachment of attachments) {
-        const content = await attachment.data;
+        const content = await readImportedAttachmentContent(attachment);
         if (content) {
           files.push(await saver.saveAttachment({ attachmentFileBaseName: attachment.name, attachmentFileContent: content, attachmentFileExtension: attachment.extension }));
         }
@@ -94,6 +96,53 @@ describe('sidecar attachment operations', () => {
     expect(files.map((file) => file.path).sort()).toEqual(['assets/random-1.html', 'assets/random-1.html.p7s']);
     expect(save).toHaveBeenCalledTimes(2);
     expect(showNotice).not.toHaveBeenCalled();
+  });
+
+  /**
+  An attachment as Obsidian 1.16.3 and later creates it: each read returns a new buffer.
+  */
+  function importedOnDemand(name: string, extension: string, readContent = (): Promise<ArrayBuffer | null> => Promise.resolve(new TextEncoder().encode(`${name} ${extension}`).buffer)): ImportedAttachment {
+    return { data: castTo<ImportedAttachment['data']>(vi.fn(readContent)), extension, name };
+  }
+
+  it.each([false, true])('pairs files core reads on demand, reading each one once (signature first: %s)', async (isReversed) => {
+    const attachments = [importedOnDemand('doc', 'html'), importedOnDemand('doc.html', 'p7s')];
+    const reads = attachments.map((attachment) => attachment.data);
+    const files = await app.importAttachments(isReversed ? attachments.reverse() : attachments, null);
+    expect(files.map((file) => file.path).sort()).toEqual(['assets/random-1.html', 'assets/random-1.html.p7s']);
+    expect(new TextDecoder().decode(await app.vault.adapter.readBinary('assets/random-1.html'))).toBe('doc html');
+    expect(save).toHaveBeenCalledTimes(2);
+    for (const read of reads) {
+      expect(read).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('reports a signature whose base is gone when it is read', async () => {
+    const files = await app.importAttachments([importedOnDemand('doc.html', 'p7s'), importedOnDemand('doc', 'html', () => Promise.resolve(null))], null);
+    expect(files.map((file) => file.path)).toEqual(['assets/doc.html.p7s']);
+    expect(showNotice).toHaveBeenCalledWith(expect.stringContaining('doc.html.p7s'));
+  });
+
+  it('saves a signature under its own name when its base cannot be read', async () => {
+    const base = importedOnDemand('doc', 'html', () => Promise.reject(new Error('EBUSY')));
+    const signature = importedOnDemand('doc.html', 'p7s');
+    await expect(app.importAttachments([signature, base], null)).rejects.toThrow('EBUSY');
+    expect(await app.vault.adapter.exists('assets/doc.html.p7s')).toBe(true);
+    expect(showNotice).toHaveBeenCalledWith(expect.stringContaining('doc.html.p7s'));
+  });
+
+  it('pairs the same attachments again in a later import', async () => {
+    const attachments = [importedOnDemand('doc.html', 'p7s'), importedOnDemand('doc', 'html')];
+    await app.importAttachments(attachments, null);
+    const files = await app.importAttachments(attachments, null);
+    expect(files.map((file) => file.path)).toEqual(['assets/random-3.html.p7s', 'assets/random-3.html']);
+  });
+
+  it('saves an attachment listed twice once', async () => {
+    const attachment = importedOnDemand('doc', 'html');
+    const files = await app.importAttachments([attachment, attachment], null);
+    expect(files[1]).toBe(files[0]);
+    expect(save).toHaveBeenCalledOnce();
   });
 
   it('uses the same stem for subtitles', async () => {

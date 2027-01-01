@@ -65,6 +65,7 @@ export function formatString(value: string, format: StringFormat): string {
       return value.toUpperCase();
     }
     default: {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- The `default` of an exhaustive `switch`: the value can still be anything at run time.
       throw new Error(`Invalid case: ${format.case as string}`);
     }
   }

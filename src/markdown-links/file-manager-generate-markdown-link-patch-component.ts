@@ -109,7 +109,7 @@ export class FileManagerGenerateMarkdownLinkPatchComponent extends MonkeyAroundC
             // Full width equivalents cannot terminate a wiki alias, become a subpath, or open Markdown/HTML.
             alias = linkText?.replaceAll(/[|[\]#^\\<>\r\n]/g, (character) => {
               return character === '\r' || character === '\n' ? ' ' : String.fromCodePoint(ensureNonNullable(character.codePointAt(0)) + FULL_WIDTH_ASCII_OFFSET);
-            }) ?? undefined;
+            });
           }
         }
         let defaultLink = originalMethodBound(file, sourcePath, subpath, alias);

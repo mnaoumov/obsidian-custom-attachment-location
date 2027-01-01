@@ -6,6 +6,7 @@ import {
   it
 } from 'vitest';
 
+import { createImportedAttachmentData } from '../../scripts/helpers/imported-attachment-data.ts';
 import { findPluginSettingsComponent } from '../../scripts/helpers/plugin-settings-component-finder.ts';
 
 /*
@@ -73,7 +74,7 @@ interface PathModuleLike {
 describe('Image metadata is preserved across the JPEG conversion (issue #55)', () => {
   async function roundTrip(shouldPreserveImageMetadata: boolean): Promise<MetadataRoundTripResult> {
     return await evalInObsidian({
-      async callback({ app, findPluginSettingsComponent: findSettingsComponent, shouldPreserveImageMetadata: shouldPreserve }): Promise<MetadataRoundTripResult> {
+      async callback({ app, createImportedAttachmentData: createData, findPluginSettingsComponent: findSettingsComponent, obsidianModule: { requireApiVersion }, shouldPreserveImageMetadata: shouldPreserve }): Promise<MetadataRoundTripResult> {
         interface ConversionSettings {
           // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
           attachmentFolderPath: string;
@@ -303,7 +304,7 @@ describe('Image metadata is preserved across the JPEG conversion (issue #55)', (
           const jpegPathsBefore = new Set(app.vault.getFiles().filter((file) => file.extension === 'jpg').map((file) => file.path));
 
           await clipboardManager.insertFiles([{
-            data: Promise.resolve(sourceBuffer),
+            data: createData(sourceBuffer, requireApiVersion),
             extension: 'jpg',
             filepath: temporaryFilePath,
             name: `${baseName}.jpg`
@@ -370,7 +371,7 @@ describe('Image metadata is preserved across the JPEG conversion (issue #55)', (
           });
         }
       },
-      input: { findPluginSettingsComponent, shouldPreserveImageMetadata },
+      input: { createImportedAttachmentData, findPluginSettingsComponent, shouldPreserveImageMetadata },
       vaultPath: getTemporaryVault().path
     });
   }

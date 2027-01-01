@@ -247,7 +247,7 @@ describe('identical-attachment', () => {
     it('should repoint every note linking to the attachment, then trash it', async () => {
       const note = await getApp().vault.create('note.md', '');
       mockBacklinks(['note.md'], []);
-      const trashFileSpy = vi.spyOn(getApp().fileManager, 'trashFile');
+      const didTrashFileSpy = vi.spyOn(getApp().fileManager, 'trashFile');
 
       await merge();
 
@@ -261,7 +261,7 @@ describe('identical-attachment', () => {
         oldTargetPathOrFile: attachmentFile
       }));
       expect(await referenceConverter(reference('other.png'))).toBeUndefined();
-      expect(trashFileSpy).toHaveBeenCalledExactlyOnceWith(attachmentFile);
+      expect(didTrashFileSpy).toHaveBeenCalledExactlyOnceWith(attachmentFile);
       expect(getApp().vault.getFileByPath(DESTINATION_PATH)).toBe(identicalFile);
     });
 
@@ -319,21 +319,21 @@ describe('identical-attachment', () => {
     it('should keep the attachment when a reference to it survived the rewrite', async () => {
       await getApp().vault.create('note.md', '');
       mockBacklinks(['note.md'], ['note.md']);
-      const trashFileSpy = vi.spyOn(getApp().fileManager, 'trashFile');
+      const didTrashFileSpy = vi.spyOn(getApp().fileManager, 'trashFile');
 
       await merge();
 
-      expect(trashFileSpy).not.toHaveBeenCalled();
+      expect(didTrashFileSpy).not.toHaveBeenCalled();
       expect(console.warn).toHaveBeenCalledWith(`Keeping attachment ${ATTACHMENT_PATH}, identical to ${DESTINATION_PATH}, as it is still referenced by:\n- note.md`);
     });
 
     it('should not count a canvas as a surviving reference, since Obsidian re-indexes a rewritten canvas with a delay', async () => {
       mockBacklinks([], ['board.canvas', 'other.canvas']);
-      const trashFileSpy = vi.spyOn(getApp().fileManager, 'trashFile');
+      const didTrashFileSpy = vi.spyOn(getApp().fileManager, 'trashFile');
 
       await merge(new Set(['board.canvas']));
 
-      expect(trashFileSpy).toHaveBeenCalledExactlyOnceWith(attachmentFile);
+      expect(didTrashFileSpy).toHaveBeenCalledExactlyOnceWith(attachmentFile);
     });
   });
 });

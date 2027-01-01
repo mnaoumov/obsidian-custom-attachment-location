@@ -23,6 +23,7 @@ import {
   ModalBase,
   showModal
 } from '@mnaoumov/obsidian-lib/modals/modal';
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { ButtonComponent } from 'obsidian';
 
 /**
@@ -91,7 +92,9 @@ export async function confirmMinimizable(params: ConfirmMinimizableParams): Prom
     );
 
     minimizableModal.modal.contentEl.addEventListener('click', ($event) => {
-      if ($event.targetNode?.instanceOf(Element) && $event.targetNode.closest('a')) {
+      const target = $event.targetNode;
+      // A text node is an event target too, and has no `closest` to ask.
+      if (target?.nodeType === Node.ELEMENT_NODE && castTo<Element>(target).closest('a')) {
         minimizableModal.minimize();
       }
     });

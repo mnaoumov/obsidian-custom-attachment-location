@@ -40,6 +40,7 @@ import {
 
 import type { PluginSettingsComponentLike } from '../../scripts/helpers/plugin-settings-component-finder.ts';
 
+import { createImportedAttachmentData } from '../../scripts/helpers/imported-attachment-data.ts';
 import { findPluginSettingsComponent } from '../../scripts/helpers/plugin-settings-component-finder.ts';
 import { waitForPluginSettingsLoaded } from '../../scripts/helpers/plugin-settings-loaded-wait.ts';
 
@@ -313,7 +314,7 @@ describe('Show original attachment file name', () => {
     const vaultPath = getTemporaryVault().path;
     let contextId = new ContextId<CopyTestContext>();
     const carried: CarriedState = { priorSettings: null, stamp: '', stamps: [] };
-    const input = { carried, clickActionUntilCopied, findCopyOriginalNameAction, findPluginSettingsComponent, getCopyTestState, isSettings };
+    const input = { carried, clickActionUntilCopied, createImportedAttachmentData, findCopyOriginalNameAction, findPluginSettingsComponent, getCopyTestState, isSettings };
 
     async function runPhase<Result>(
       phase: string,
@@ -365,7 +366,7 @@ describe('Show original attachment file name', () => {
       bodyError = error;
       throw error;
     } finally {
-      await cleanUp().catch((error: unknown) => {
+      await cleanUp().catch((error) => {
         // A cleanup failure must not replace the failure that actually broke the test.
         if (bodyError === undefined) {
           throw error;
@@ -375,7 +376,7 @@ describe('Show original attachment file name', () => {
     }
 
     async function runFlow(): Promise<FlowResult> {
-      const importedName = await runPhase('setup', async ({ app, carried: { stamp }, context, findPluginSettingsComponent: findSettings, isSettings: isTestSettings, lib: { useInMemoryClipboard } }) => {
+      const importedName = await runPhase('setup', async ({ app, carried: { stamp }, context, createImportedAttachmentData: createData, findPluginSettingsComponent: findSettings, isSettings: isTestSettings, lib: { useInMemoryClipboard }, obsidianModule: { requireApiVersion } }) => {
         const settingsComponent = findSettings(app.plugins.getPlugin('obsidian-custom-attachment-location'), isTestSettings);
         if (!settingsComponent) {
           throw new Error('The plugin settings were not found.');
@@ -398,7 +399,7 @@ describe('Show original attachment file name', () => {
         });
         await state.leaf.openFile(state.note);
         const files = await app.importAttachments([{
-          data: Promise.resolve(new TextEncoder().encode('original document').buffer),
+          data: createData(new TextEncoder().encode('original document').buffer, requireApiVersion),
           extension: 'pdf',
           filepath: 'original/source/arrival.pdf',
           name: 'arrival'
@@ -534,7 +535,7 @@ describe('Show original attachment file name', () => {
                       return false;
                     },
                     timeoutInMilliseconds: 8000
-                  }).catch((error: unknown) => {
+                  }).catch((error) => {
                     throw new Error(`The attachment link stayed covered; its center belongs to ${coveringHtml}`, { cause: error });
                   });
                   await clickElement({ button: 'right', element: link });

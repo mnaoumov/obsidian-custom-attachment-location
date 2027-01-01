@@ -142,8 +142,8 @@ describe('A .excalidraw.md is never swept as a note, and is still collected from
         }
         // A narrowed `const` does not stay narrowed inside a function declaration below it.
         const holder: HandedOverSettingsHolder = foundHolder;
-        const collect: AvailabilityCheckableCommand = collectCommand;
-        const deleteUnused: AvailabilityCheckableCommand = deleteUnusedCommand;
+        const collect = collectCommand;
+        const deleteUnused = deleteUnusedCommand;
         const priorApiRef = holder.apiRef;
 
         async function runPhase(shouldTreatDrawingAsAttachment: boolean, label: string): Promise<PhaseResult> {

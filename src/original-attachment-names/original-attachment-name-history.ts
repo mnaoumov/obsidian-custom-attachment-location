@@ -148,7 +148,7 @@ export function isRetiredSourcePathOperation(value: unknown): boolean {
 
 function checkOptionalFields(record: Partial<Record<keyof OriginalAttachmentNameOperation, unknown>>): boolean {
   return (record.isFolder === undefined || typeof record.isFolder === 'boolean')
-    && (record.observed === undefined || (Array.isArray(record.observed) && record.observed.every((id: unknown) => typeof id === 'string')));
+    && (record.observed === undefined || (Array.isArray(record.observed) && record.observed.every((id) => typeof id === 'string')));
 }
 
 function isOperation(value: unknown): value is OriginalAttachmentNameOperation {
