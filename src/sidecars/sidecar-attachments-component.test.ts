@@ -123,6 +123,14 @@ describe('sidecar attachment operations', () => {
     expect(showNotice).toHaveBeenCalledWith(expect.stringContaining('doc.html.p7s'));
   });
 
+  it('saves a signature under its own name when its base cannot be read', async () => {
+    const base = importedOnDemand('doc', 'html', () => Promise.reject(new Error('EBUSY')));
+    const signature = importedOnDemand('doc.html', 'p7s');
+    await expect(app.importAttachments([signature, base], null)).rejects.toThrow('EBUSY');
+    expect(await app.vault.adapter.exists('assets/doc.html.p7s')).toBe(true);
+    expect(showNotice).toHaveBeenCalledWith(expect.stringContaining('doc.html.p7s'));
+  });
+
   it('pairs the same attachments again in a later import', async () => {
     const attachments = [importedOnDemand('doc.html', 'p7s'), importedOnDemand('doc', 'html')];
     await app.importAttachments(attachments, null);

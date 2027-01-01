@@ -133,7 +133,7 @@ describe('confirmMinimizable', () => {
     contentEl?.querySelector('span')?.click();
     contentEl?.dispatchEvent(new Event('click'));
     // A text node is an event target too, and has no `closest` to ask.
-    contentEl?.querySelector('p')?.firstChild?.dispatchEvent(new Event('click', { bubbles: true }));
+    contentEl?.querySelector('p')?.firstChild?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(minimizeSpy).not.toHaveBeenCalled();
     pressButton('Keep');

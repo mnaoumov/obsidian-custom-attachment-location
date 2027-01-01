@@ -7,6 +7,7 @@ import { configureCommunityPlugin } from '@mnaoumov/obsidian-lib/community-plugi
 import { findPluginApi } from '@mnaoumov/obsidian-lib/plugin/plugin-api';
 import {
   Notice,
+  requireApiVersion,
   TFolder
 } from 'obsidian';
 
@@ -129,6 +130,8 @@ interface DemoSettingsPatch {
   readonly shouldSkipCollectingAttachmentsReferencedByRawPath?: boolean;
   readonly sidecarExtensions?: string[];
 }
+
+type ImportedAttachmentData = Parameters<App['importAttachments']>[0][number]['data'];
 
 interface LinkDisplayTextDemoReport {
   /**
@@ -547,8 +550,8 @@ export async function saveSidecarDemo(app: App): Promise<string[]> {
   });
   await openFile(app, notePath);
   const files = await app.importAttachments([
-    { data: Promise.resolve(new TextEncoder().encode('Demonstration companion, not a real signature.').buffer), extension: 'p7s', name: 'document.html' },
-    { data: Promise.resolve(new TextEncoder().encode('<html>Demonstration document</html>').buffer), extension: 'html', name: 'document' }
+    { data: createAttachmentData('Demonstration companion, not a real signature.'), extension: 'p7s', name: 'document.html' },
+    { data: createAttachmentData('<html>Demonstration document</html>'), extension: 'html', name: 'document' }
   ], null);
   await app.vault.modify(getFile(app, notePath), files.map((file) => app.fileManager.generateMarkdownLink(file, notePath)).join('\n'));
   await openFile(app, notePath);
@@ -598,6 +601,27 @@ export async function setUpNavigationDemo(app: App): Promise<string> {
 async function applyCustomTokens(app: App, customTokensString: string): Promise<void> {
   // eslint-disable-next-line unicorn/name-replacements -- `customTokensStr` is the plugin's persisted `data.json` settings key.
   await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { customTokensStr: customTokensString } });
+}
+
+/**
+ * Builds the `data` Obsidian's own import expects.
+ *
+ * From Obsidian 1.16.3 on it is a function that reads the file when Obsidian saves it. Before that it is a promise.
+ *
+ * @param text - The content of the file.
+ * @returns The `data`.
+ */
+function createAttachmentData(text: string): ImportedAttachmentData {
+  const content = new TextEncoder().encode(text).buffer;
+  if (!requireApiVersion('1.16.3')) {
+    return Promise.resolve(content);
+  }
+  const readContentUnknown: unknown = readContent;
+  return readContentUnknown as ImportedAttachmentData;
+
+  function readContent(): Promise<ArrayBuffer> {
+    return Promise.resolve(content.slice(0));
+  }
 }
 
 function decodeBase64(base64: string): ArrayBuffer {

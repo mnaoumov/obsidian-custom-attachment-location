@@ -342,10 +342,16 @@ export class SidecarAttachmentsComponent extends MonkeyAroundComponent {
   /**
   Saves a base before core reaches it, because its sidecar came first. Core is given the same content when it does, so
   it finds the base already saved.
-  @returns The saved base, or `null` when its file is gone.
+  @returns The saved base, or `null` when its file is gone or cannot be read.
   */
   private async saveEarly(entry: ImportEntry): Promise<null | TFile> {
-    const content = await readImportedAttachmentContent(entry.attachment);
+    let content: ArrayBuffer | null;
+    try {
+      content = await readImportedAttachmentContent(entry.attachment);
+    } catch {
+      // Core reads the base itself and reports the failure. The sidecar can be read, so it is not lost with its base.
+      return null;
+    }
     if (!content) {
       return null;
     }

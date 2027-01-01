@@ -92,8 +92,9 @@ export async function confirmMinimizable(params: ConfirmMinimizableParams): Prom
     );
 
     minimizableModal.modal.contentEl.addEventListener('click', ($event) => {
-      // The target of a click is always an element, never a text node.
-      if (castTo<Element | null>($event.targetNode)?.closest('a')) {
+      const target = $event.targetNode;
+      // A text node is an event target too, and has no `closest` to ask.
+      if (target?.nodeType === Node.ELEMENT_NODE && castTo<Element>(target).closest('a')) {
         minimizableModal.minimize();
       }
     });
