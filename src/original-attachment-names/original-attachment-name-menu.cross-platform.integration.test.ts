@@ -365,7 +365,7 @@ describe('Show original attachment file name', () => {
       bodyError = error;
       throw error;
     } finally {
-      await cleanUp().catch((error: unknown) => {
+      await cleanUp().catch((error) => {
         // A cleanup failure must not replace the failure that actually broke the test.
         if (bodyError === undefined) {
           throw error;
@@ -534,7 +534,7 @@ describe('Show original attachment file name', () => {
                       return false;
                     },
                     timeoutInMilliseconds: 8000
-                  }).catch((error: unknown) => {
+                  }).catch((error) => {
                     throw new Error(`The attachment link stayed covered; its center belongs to ${coveringHtml}`, { cause: error });
                   });
                   await clickElement({ button: 'right', element: link });

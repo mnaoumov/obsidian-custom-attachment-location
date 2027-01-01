@@ -1,5 +1,3 @@
-import type { Linter } from 'eslint';
-
 import { defineEslintConfigs } from '@mnaoumov/obsidian-dev-toolkit/linters/eslint-config';
 import { ObsidianPluginRepoPaths } from '@mnaoumov/obsidian-dev-toolkit/obsidian-plugin-repo-paths';
 import {
@@ -7,7 +5,7 @@ import {
   globalIgnores
 } from 'eslint/config';
 
-export const configs: Linter.Config[] = defineEslintConfigs({
+export const configs = defineEslintConfigs({
   customConfigs() {
     return defineConfig([
       // A verbatim copy of the provider's hand-written `api.d.ts`, refreshed from its repository rather than edited,

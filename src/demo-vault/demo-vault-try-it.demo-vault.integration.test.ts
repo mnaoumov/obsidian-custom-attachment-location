@@ -115,7 +115,7 @@ async function callDemoSetup(call: DemoCall): Promise<CallResult> {
         if (typeof helper !== 'function') {
           return { error: `demoSetup.ts exports no ${functionName}`, notices: [], value: null };
         }
-        const value: unknown = await (helper as (...callArguments: unknown[]) => Promise<unknown>)(app, ...helperArguments);
+        const value = await (helper as (...callArguments: unknown[]) => Promise<unknown>)(app, ...helperArguments);
         const notices = [...document.querySelectorAll('.notice')]
           .filter((notice) => !noticesBefore.has(notice))
           .map((notice) => notice.textContent);

@@ -682,7 +682,7 @@ export class PluginSettingsComponent extends PluginSettingsComponentBase<PluginS
       this.customTokensValidatorImpl(customTokensString);
     }
 
-    return this.lastCustomTokenValidatorResult ?? undefined;
+    return this.lastCustomTokenValidatorResult;
   }
 
   private customTokensValidatorImpl(customTokensString: string): void {

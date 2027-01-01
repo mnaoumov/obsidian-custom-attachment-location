@@ -313,7 +313,7 @@ export async function collectPrioritiesTie(app: App): Promise<TieDemoReport> {
   await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { collectAttachmentUsedByMultipleNotesMode: 'Prompt' } });
 
   // Not awaited: the collect waits for the dialog, which is yours to answer.
-  getApi().collectAttachments({ pathsOrFiles: [`${demo.folderPath}/${demo.notePath}`] }).catch((error: unknown) => {
+  getApi().collectAttachments({ pathsOrFiles: [`${demo.folderPath}/${demo.notePath}`] }).catch((error) => {
     console.error(error);
   });
 

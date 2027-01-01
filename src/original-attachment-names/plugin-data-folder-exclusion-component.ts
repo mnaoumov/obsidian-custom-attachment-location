@@ -151,7 +151,7 @@ export class PluginDataFolderExclusionComponent extends LayoutReadyComponent {
   }
 
   private readManagedFilters(): string[] {
-    const value: unknown = this.app.loadLocalStorage(MANAGED_IGNORE_FILTERS_LOCAL_STORAGE_KEY);
+    const value = this.app.loadLocalStorage(MANAGED_IGNORE_FILTERS_LOCAL_STORAGE_KEY);
     return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
   }
 

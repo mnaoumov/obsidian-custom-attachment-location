@@ -281,9 +281,10 @@ export class CustomAttachmentLocationComponent extends LayoutReadyComponent {
   }
 
   private handleInputFileChange($event: Event): void {
-    // A `change` event is no `UIEvent`, so it has no `targetNode`; its target is always the input node that changed.
-    const target = castTo<Node | null>($event.target);
-    if (!target?.instanceOf(HTMLInputElement) || target.type !== 'file') {
+    // A `change` event is no `UIEvent`, so it has no `targetNode`; its target is the control that changed.
+    // Only a file input has the type `file`, so that check also rules out a `select` and a `textarea`.
+    const target = castTo<HTMLInputElement | null>($event.target);
+    if (target?.type !== 'file') {
       return;
     }
 

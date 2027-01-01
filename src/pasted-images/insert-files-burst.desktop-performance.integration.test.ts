@@ -164,6 +164,7 @@ describe('Inserting a batch of attachments', () => {
             if (hasOwnMethod) {
               record[methodName] = ownValue;
             } else {
+              // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- `Object.hasOwn` narrows `record` to `never` in its false branch.
               Reflect.deleteProperty(record, methodName);
             }
           });

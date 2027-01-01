@@ -66,7 +66,7 @@ describe('sidecar attachment groups', () => {
               if (!(leaf.view instanceof MarkdownView)) {
                 return false;
               }
-              const prototype: unknown = Object.getPrototypeOf(leaf.view.editMode.clipboardManager.insertFiles);
+              const prototype = Object.getPrototypeOf(leaf.view.editMode.clipboardManager.insertFiles);
               return typeof prototype === 'function' && prototype !== Function.prototype;
             },
             timeoutInMilliseconds: 5000

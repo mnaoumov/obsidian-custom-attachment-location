@@ -78,6 +78,7 @@ export class TokenValidator {
         break;
       }
       default: {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- The `default` of an exhaustive `switch`: the value can still be anything at run time.
         throw new Error(`Invalid token validation mode: ${params.tokenValidationMode as string}`);
       }
     }
