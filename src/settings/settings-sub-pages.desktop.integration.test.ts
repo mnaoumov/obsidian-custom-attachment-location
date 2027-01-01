@@ -86,7 +86,8 @@ const EXPECTED_PALETTE_SWITCH_ROW_NAMES = [
 // The `Updates` group `obsidian-lib` appends last, for its changelog notice.
 const EXPECTED_UPDATES_ROW_NAMES = [
   'Updates',
-  'Show changelog on'
+  'Show changelog on',
+  'Changelog'
 ];
 
 const EXPECTED_IMAGES_PAGE_ROW_NAMES = [

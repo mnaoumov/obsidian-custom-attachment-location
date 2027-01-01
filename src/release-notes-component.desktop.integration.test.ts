@@ -35,7 +35,8 @@ describe('Release notes', () => {
         const originalData = await adapter.read(dataPath);
 
         function findWhatsNewButton(): HTMLButtonElement | null {
-          const noticeEl = [...activeDocument.querySelectorAll<HTMLElement>('.notice')].find((element) => element.textContent.includes(`${pluginName} updated to`));
+          // The notice the previous case clicked keeps its button while it fades out, and would open that case's notes.
+          const noticeEl = [...activeDocument.querySelectorAll<HTMLElement>('.notice:not(.is-closing)')].find((element) => element.textContent.includes(`${pluginName} updated to`));
           return [...(noticeEl?.querySelectorAll('button') ?? [])].find((buttonEl) => buttonEl.textContent === 'What\'s new') ?? null;
         }
 
