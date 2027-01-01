@@ -13,7 +13,7 @@ body:
         >
         > Incomplete, vague, or poorly described requests will be closed.
         >
-        > The feature request and all attachments (screenshots, videos, sample vaults) must be in English. Exception: the request is directly related to non-English language usage. Non-English feature requests will be closed.
+        > Write the feature request in English, even when the request concerns another language or a translation. All attachments (screenshots, videos, sample vaults) must be in English too. Exception: examples and attachments that show a problem with non-English text. Non-English feature requests may be closed.
   - type: textarea
     attributes:
       label: Description
