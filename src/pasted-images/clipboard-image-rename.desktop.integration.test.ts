@@ -6,6 +6,7 @@ import {
   it
 } from 'vitest';
 
+import { createImportedAttachmentData } from '../../scripts/helpers/imported-attachment-data.ts';
 import { findPluginSettingsComponent } from '../../scripts/helpers/plugin-settings-component-finder.ts';
 
 /*
@@ -62,7 +63,7 @@ interface PathModuleLike {
 describe('Clipboard-inserted image is renamed in "Only pasted images" mode (issue #31)', () => {
   it('renames a non-"Pasted image"-named clipboard image via the generated pattern', async () => {
     const result = await evalInObsidian({
-      async callback({ app, findPluginSettingsComponent: findSettingsComponent }): Promise<ClipboardRenameResult> {
+      async callback({ app, createImportedAttachmentData: createData, findPluginSettingsComponent: findSettingsComponent, obsidianModule: { requireApiVersion } }): Promise<ClipboardRenameResult> {
         interface RenameSettings {
           // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
           attachmentFolderPath: string;
@@ -124,7 +125,7 @@ describe('Clipboard-inserted image is renamed in "Only pasted images" mode (issu
           await fsPromises.writeFile(temporaryFilePath, new Uint8Array(8));
 
           const importedAttachment = {
-            data: Promise.resolve(new ArrayBuffer(8)),
+            data: createData(new ArrayBuffer(8), requireApiVersion),
             extension: 'png',
             filepath: temporaryFilePath,
             name: `${originalBaseName}.png`
@@ -161,7 +162,7 @@ describe('Clipboard-inserted image is renamed in "Only pasted images" mode (issu
           });
         }
       },
-      input: { findPluginSettingsComponent },
+      input: { createImportedAttachmentData, findPluginSettingsComponent },
       vaultPath: getTemporaryVault().path
     });
 

@@ -8,6 +8,7 @@ import {
 
 import type { OriginalAttachmentNamesComponent } from './original-attachment-names-component.ts';
 
+import { createImportedAttachmentData } from '../../scripts/helpers/imported-attachment-data.ts';
 import { findPluginSettingsComponent } from '../../scripts/helpers/plugin-settings-component-finder.ts';
 import { waitForPluginSettingsLoaded } from '../../scripts/helpers/plugin-settings-loaded-wait.ts';
 
@@ -15,7 +16,7 @@ describe('Shared original attachment names', () => {
   it('keeps an imported arrival name after a vault rename and plugin reload, using synchronized JSON records', async () => {
     await waitForPluginSettingsLoaded();
     const result = await evalInObsidian({
-      async callback({ app, findPluginSettingsComponent: findSettings, lib: { pressKey, waitUntil }, renameMode }) {
+      async callback({ app, createImportedAttachmentData: createData, findPluginSettingsComponent: findSettings, lib: { pressKey, waitUntil }, obsidianModule: { requireApiVersion }, renameMode }) {
         type Settings = Record<'attachmentFolderPath' | 'attachmentRenameMode' | 'generatedAttachmentFileName', string>;
         function isSettings(value: unknown): value is Settings {
           return typeof value === 'object' && value !== null && 'generatedAttachmentFileName' in value;
@@ -73,7 +74,7 @@ describe('Shared original attachment names', () => {
           });
           await app.workspace.getLeaf(false).openFile(note);
           const files = await app.importAttachments([{
-            data: Promise.resolve(new TextEncoder().encode('original document').buffer),
+            data: createData(new TextEncoder().encode('original document').buffer, requireApiVersion),
             extension: 'pdf',
             filepath: `/Downloads/${arrivalName}`,
             name: `arrival-${stamp}`
@@ -129,7 +130,7 @@ describe('Shared original attachment names', () => {
           await storage().setSyncEnabled(wasSyncEnabled);
         }
       },
-      input: { findPluginSettingsComponent, renameMode: 'All' },
+      input: { createImportedAttachmentData, findPluginSettingsComponent, renameMode: 'All' },
       vaultPath: getTemporaryVault().path
     });
     expect(result.importedPath).not.toBe(result.arrivalName);

@@ -19,6 +19,7 @@ import {
   it
 } from 'vitest';
 
+import { createImportedAttachmentData } from '../../scripts/helpers/imported-attachment-data.ts';
 import { findPluginSettingsComponent } from '../../scripts/helpers/plugin-settings-component-finder.ts';
 import { waitForPluginSettingsLoaded } from '../../scripts/helpers/plugin-settings-loaded-wait.ts';
 
@@ -47,7 +48,7 @@ describe('Copy original file name command', () => {
   it('copies the original name of the linked attachment under the cursor and of the open attachment, and is not offered on plain text', async () => {
     await waitForPluginSettingsLoaded();
     const result = await evalInObsidian({
-      callback: async ({ app, findPluginSettingsComponent: findSettings, isSettings: isTestSettings, lib: { useInMemoryClipboard, waitUntil }, obsidianModule: { MarkdownView } }) => {
+      callback: async ({ app, createImportedAttachmentData: createData, findPluginSettingsComponent: findSettings, isSettings: isTestSettings, lib: { useInMemoryClipboard, waitUntil }, obsidianModule: { MarkdownView, requireApiVersion } }) => {
         const commandId = 'obsidian-custom-attachment-location:copy-original-file-name';
         // `executeCommandById` reports only that the command exists, so availability is asked the way the command
         // palette and the hotkey manager ask it: through the command's own check.
@@ -73,7 +74,7 @@ describe('Copy original file name command', () => {
           const leaf = app.workspace.getLeaf(true);
           await leaf.openFile(note);
           const files = await app.importAttachments([{
-            data: Promise.resolve(new TextEncoder().encode('original document').buffer),
+            data: createData(new TextEncoder().encode('original document').buffer, requireApiVersion),
             extension: 'pdf',
             filepath: 'original/source/arrival.pdf',
             name: 'arrival'
@@ -122,7 +123,7 @@ describe('Copy original file name command', () => {
           }
         }
       },
-      input: { findPluginSettingsComponent, isSettings },
+      input: { createImportedAttachmentData, findPluginSettingsComponent, isSettings },
       vaultPath: getTemporaryVault().path
     });
 

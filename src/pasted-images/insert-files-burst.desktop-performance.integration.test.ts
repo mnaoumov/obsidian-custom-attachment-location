@@ -10,6 +10,7 @@ import {
 } from 'vitest';
 
 import { PERFORMANCE_VAULT_TOTAL_FILE_COUNT } from '../../scripts/helpers/generate-performance-vault.ts';
+import { createImportedAttachmentData } from '../../scripts/helpers/imported-attachment-data.ts';
 
 /*
  * A multi-file paste or drop goes through core's `ClipboardManager.insertFiles`, which saves the files one after
@@ -133,7 +134,7 @@ describe('Inserting a batch of attachments', () => {
     });
 
     const result = await evalInObsidian({
-      async callback({ app, BATCH_SIZE: batchSize }): Promise<InsertFilesBurstResult> {
+      async callback({ app, BATCH_SIZE: batchSize, createImportedAttachmentData: createData, obsidianModule: { requireApiVersion } }): Promise<InsertFilesBurstResult> {
         type AnyMethod = (this: unknown, ...callArguments: unknown[]) => unknown;
         const phaseMs: Record<string, number> = {};
         const phaseCalls: Record<string, number> = {};
@@ -209,7 +210,7 @@ describe('Inserting a batch of attachments', () => {
             const bytes = new Uint8Array(4096).fill(index);
             await fsPromises.writeFile(filePath, bytes);
             importedAttachments.push({
-              data: Promise.resolve(bytes.buffer),
+              data: createData(bytes.buffer, requireApiVersion),
               extension: 'pdf',
               filepath: filePath,
               name
@@ -261,7 +262,7 @@ describe('Inserting a batch of attachments', () => {
           await fsPromises.rm(sourceFolder, { force: true, recursive: true });
         }
       },
-      input: { BATCH_SIZE },
+      input: { BATCH_SIZE, createImportedAttachmentData },
       vaultPath
     });
 

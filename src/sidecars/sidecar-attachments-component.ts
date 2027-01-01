@@ -20,6 +20,10 @@ import type { AttachmentSaver } from '../attachment-saving/attachment-saver.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 import type { SidecarBase } from './sidecar-matcher.ts';
 
+import {
+  readImportedAttachmentContent,
+  wrapContentRead
+} from '../attachment-saving/imported-attachment-content.ts';
 import { selfWriteRegistry } from '../externally-created-attachments/self-write-registry.ts';
 import {
   ActionContext,
@@ -42,10 +46,17 @@ interface ExistingSidecarBase {
   readonly pairing: SidecarBase;
 }
 
+interface ImportBatch {
+  /**
+   * The contents of the bases saved before core reached them, each until core takes it.
+   */
+  readonly earlyContents: Map<ImportEntry, ArrayBuffer>;
+  readonly entries: Set<ImportEntry>;
+}
+
 interface ImportEntry {
   readonly attachment: ImportedAttachment;
-  readonly batch: ImportEntry[];
-  readonly content: ArrayBuffer;
+  readonly batch: ImportBatch;
   readonly name: string;
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
   saved?: Promise<TFile>;
@@ -63,6 +74,10 @@ interface SidecarAttachmentsComponentConstructorParams {
 Keeps companions with their base across imports and awaited file moves.
 */
 export class SidecarAttachmentsComponent extends MonkeyAroundComponent {
+  /**
+   * The imports in progress. A wrapped read outlives its import, so it checks here that its batch still counts.
+   */
+  private readonly activeBatches = new Set<ImportBatch>();
   private readonly app: App;
   private readonly attachmentPathManager: AttachmentPathManager;
   private readonly attachmentSaver: AttachmentSaver;
@@ -101,13 +116,13 @@ export class SidecarAttachmentsComponent extends MonkeyAroundComponent {
       $object: attachmentSaver,
       methodName: 'saveAttachment',
       patchHandler: ({ originalArguments: [saveParams], originalMethodBound }) => {
-        const entry = this.entries.get(saveParams.attachmentFileContent);
+        const entry = this.getActiveEntry(saveParams.attachmentFileContent);
         if (entry?.saved) {
           return entry.saved;
         }
         const save = async (): Promise<TFile> => {
           const name = makeFileName({ fileBaseName: saveParams.attachmentFileBaseName, fileExtension: saveParams.attachmentFileExtension });
-          const siblings = entry?.batch.filter((candidate) => dirname(candidate.attachment.filepath ?? '') === dirname(entry.attachment.filepath ?? '')) ?? [];
+          const siblings = [...(entry?.batch.entries ?? [])].filter((candidate) => dirname(candidate.attachment.filepath ?? '') === dirname(entry?.attachment.filepath ?? ''));
           if (!this.isSidecar(name)) {
             const shouldPreserveContent = siblings.some((candidate) => this.findBase(candidate.name, siblings.map((sibling) => sibling.name))?.baseName === name);
             return await originalMethodBound({ ...saveParams, shouldPreserveContent });
@@ -118,11 +133,7 @@ export class SidecarAttachmentsComponent extends MonkeyAroundComponent {
           let base: TFile | undefined = existing?.base;
           if (pairing) {
             const baseEntry = ensureNonNullable(siblings.find((candidate) => candidate.name === pairing.baseName));
-            base = await attachmentSaver.saveAttachment({
-              attachmentFileBaseName: baseEntry.attachment.name,
-              attachmentFileContent: baseEntry.content,
-              attachmentFileExtension: baseEntry.attachment.extension
-            });
+            base = await (baseEntry.saved ?? this.saveEarly(baseEntry)) ?? undefined;
           }
           if (!base || !resolvedPairing) {
             this.reportUnpaired(name);
@@ -237,27 +248,31 @@ export class SidecarAttachmentsComponent extends MonkeyAroundComponent {
   @typeParam T - The import sink's result.
   */
   public async runImportBatch<T>(attachments: readonly ImportedAttachment[], run: () => Promise<T>): Promise<T> {
-    const batch: ImportEntry[] = [];
+    const batch: ImportBatch = { earlyContents: new Map(), entries: new Set() };
+    this.activeBatches.add(batch);
     try {
-      for (const attachment of attachments) {
-        const content = await attachment.data;
-        if (!content || this.entries.has(content)) {
-          continue;
-        }
+      for (const attachment of new Set(attachments)) {
         const entry: ImportEntry = {
           attachment,
           batch,
-          content,
           name: makeFileName({ fileBaseName: attachment.name, fileExtension: attachment.extension })
         };
-        batch.push(entry);
-        this.entries.set(content, entry);
+        batch.entries.add(entry);
+        await wrapContentRead(attachment, async (readContent) => {
+          const content = batch.earlyContents.get(entry) ?? await readContent();
+          batch.earlyContents.delete(entry);
+          if (!content) {
+            batch.entries.delete(entry);
+          } else if (this.activeBatches.has(batch) && !this.getActiveEntry(content)) {
+            this.entries.set(content, entry);
+          }
+          return content;
+        });
       }
       return await run();
     } finally {
-      for (const entry of batch) {
-        this.entries.delete(entry.content);
-      }
+      this.activeBatches.delete(batch);
+      batch.earlyContents.clear();
     }
   }
 
@@ -293,6 +308,11 @@ export class SidecarAttachmentsComponent extends MonkeyAroundComponent {
     return { base: candidate.base, pairing };
   }
 
+  private getActiveEntry(content: ArrayBuffer): ImportEntry | null {
+    const entry = this.entries.get(content);
+    return entry && this.activeBatches.has(entry.batch) ? entry : null;
+  }
+
   private getCompanionMoves(file: TFile, newPath: string): CompanionMove[] {
     const siblings = file.parent?.children.filter((child): child is TFile => child instanceof ObsidianFile) ?? [];
     const names = siblings.map((candidate) => candidate.name);
@@ -317,5 +337,23 @@ export class SidecarAttachmentsComponent extends MonkeyAroundComponent {
       }
     }
     return moves.slice(1);
+  }
+
+  /**
+  Saves a base before core reaches it, because its sidecar came first. Core is given the same content when it does, so
+  it finds the base already saved.
+  @returns The saved base, or `null` when its file is gone.
+  */
+  private async saveEarly(entry: ImportEntry): Promise<null | TFile> {
+    const content = await readImportedAttachmentContent(entry.attachment);
+    if (!content) {
+      return null;
+    }
+    entry.batch.earlyContents.set(entry, content);
+    return await this.attachmentSaver.saveAttachment({
+      attachmentFileBaseName: entry.attachment.name,
+      attachmentFileContent: content,
+      attachmentFileExtension: entry.attachment.extension
+    });
   }
 }

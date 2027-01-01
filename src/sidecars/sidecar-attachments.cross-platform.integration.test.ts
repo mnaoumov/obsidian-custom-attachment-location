@@ -7,6 +7,7 @@ import {
   it
 } from 'vitest';
 
+import { createImportedAttachmentData } from '../../scripts/helpers/imported-attachment-data.ts';
 import { findPluginSettingsComponent } from '../../scripts/helpers/plugin-settings-component-finder.ts';
 import { waitForPluginSettingsLoaded } from '../../scripts/helpers/plugin-settings-loaded-wait.ts';
 
@@ -14,7 +15,7 @@ describe('sidecar attachment groups', () => {
   it('imports one random base name, carries its signature on rename, and preserves an orphan', async () => {
     await waitForPluginSettingsLoaded();
     const result = await evalInObsidian({
-      async callback({ app, findPluginSettingsComponent: findSettings, lib: { waitUntil }, obsidianModule: { MarkdownView, Platform } }) {
+      async callback({ app, createImportedAttachmentData: createData, findPluginSettingsComponent: findSettings, lib: { waitUntil }, obsidianModule: { MarkdownView, Platform, requireApiVersion } }) {
         interface Settings {
           // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- This member is reassigned by settings editors or mutable test fixtures.
           attachmentFolderPath: string;
@@ -86,8 +87,8 @@ describe('sidecar attachment groups', () => {
           } else {
             // Android has no OS file-drag source in this harness; use the same batch import sink.
             const files = await app.importAttachments([
-              { data: Promise.resolve(new TextEncoder().encode(signature).buffer), extension: 'p7s', name: 'УХВАЛА.html' },
-              { data: Promise.resolve(new TextEncoder().encode(html).buffer), extension: 'html', name: 'УХВАЛА' }
+              { data: createData(new TextEncoder().encode(signature).buffer, requireApiVersion), extension: 'p7s', name: 'УХВАЛА.html' },
+              { data: createData(new TextEncoder().encode(html).buffer, requireApiVersion), extension: 'html', name: 'УХВАЛА' }
             ], null);
             await app.vault.modify(note, files.map((file) => app.fileManager.generateMarkdownLink(file, note.path)).join('\n'));
           }
@@ -120,7 +121,7 @@ describe('sidecar attachment groups', () => {
           });
         }
       },
-      input: { findPluginSettingsComponent },
+      input: { createImportedAttachmentData, findPluginSettingsComponent },
       vaultPath: getTemporaryVault().path
     });
     expect(result.importedBaseName).not.toBe('УХВАЛА.html');

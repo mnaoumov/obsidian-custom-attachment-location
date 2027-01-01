@@ -1,6 +1,7 @@
 import type { ImportedAttachment } from '@obsidian-typings/obsidian-public-latest';
 import type { FileStats } from 'obsidian';
 
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
   beforeEach,
@@ -12,6 +13,7 @@ import {
 
 import type { ArrayBufferMap } from '../attachment-saving/array-buffer-map.ts';
 
+import { readImportedAttachmentContent } from '../attachment-saving/imported-attachment-content.ts';
 import { NewAttachmentOperation } from '../attachment-saving/new-attachment-operation.ts';
 import { InsertGesture } from './insert-gesture-tracker-component.ts';
 import { PastedImageMarker } from './pasted-image-marker.ts';
@@ -121,6 +123,38 @@ describe('PastedImageMarker', () => {
     await marker.record([createAttachment('C:/Unreadable.png', null)], InsertGesture.Paste);
     expect(trySetByPathMock).not.toHaveBeenCalled();
     expect(markAsPastedImageMock).not.toHaveBeenCalled();
+  });
+
+  it('should record the very content core reads, when core reads the file on demand', async () => {
+    const readContent = vi.fn(() => Promise.resolve(new ArrayBuffer(1)));
+    const attachment = { ...createAttachment(undefined, null), data: castTo<ImportedAttachment['data']>(readContent) };
+
+    await marker.record([attachment], InsertGesture.Paste);
+    expect(readContent).not.toHaveBeenCalled();
+
+    const content = await readImportedAttachmentContent(attachment);
+    expect(readContent).toHaveBeenCalledOnce();
+    expect(markAsPastedImageMock.mock.calls[0]?.[0]).toBe(content);
+  });
+
+  it('should record nothing when a read on demand finds no content', async () => {
+    const attachment = { ...createAttachment('C:/Gone.png', null), data: castTo<ImportedAttachment['data']>(() => Promise.resolve(null)) };
+    await marker.record([attachment], InsertGesture.Paste);
+    expect(await readImportedAttachmentContent(attachment)).toBeNull();
+    expect(trySetByPathMock).not.toHaveBeenCalled();
+  });
+
+  it('should judge the age of a file at the paste, not when core reads it', async () => {
+    vi.useFakeTimers({ now: 30_000 });
+    try {
+      const attachment = { ...createAttachment('C:/Pictures/old.png', null), data: castTo<ImportedAttachment['data']>(() => Promise.resolve(new ArrayBuffer(1))) };
+      await marker.record([attachment], InsertGesture.Paste);
+      vi.setSystemTime(120_000);
+      await readImportedAttachmentContent(attachment);
+      expect(markAsPastedImageMock).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('should skip a folder, whose data is null', async () => {
