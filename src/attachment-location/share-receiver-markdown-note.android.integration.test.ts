@@ -48,14 +48,15 @@ describe('a Markdown note shared through the share sheet', () => {
           app.workspace.setActiveLeaf(leaf, { focus: true });
 
           // Appium cannot supply an Android share intent with a file payload. Blob URIs drive the real share
-          // receiver, including its pre-save renaming, fetch and save.
+          // receiver, including its pre-save renaming, fetch and save. Obsidian 1.16 fetches the `url` its share handler
+          // puts beside the `uri`; older versions convert the `uri` themselves.
           const shared = [
             [noteName, '# Shared'],
             ['photo.png', 'image bytes']
           ].map(([name = '', text = '']) => {
             const uri = URL.createObjectURL(new Blob([text]));
             uris.push(uri);
-            return { name, uri };
+            return { name, uri, url: uri };
           });
           await app.shareReceiver.importFiles(shared);
           leaf.detach();
