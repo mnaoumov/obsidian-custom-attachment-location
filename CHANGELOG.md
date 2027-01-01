@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## 17.8.0
+
+This release has 1 new feature, 5 fixes and 3 documentation changes. 10 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **commands:** add `Request a feature` and `Start a discussion`
+
+### Fixed
+
+- **paste:** name pasted images and keep sidecars with their base on Obsidian 1.16.3
+- **i18n:** call a vault 仓库 in Chinese, as Obsidian does
+- **collect:** warn beside `Consistent Attachments and Links` 7.x, which also collects
+- **notices:** let the collect reports hide by themselves
+- **notices:** keep notice buttons apart from the text
+
+### Documentation
+
+- say which plugin names a pasted image when another one handles the paste ([#7](https://github.com/mnaoumov/obsidian-custom-attachment-location/issues/7))
+- split AGENTS.md into topic files that are read on demand
+- add .env.example with every key of .env
+
 ## 17.7.0
 
 **Your settings may have been reset to their defaults. Please check them.** In earlier versions, if Obsidian could not read this plugin's `data.json` (a very busy vault, or a locked file), the plugin could save its defaults over your settings without telling you.
