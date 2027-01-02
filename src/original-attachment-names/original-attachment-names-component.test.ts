@@ -748,6 +748,37 @@ describe('OriginalAttachmentNamesComponent', () => {
       other.unload();
     });
 
+    it('follows several renames made in the same millisecond, in their order', async () => {
+      const file = await getApp().vault.createBinary('assets/a.pdf', new ArrayBuffer(1));
+      for (const name of ['b', 'c', 'd', 'e', 'f', 'g']) {
+        await getApp().vault.rename(file, `assets/${name}.pdf`);
+      }
+      const other = await createDeviceWithEarlierArrival();
+      await other.flush();
+      await component.flush();
+      expect(component.getRecords().map((record) => record.path)).toStrictEqual(['assets/g.pdf']);
+      other.unload();
+    });
+
+    it('takes no name from a file that another device adds later, when a shared record is dated in the future', async () => {
+      const now = Date.now();
+      vi.setSystemTime(now + MINUTE_IN_MILLISECONDS);
+      component.set('assets/future.pdf', 'future.pdf');
+      await component.flush();
+      vi.setSystemTime(now);
+      for (let index = 0; index < 3; index++) {
+        const file = await getApp().vault.createBinary('assets/a.pdf', new ArrayBuffer(1));
+        await getApp().fileManager.trashFile(file);
+      }
+      vi.stubGlobal('indexedDB', new IDBFactory());
+      const other = await createComponent();
+      other.set('assets/a.pdf', 'new.pdf');
+      await other.flush();
+      await component.flush();
+      expect(component.get('assets/a.pdf')).toBe('new.pdf');
+      other.unload();
+    });
+
     it('publishes a rename the vault reported before the names were loaded', async () => {
       const file = await getApp().vault.createBinary('assets/a.pdf', new ArrayBuffer(1));
       component.set('assets/a.pdf', 'arrival.pdf');

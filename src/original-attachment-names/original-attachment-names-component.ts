@@ -295,6 +295,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
   The renames and removals that touched no recorded name, which stay on this device until a late arrival matches them.
   */
   private readonly unmatchedOperations = new UnmatchedOperationStore();
+  private unmatchedSequence = 0;
 
   public constructor(params: OriginalAttachmentNamesComponentConstructorParams) {
     super();
@@ -783,6 +784,17 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
   }
 
   /**
+   * Makes keys that sort after every other operation's key, which starts with a hexadecimal digit, and after the ones
+   * made before.
+   *
+   * @returns The prefix of the next key.
+   */
+  private createUnmatchedKeyPrefix(): string {
+    this.unmatchedSequence = Math.max(Date.now(), this.unmatchedSequence + 1);
+    return `unmatched-${String(this.unmatchedSequence)}-`;
+  }
+
+  /**
    * Deletes the source-path observations 17.1.0 recorded, so the paths stop syncing between devices.
    *
    * @param shared - The opened shared store.
@@ -1215,21 +1227,25 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
    * Applies an operation and queues it for publication. A rename or removal that touches no recorded name is kept on
    * this device instead: no device needs it unless an older arrival for its path is delivered later.
    *
+   * Other devices do not see its time, so it must not pass the newest time they may know: an arrival they record later
+   * would count as older, and lose its name to it. It shares that time, and its key puts it last among equal times.
+   *
    * @param operation - What happened, without its time.
    */
   private record(operation: Except<OriginalAttachmentNameOperation, 'time'>): void {
     const paths = operation.isFolder ? this.history.getKnownPathsInFolder(operation.path) : [operation.path];
     const observed = paths.flatMap((path) => this.history.getObserved(path));
     const isLifecycle = operation.kind === 'remove' || operation.kind === 'rename';
+    const isUnmatched = isLifecycle && observed.length === 0;
     const timed: OriginalAttachmentNameOperation = {
       ...operation,
       ...(observed.length > 0 && isLifecycle && { observed }),
-      time: Math.max(Date.now(), this.history.time + 1)
+      time: Math.max(Date.now(), this.history.time + (isUnmatched ? 0 : 1))
     };
 
-    const key = activeWindow.crypto.randomUUID();
+    const key = `${isUnmatched ? this.createUnmatchedKeyPrefix() : ''}${activeWindow.crypto.randomUUID()}`;
     this.history.merge([[key, timed]]);
-    if (isLifecycle && observed.length === 0) {
+    if (isUnmatched) {
       this.unmatchedOperations.add(key, timed);
       return;
     }

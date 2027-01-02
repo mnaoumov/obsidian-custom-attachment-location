@@ -82,6 +82,24 @@ describe('UnmatchedOperationStore', () => {
     expect(await readLocalKeys()).toStrictEqual(['recent']);
   });
 
+  it('keeps every operation of a device that was off for longer than they live', async () => {
+    const local = await LocalDataStore.open({ ...OPEN_PARAMS, storeId: 'original-attachment-names-unmatched-v1' });
+    await local.set('a', createOperation(Date.now() - LIFETIME_IN_MILLISECONDS * 2));
+    await local.set('b', createOperation(Date.now() - LIFETIME_IN_MILLISECONDS * 2 - 1));
+    local.close();
+    await store.open(OPEN_PARAMS);
+    expect(store.entries().map(([key]) => key)).toStrictEqual(['a', 'b']);
+  });
+
+  it('keeps recent operations beside one dated far in the future', async () => {
+    const local = await LocalDataStore.open({ ...OPEN_PARAMS, storeId: 'original-attachment-names-unmatched-v1' });
+    await local.set('future', createOperation(Date.now() + LIFETIME_IN_MILLISECONDS * 2));
+    await local.set('recent', createOperation());
+    local.close();
+    await store.open(OPEN_PARAMS);
+    expect(store.entries().map(([key]) => key)).toStrictEqual(['future', 'recent']);
+  });
+
   it('keeps an operation unsaved when saving it failed', async () => {
     await store.open(OPEN_PARAMS);
     store.add('a', createOperation());

@@ -19,7 +19,8 @@ const STORE_ID = 'original-attachment-names-unmatched-v1';
 /**
  * How long an operation waits for an older arrival. A file and the record of its arrival reach a device through the
  * same synchronization tool, so the record is seldom late by more than minutes. The same 30 days after which the
- * shared store stops waiting for a silent device.
+ * shared store stops waiting for a silent device. Counted back from the newest operation, so time during which the
+ * device was off, and could receive nothing, does not count.
  */
 const LIFETIME_IN_MILLISECONDS = 2_592_000_000;
 
@@ -128,12 +129,20 @@ export class UnmatchedOperationStore {
    */
   public async open(params: UnmatchedOperationStoreOpenParams): Promise<void> {
     this.local = await LocalDataStore.open({ pluginId: params.pluginId, storeId: STORE_ID, vaultId: params.vaultId });
-    const oldestTime = Date.now() - LIFETIME_IN_MILLISECONDS;
+    let newestTime = 0;
     for (const [key, value] of await this.local.entries()) {
-      if (isOriginalAttachmentNameOperation(value) && value.time >= oldestTime) {
+      if (isOriginalAttachmentNameOperation(value)) {
         this.operations.set(key, value);
+        newestTime = Math.max(newestTime, value.time);
       } else {
         this.unsavedKeys.add(key);
+      }
+    }
+    // An operation can be dated in the future, after a record from a device whose clock was wrong.
+    const oldestTime = Math.min(newestTime, Date.now()) - LIFETIME_IN_MILLISECONDS;
+    for (const [key, operation] of this.operations) {
+      if (operation.time < oldestTime) {
+        this.delete(key);
       }
     }
   }
