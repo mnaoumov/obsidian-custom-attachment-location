@@ -30,6 +30,8 @@ import { printError } from '@mnaoumov/typescript-lib/error';
 
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 
+import { shouldLinkTextFollowGeneratedName } from '../markdown-links/link-text-policy.ts';
+
 interface FindIdenticalAttachmentFileParams {
   readonly app: App;
   readonly attachmentPathOrFile: PathOrFile;
@@ -42,6 +44,7 @@ interface MergeIntoIdenticalAttachmentParams {
   readonly attachmentFile: TFile;
   readonly identicalFile: TFile;
   readonly pluginNoticeComponent: null | PluginNoticeComponent;
+  readonly pluginSettingsComponent: PluginSettingsComponent;
   readonly resourceLockComponent: null | ResourceLockComponent;
 
   /**
@@ -138,7 +141,8 @@ export async function mergeIntoIdenticalAttachment(params: MergeIntoIdenticalAtt
             newSourcePathOrFile: noteFile,
             newTargetPathOrFile: identicalFile,
             oldTargetPathOrFile: attachmentFile,
-            reference
+            reference,
+            shouldUpdateFileNameAlias: shouldLinkTextFollowGeneratedName(params.pluginSettingsComponent.settings)
           })
           : undefined,
       resourceLockComponent: params.resourceLockComponent
@@ -205,7 +209,8 @@ async function repointCanvasReferences(params: RepointCanvasReferencesParams): P
           newTargetPathOrFile: identicalFile,
           oldSourcePathOrFile: canvasFile,
           oldTargetPathOrFile: attachmentFile,
-          reference: reference.originalReference
+          reference: reference.originalReference,
+          shouldUpdateFileNameAlias: shouldLinkTextFollowGeneratedName(params.pluginSettingsComponent.settings)
         })
         : identicalFile.path
     ));

@@ -42,6 +42,7 @@ import { alert } from '@mnaoumov/obsidian-lib/modals/alert';
 import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 import { noopAsync } from '@mnaoumov/typescript-lib/function';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+import { basename } from '@mnaoumov/typescript-lib/path';
 import {
   ensureNonNullable,
   isStringArray
@@ -117,6 +118,26 @@ export interface OriginalAttachmentNameRecord {
    * The attachment's current path.
    */
   readonly path: string;
+}
+
+/**
+ * Parameters for {@link OriginalAttachmentNamesComponent.rememberFormerName}.
+ */
+export interface OriginalAttachmentNamesComponentRememberFormerNameParams {
+  /**
+   * The name the attachment had at {@link oldPath}, extension included.
+   */
+  readonly fileName: string;
+
+  /**
+   * Where the renamed attachment, or its copy, is now.
+   */
+  readonly newPath: string;
+
+  /**
+   * Where the attachment was, or where the copied one still is.
+   */
+  readonly oldPath: string;
 }
 
 /**
@@ -577,6 +598,26 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
     this.persistence = run;
     await run;
     this.notifyStorageChanged();
+  }
+
+  /**
+   * Keeps the original name of an attachment that a file name template has just renamed or copied. The name already on
+   * record goes with it. With no record, the name it had until now is the earliest one known, so it is recorded.
+   *
+   * @param params - The former name, and both paths.
+   */
+  public rememberFormerName(params: OriginalAttachmentNamesComponentRememberFormerNameParams): void {
+    const { fileName, newPath, oldPath } = params;
+    if (this.names.has(newPath)) {
+      return;
+    }
+
+    const recordedName = this.names.get(oldPath);
+    if (recordedName === undefined && basename(newPath) === fileName) {
+      return;
+    }
+
+    this.set(newPath, recordedName ?? fileName);
   }
 
   /**

@@ -86,6 +86,7 @@ import {
   codeNode,
   translateFragment
 } from '../i18n/translate-fragment.ts';
+import { shouldLinkTextFollowGeneratedName } from '../markdown-links/link-text-policy.ts';
 import { CollectAttachmentUsedByMultipleNotesMode } from '../settings/plugin-settings.ts';
 import { selectMode } from '../shared-attachments/collect-attachment-used-by-multiple-notes-modal.ts';
 import { NoteOwnerResolver } from '../shared-attachments/note-owner-resolver.ts';
@@ -388,6 +389,7 @@ export class AttachmentCollector {
   private async collectAttachments(params: AttachmentCollectorCollectAttachmentsParams): Promise<void> {
     const app = this.app;
     const pluginNoticeComponent = this.pluginNoticeComponent;
+    const attachmentPathManager = this.attachmentPathManager;
     const pluginSettingsComponent = this.pluginSettingsComponent;
     const resourceLockComponent = this.resourceLockComponent;
 
@@ -642,8 +644,17 @@ export class AttachmentCollector {
                     oldPathOrFile: result.oldAttachmentPath
                   })
                 };
+                const copiedAttachmentPath = ensureNonNullable(result.newAttachmentPath);
+                // A file that was already there has a history of its own.
+                if (!identicalFile) {
+                  attachmentPathManager.originalAttachmentNamesComponent.rememberFormerName({
+                    fileName: basename(result.oldAttachmentPath),
+                    newPath: copiedAttachmentPath,
+                    oldPath: result.oldAttachmentPath
+                  });
+                }
                 movedAttachments.set(result.oldAttachmentPath, {
-                  newAttachmentPath: ensureNonNullable(result.newAttachmentPath),
+                  newAttachmentPath: copiedAttachmentPath,
                   wasCopied: true
                 });
                 await editReferences({
@@ -663,7 +674,8 @@ export class AttachmentCollector {
                         newTargetPathOrFile: ensureNonNullable(result.newAttachmentPath),
                         oldSourcePathOrFile: params.note,
                         oldTargetPathOrFile: result.oldAttachmentPath,
-                        reference: link2
+                        reference: link2,
+                        shouldUpdateFileNameAlias: shouldLinkTextFollowGeneratedName(pluginSettingsComponent.settings)
                       })
                       : undefined;
                   },
@@ -795,6 +807,7 @@ export class AttachmentCollector {
             attachmentFile,
             identicalFile,
             pluginNoticeComponent,
+            pluginSettingsComponent,
             resourceLockComponent,
             skippedCanvasPaths: new Set([params.note.path])
           });
@@ -1404,7 +1417,8 @@ export class AttachmentCollector {
           newTargetPathOrFile: moved.newAttachmentPath,
           oldSourcePathOrFile: params.note,
           oldTargetPathOrFile: oldTargetPath,
-          reference: reference.originalReference
+          reference: reference.originalReference,
+          shouldUpdateFileNameAlias: shouldLinkTextFollowGeneratedName(this.pluginSettingsComponent.settings)
         });
         changes.push(referenceToFileChange(reference, newContent));
       } else if (moved.wasCopied) {

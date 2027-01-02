@@ -43,6 +43,8 @@ import {
   findIdenticalAttachmentFile,
   mergeIntoIdenticalAttachment
 } from '../attachment-location/identical-attachment.ts';
+import { shouldLinkTextFollowGeneratedName } from '../markdown-links/link-text-policy.ts';
+import { templateRenameRegistry } from '../markdown-links/template-rename-registry.ts';
 import { RenameAttachmentsCreatedByOtherPluginsMode } from '../settings/plugin-settings.ts';
 import { Substitutions } from '../tokens/substitutions.ts';
 import { ActionContext } from '../tokens/token-evaluator-context.ts';
@@ -305,6 +307,7 @@ export class ExternallyCreatedAttachmentHandlerComponent extends ComponentEx {
         attachmentFile,
         identicalFile,
         pluginNoticeComponent: null,
+        pluginSettingsComponent: this.pluginSettingsComponent,
         resourceLockComponent: null
       });
       return;
@@ -325,6 +328,7 @@ export class ExternallyCreatedAttachmentHandlerComponent extends ComponentEx {
     }
 
     const oldAttachmentPath = attachmentFile.path;
+    templateRenameRegistry.register({ newPath: newAttachmentPath, notePath: noteFile.path, oldPath: oldAttachmentPath });
     await this.app.fileManager.renameFile(attachmentFile, newAttachmentPath);
     this.repointUnsavedEditorLinks(oldAttachmentPath, attachmentFile, noteFile);
   }
@@ -369,7 +373,8 @@ export class ExternallyCreatedAttachmentHandlerComponent extends ComponentEx {
             newSourcePathOrFile: noteFile,
             newTargetPathOrFile: attachmentFile,
             oldTargetPathOrFile: oldPath,
-            reference: toParseLinkReference({ content: text, parseLinkResult })
+            reference: toParseLinkReference({ content: text, parseLinkResult }),
+            shouldUpdateFileNameAlias: shouldLinkTextFollowGeneratedName(this.pluginSettingsComponent.settings)
           });
           lastOffset = parseLinkResult.endOffset;
         }

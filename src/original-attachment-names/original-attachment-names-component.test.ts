@@ -158,6 +158,30 @@ describe('OriginalAttachmentNamesComponent', () => {
       expect(component.get('assets/renamed.png')).toBe('img.png');
     });
 
+    it('should record the former name of an attachment nothing is known about', () => {
+      component.rememberFormerName({ fileName: 'Statement.pdf', newPath: 'assets/x1.pdf', oldPath: 'assets/Statement.pdf' });
+      expect(component.get('assets/x1.pdf')).toBe('Statement.pdf');
+    });
+
+    it('should carry a known original name on instead of the former name', () => {
+      component.set('assets/x1.pdf', 'Statement.pdf');
+      component.rememberFormerName({ fileName: 'x1.pdf', newPath: 'assets/x2.pdf', oldPath: 'assets/x1.pdf' });
+      expect(component.get('assets/x2.pdf')).toBe('Statement.pdf');
+      // A copy leaves the original in place, and its record with it.
+      expect(component.get('assets/x1.pdf')).toBe('Statement.pdf');
+    });
+
+    it('should not replace a name already on record for the new path', () => {
+      component.set('assets/x1.pdf', 'Statement.pdf');
+      component.rememberFormerName({ fileName: 'other.pdf', newPath: 'assets/x1.pdf', oldPath: 'assets/other.pdf' });
+      expect(component.get('assets/x1.pdf')).toBe('Statement.pdf');
+    });
+
+    it('should record nothing when the name did not change', () => {
+      component.rememberFormerName({ fileName: 'img.png', newPath: 'other/img.png', oldPath: 'assets/img.png' });
+      expect(component.get('other/img.png')).toBeNull();
+    });
+
     it('should follow a folder rename for every record under it', async () => {
       await getApp().vault.createFolder('assets/sub');
       await getApp().vault.createBinary('assets/sub/a.png', new ArrayBuffer(1));

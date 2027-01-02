@@ -44,6 +44,7 @@ import {
 
 import type { HandedOverSettingsComponent } from '../advanced-rename-and-delete-handler/handed-over-settings-component.ts';
 import type { AttachmentPathManager } from '../attachment-location/attachment-path-manager.ts';
+import type { OriginalAttachmentNamesComponent } from '../original-attachment-names/original-attachment-names-component.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 import type { PluginSettings } from '../settings/plugin-settings.ts';
 
@@ -144,6 +145,7 @@ const mockUpdateLink = vi.mocked(updateLink);
 
 const mockGetProperAttachmentPath = vi.fn<AttachmentPathManager['getProperAttachmentPath']>();
 const mockGetSequenceNumberMap = vi.fn<AttachmentPathManager['getSequenceNumberMap']>();
+const mockRememberFormerName = vi.fn<OriginalAttachmentNamesComponent['rememberFormerName']>();
 const isExcludedFromMultipleNotesCheckMock = vi.fn<PluginSettings['isExcludedFromMultipleNotesCheck']>();
 const isExtensionExcludedFromMultipleNotesCheckMock = vi.fn<PluginSettings['isExtensionExcludedFromMultipleNotesCheck']>();
 const isNoteExMock = vi.fn<PluginSettingsComponent['isNoteEx']>();
@@ -161,7 +163,7 @@ function createBacklinks(map: Map<string, Reference[]>): CustomArrayDict<Referen
 }
 
 function createFile(path: string): TFile {
-  return strictProxy<TFile>({ path });
+  return strictProxy<TFile>({ name: path.split('/').at(-1) ?? path, path });
 }
 
 function createFolder(path: string): TFolder {
@@ -223,6 +225,7 @@ describe('MoveAttachmentToProperFolderCommandHandler', () => {
     pluginSettingsComponent = strictProxy<PluginSettingsComponent>({
       isNoteEx: isNoteExMock,
       settings: strictProxy<PluginSettings>({
+        insertedLinkText: '',
         isExcludedFromMultipleNotesCheck: isExcludedFromMultipleNotesCheckMock,
         isExtensionExcludedFromMultipleNotesCheck: isExtensionExcludedFromMultipleNotesCheckMock,
         get moveAttachmentToProperFolderUsedByMultipleNotesMode(): MoveAttachmentToProperFolderUsedByMultipleNotesMode {
@@ -236,7 +239,8 @@ describe('MoveAttachmentToProperFolderCommandHandler', () => {
     });
     attachmentPathManager = strictProxy<AttachmentPathManager>({
       getProperAttachmentPath: mockGetProperAttachmentPath,
-      getSequenceNumberMap: mockGetSequenceNumberMap
+      getSequenceNumberMap: mockGetSequenceNumberMap,
+      originalAttachmentNamesComponent: strictProxy<OriginalAttachmentNamesComponent>({ rememberFormerName: mockRememberFormerName })
     });
     pluginNoticeComponent = new PluginNoticeComponent({ app, pluginName: 'My Plugin' });
     resourceLockComponent = strictProxy<ResourceLockComponent>({});
@@ -492,7 +496,8 @@ describe('MoveAttachmentToProperFolderCommandHandler', () => {
         newSourcePathOrFile: backlinkFile,
         newTargetPathOrFile: 'new-folder/attachment.png',
         oldTargetPathOrFile: attachment,
-        reference
+        reference,
+        shouldUpdateFileNameAlias: false
       });
       expect(mockDeleteIfNotUsed).toHaveBeenCalledExactlyOnceWith({ app, pathOrFile: attachment });
     });
@@ -521,6 +526,7 @@ describe('MoveAttachmentToProperFolderCommandHandler', () => {
         pluginSettingsComponent
       });
       expect(mockCopySafe).not.toHaveBeenCalled();
+      expect(mockRememberFormerName).not.toHaveBeenCalled();
       expect(mockUpdateLink).toHaveBeenCalledWith(expect.objectContaining({ newTargetPathOrFile: 'new-folder/Attachment.png' }));
       // The original is now unused, and goes the way an unused original always went.
       expect(mockDeleteIfNotUsed).toHaveBeenCalledExactlyOnceWith({ app, pathOrFile: attachment });
@@ -715,7 +721,12 @@ describe('MoveAttachmentToProperFolderCommandHandler', () => {
         newPath: 'new-folder/attachment.png',
         oldPathOrFile: attachment
       });
-      expect(mockUpdateLink).toHaveBeenCalledOnce();
+      expect(mockRememberFormerName).toHaveBeenCalledExactlyOnceWith({
+        fileName: 'attachment.png',
+        newPath: 'new-folder/attachment.png',
+        oldPath: 'attachment.png'
+      });
+      expect(mockUpdateLink).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ shouldUpdateFileNameAlias: false }));
       expect(mockDeleteIfNotUsed).toHaveBeenCalledExactlyOnceWith({
         app,
         pathOrFile: attachment

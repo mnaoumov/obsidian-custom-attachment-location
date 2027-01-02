@@ -68,6 +68,7 @@ import {
   translateFragment
 } from './i18n/translate-fragment.ts';
 import { ImageSizeMap } from './markdown-links/image-size-map.ts';
+import { LinkTextKeeperComponent } from './markdown-links/link-text-keeper-component.ts';
 import { MarkdownUrlMap } from './markdown-links/markdown-url-map.ts';
 import { MoveAttachmentToProperFolderCommandHandler } from './move-attachment-to-proper-folder/move-attachment-to-proper-folder-command-handler.ts';
 import { GoToAttachmentFolderCommandHandler } from './navigation/go-to-attachment-folder-command-handler.ts';
@@ -285,6 +286,16 @@ export class Plugin extends PluginBase {
       pluginSettingsComponent,
       tokenValidator: validator
     });
+
+    this.addChild(
+      new LinkTextKeeperComponent({
+        app: this.app,
+        originalAttachmentNamesComponent,
+        pluginNoticeComponent: this.pluginNoticeComponent,
+        pluginSettingsComponent,
+        resourceLockComponent: this.resourceLockComponent
+      })
+    );
 
     const arrayBufferMap = new ArrayBufferMap({
       app: this.app

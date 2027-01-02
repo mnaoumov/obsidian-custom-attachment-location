@@ -229,6 +229,7 @@ describe('identical-attachment', () => {
         attachmentFile,
         identicalFile,
         pluginNoticeComponent: null,
+        pluginSettingsComponent,
         resourceLockComponent: null,
         ...(skippedCanvasPaths && { skippedCanvasPaths })
       });

@@ -58,6 +58,7 @@ import type { TokenValidator } from '../tokens/token-validator.ts';
 import { NewAttachmentOperation } from '../attachment-saving/new-attachment-operation.ts';
 import { selfWriteRegistry } from '../externally-created-attachments/self-write-registry.ts';
 import { translationsMap } from '../i18n/locales/translations-map.ts';
+import { templateRenameRegistry } from '../markdown-links/template-rename-registry.ts';
 import { PluginSettings } from '../settings/plugin-settings.ts';
 import { promptWithPreview } from '../tokens/prompt/prompt-with-preview-modal.ts';
 import { Substitutions } from '../tokens/substitutions.ts';
@@ -1203,6 +1204,7 @@ describe('AttachmentPathManager', () => {
       });
 
       expect(result).toBe('assets/new-note-img.png');
+      expect(templateRenameRegistry.find({ newPath: 'assets/new-note-img.png', oldPath: attachmentFile.path })?.notePath).toBe('new-note.md');
       expect(context.expectArrival).not.toHaveBeenCalled();
       expect(context.reportUnknown).not.toHaveBeenCalled();
     });
@@ -1306,6 +1308,7 @@ describe('AttachmentPathManager', () => {
 
     it('should rename the attachment in its own folder, by the rename template', async () => {
       await expect(getRenamedPath(createAttachment('notes/assets/Pasted image.png'))).resolves.toBe('notes/assets/renamed-2.png');
+      expect(templateRenameRegistry.find({ newPath: 'notes/assets/renamed-2.png', oldPath: 'notes/assets/Pasted image.png' })).not.toBeNull();
       expect(context.getAvailablePath).toHaveBeenCalledWith('notes/assets/renamed-2', 'png');
     });
 
