@@ -70,6 +70,7 @@ import {
   PLUGIN_DATA_SUBFOLDER_NAME,
   validatePluginDataFolder
 } from './plugin-data-folder.ts';
+import { UnmatchedOperationStore } from './unmatched-operation-store.ts';
 
 /**
  * The legacy JSON migration source, kept untouched inside the plugin's folder.
@@ -290,6 +291,11 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
   private readonly storeFilePath: string;
   private syncEnabled = false;
   private readonly unknownPaths = new Set<string>();
+  /**
+  The renames and removals that touched no recorded name, which stay on this device until a late arrival matches them.
+  */
+  private readonly unmatchedOperations = new UnmatchedOperationStore();
+  private unmatchedSequence = 0;
 
   public constructor(params: OriginalAttachmentNamesComponentConstructorParams) {
     super();
@@ -446,6 +452,8 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
   public async loadFromDisk(): Promise<void> {
     this.local = await LocalDataStore.open({ pluginId: PLUGIN_ID, storeId: STORE_ID, vaultId: this.app.appId });
     try {
+      await this.unmatchedOperations.open({ pluginId: PLUGIN_ID, vaultId: this.app.appId });
+      this.history.merge(this.unmatchedOperations.entries());
       // A pre-existing device replica is durable evidence of the old always-enabled store. A synced
       // settings file or a partially downloaded folder alone must never enroll a new device.
       const localEntries = await this.local.entries();
@@ -486,6 +494,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
        */
       this.local.close();
       this.local = undefined;
+      this.unmatchedOperations.close();
       this.shared = undefined;
       this.isClosed = true;
       throw error;
@@ -545,6 +554,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
         // A rename or collect that finishes after unload still calls `set`, which re-arms the debounce.
         this.isClosed = true;
         this.local?.close();
+        this.unmatchedOperations.close();
       }
     });
   }
@@ -774,6 +784,17 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
   }
 
   /**
+   * Makes keys that sort after every other operation's key, which starts with a hexadecimal digit, and after the ones
+   * made before.
+   *
+   * @returns The prefix of the next key.
+   */
+  private createUnmatchedKeyPrefix(): string {
+    this.unmatchedSequence = Math.max(Date.now(), this.unmatchedSequence + 1);
+    return `unmatched-${String(this.unmatchedSequence)}-`;
+  }
+
+  /**
    * Deletes the source-path observations 17.1.0 recorded, so the paths stop syncing between devices.
    *
    * @param shared - The opened shared store.
@@ -844,6 +865,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
     if (!shared || this.isStoreClosed()) {
       return;
     }
+    await this.unmatchedOperations.flush();
     if (this.syncEnabled) {
       shared = await this.followMovedAnchor(shared);
     }
@@ -852,7 +874,9 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
       await shared.setMany(batch);
       for (const [key] of batch) {
         this.pending.delete(key);
+        this.unmatchedOperations.delete(key);
       }
+      await this.unmatchedOperations.flush();
       this.publishedSinceCompaction += batch.length;
     } else {
       await shared.synchronize();
@@ -1026,6 +1050,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
     const changedKeys = this.merged?.shared === shared ? shared.changedKeys(this.merged.revision) : null;
     this.history.merge(changedKeys ? changedKeys.map((key) => [key, shared.get(key)]) : await shared.entriesInTimeSlices());
     this.merged = { revision, shared };
+    this.queueMatchedOperations();
   }
 
   private async migrateLegacy(): Promise<void> {
@@ -1162,6 +1187,24 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
   }
 
   /**
+   * Queues for publication the operations kept on this device that an arrival delivered late has now matched.
+   */
+  private queueMatchedOperations(): void {
+    let isAnyQueued = false;
+    for (const key of this.history.matchedKeys) {
+      const operation = this.unmatchedOperations.get(key);
+      if (!operation || this.pending.has(key)) {
+        continue;
+      }
+      this.pending.set(key, { ...operation });
+      isAnyQueued = true;
+    }
+    if (isAnyQueued) {
+      this.saveDebounced();
+    }
+  }
+
+  /**
    * Reads the relocation records stored under a folder's history.
    *
    * @param folder - The folder holding the history.
@@ -1180,17 +1223,32 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
     return records;
   }
 
+  /**
+   * Applies an operation and queues it for publication. A rename or removal that touches no recorded name is kept on
+   * this device instead: no device needs it unless an older arrival for its path is delivered later.
+   *
+   * Other devices do not see its time, so it must not pass the newest time they may know: an arrival they record later
+   * would count as older, and lose its name to it. It shares that time, and its key puts it last among equal times.
+   *
+   * @param operation - What happened, without its time.
+   */
   private record(operation: Except<OriginalAttachmentNameOperation, 'time'>): void {
     const paths = operation.isFolder ? this.history.getKnownPathsInFolder(operation.path) : [operation.path];
     const observed = paths.flatMap((path) => this.history.getObserved(path));
+    const isLifecycle = operation.kind === 'remove' || operation.kind === 'rename';
+    const isUnmatched = isLifecycle && observed.length === 0;
     const timed: OriginalAttachmentNameOperation = {
       ...operation,
-      ...(observed.length > 0 && (operation.kind === 'remove' || operation.kind === 'rename') && { observed }),
-      time: Math.max(Date.now(), this.history.time + 1)
+      ...(observed.length > 0 && isLifecycle && { observed }),
+      time: Math.max(Date.now(), this.history.time + (isUnmatched ? 0 : 1))
     };
 
-    const key = activeWindow.crypto.randomUUID();
+    const key = `${isUnmatched ? this.createUnmatchedKeyPrefix() : ''}${activeWindow.crypto.randomUUID()}`;
     this.history.merge([[key, timed]]);
+    if (isUnmatched) {
+      this.unmatchedOperations.add(key, timed);
+      return;
+    }
     this.pending.set(key, { ...timed });
   }
 

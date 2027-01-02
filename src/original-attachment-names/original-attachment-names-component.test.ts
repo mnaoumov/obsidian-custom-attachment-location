@@ -343,8 +343,8 @@ describe('OriginalAttachmentNamesComponent', () => {
       vi.spyOn(SharedDataStore, 'open').mockRejectedValueOnce(new Error('transport unavailable'));
       const close = vi.spyOn(LocalDataStore.prototype, 'close');
       await expect(createComponent()).rejects.toThrow('transport unavailable');
-      // The consent fixture closes its connection as well as the component's failed open.
-      expect(close).toHaveBeenCalledTimes(2);
+      // The consent fixture closes its connection, and the component's failed load closes both of its own.
+      expect(close).toHaveBeenCalledTimes(3);
     });
 
     it('retries a load that timed out, so a busy vault does not stop the plugin', async () => {
@@ -671,6 +671,136 @@ describe('OriginalAttachmentNamesComponent', () => {
       await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_IN_MILLISECONDS);
       await component.flush();
       expect(synchronize).toHaveBeenCalled();
+    });
+  });
+
+  describe('operations that touch no recorded name', () => {
+    const MINUTE_IN_MILLISECONDS = 60_000;
+
+    /**
+     * Opens another device's component, and records the arrival of `assets/a.pdf` there as if it were some time ago.
+     *
+     * @returns The component, with the arrival not yet published.
+     */
+    async function createDeviceWithEarlierArrival(): Promise<OriginalAttachmentNamesComponent> {
+      const now = Date.now();
+      vi.stubGlobal('indexedDB', new IDBFactory());
+      const other = await createComponent();
+      vi.setSystemTime(now - MINUTE_IN_MILLISECONDS);
+      other.set('assets/a.pdf', 'arrival.pdf');
+      vi.setSystemTime(now);
+      return other;
+    }
+
+    it('publishes none of them', async () => {
+      const publish = vi.spyOn(SharedDataStore.prototype, 'setMany');
+      const note = await getApp().vault.create('assets/note.md', '');
+      await getApp().vault.rename(note, 'assets/renamed.md');
+      await getApp().fileManager.trashFile(note);
+      await getApp().vault.createFolder('assets/sub');
+      await getApp().vault.rename(getApp().vault.getFolderByPath('assets/sub') ?? note, 'assets/moved');
+      await component.flush();
+      expect(publish).not.toHaveBeenCalled();
+      component.set('assets/a.pdf', 'a.pdf');
+      await component.flush();
+      expect(publish).toHaveBeenCalledOnce();
+      expect(publish.mock.calls[0]?.[0]).toHaveLength(1);
+    });
+
+    it('publishes a rename once, when an older arrival is delivered after a restart', async () => {
+      const file = await getApp().vault.createBinary('assets/a.pdf', new ArrayBuffer(1));
+      await getApp().vault.rename(file, 'assets/b.pdf');
+      component.unload();
+      await component.flush();
+      const deviceFactory = indexedDB;
+      const other = await createDeviceWithEarlierArrival();
+      await other.flush();
+      expect(other.get('assets/a.pdf')).toBe('arrival.pdf');
+
+      vi.stubGlobal('indexedDB', deviceFactory);
+      const restarted = await createComponent();
+      expect(restarted.get('assets/b.pdf')).toBe('arrival.pdf');
+      await restarted.flush();
+      await other.flush();
+      expect(other.getRecords().map((record) => record.path)).toStrictEqual(['assets/b.pdf']);
+
+      restarted.unload();
+      await restarted.flush();
+      const restartedAgain = await createComponent();
+      const publish = vi.spyOn(SharedDataStore.prototype, 'setMany');
+      await restartedAgain.flush();
+      expect(publish).not.toHaveBeenCalled();
+      restartedAgain.unload();
+      other.unload();
+    });
+
+    it('publishes a removal when an older arrival is delivered while it runs', async () => {
+      const file = await getApp().vault.createBinary('assets/a.pdf', new ArrayBuffer(1));
+      await getApp().fileManager.trashFile(file);
+      await component.flush();
+      const other = await createDeviceWithEarlierArrival();
+      await other.flush();
+      await component.flush();
+      expect(component.get('assets/a.pdf')).toBeNull();
+      await component.flush();
+      await other.flush();
+      expect(other.get('assets/a.pdf')).toBeNull();
+      other.unload();
+    });
+
+    it('follows several renames made in the same millisecond, in their order', async () => {
+      const file = await getApp().vault.createBinary('assets/a.pdf', new ArrayBuffer(1));
+      for (const name of ['b', 'c', 'd', 'e', 'f', 'g']) {
+        await getApp().vault.rename(file, `assets/${name}.pdf`);
+      }
+      const other = await createDeviceWithEarlierArrival();
+      await other.flush();
+      await component.flush();
+      expect(component.getRecords().map((record) => record.path)).toStrictEqual(['assets/g.pdf']);
+      other.unload();
+    });
+
+    it('takes no name from a file that another device adds later, when a shared record is dated in the future', async () => {
+      const now = Date.now();
+      vi.setSystemTime(now + MINUTE_IN_MILLISECONDS);
+      component.set('assets/future.pdf', 'future.pdf');
+      await component.flush();
+      vi.setSystemTime(now);
+      for (let index = 0; index < 3; index++) {
+        const file = await getApp().vault.createBinary('assets/a.pdf', new ArrayBuffer(1));
+        await getApp().fileManager.trashFile(file);
+      }
+      vi.stubGlobal('indexedDB', new IDBFactory());
+      const other = await createComponent();
+      other.set('assets/a.pdf', 'new.pdf');
+      await other.flush();
+      await component.flush();
+      expect(component.get('assets/a.pdf')).toBe('new.pdf');
+      other.unload();
+    });
+
+    it('publishes a rename the vault reported before the names were loaded', async () => {
+      const file = await getApp().vault.createBinary('assets/a.pdf', new ArrayBuffer(1));
+      component.set('assets/a.pdf', 'arrival.pdf');
+      component.unload();
+      await component.flush();
+      vi.advanceTimersByTime(1);
+      const restarted = new OriginalAttachmentNamesComponent({
+        app: getApp(),
+        consoleDebugComponent: strictProxy<ConsoleDebugComponent>({ consoleDebug }),
+        pluginNoticeComponent: strictProxy<PluginNoticeComponent>({ showNotice }),
+        pluginSettingsComponent: strictProxy<PluginSettingsComponent>({}),
+        storeFilePath: STORE_FILE_PATH
+      });
+      restarted.load();
+      await getApp().vault.rename(file, 'assets/b.pdf');
+      await restarted.loadFromDisk();
+      await restarted.flush();
+      restarted.unload();
+      vi.stubGlobal('indexedDB', new IDBFactory());
+      const other = await createComponent();
+      expect(other.getRecords().map((record) => record.path)).toStrictEqual(['assets/b.pdf']);
+      other.unload();
     });
   });
 

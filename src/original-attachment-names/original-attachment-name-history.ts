@@ -49,6 +49,15 @@ export class OriginalAttachmentNameHistory {
   public time = 0;
 
   /**
+   * The renames and removals that moved or dropped a known name, now or before an older operation arrived.
+   *
+   * @returns The live set of their keys.
+   */
+  public get matchedKeys(): ReadonlySet<string> {
+    return this.currentMatchedKeys;
+  }
+
+  /**
    * Current path to earliest arrival name.
    *
    * @returns The live lookup.
@@ -57,6 +66,7 @@ export class OriginalAttachmentNameHistory {
     return this.currentNames;
   }
 
+  private readonly currentMatchedKeys = new Set<string>();
   /**
   Always holds the same paths as `identities` and `folderPathIndex`.
   */
@@ -99,7 +109,7 @@ export class OriginalAttachmentNameHistory {
     const added: OriginalAttachmentNameHistoryEntry[] = [];
     let isReplayNeeded = false;
     for (const [key, value] of entries) {
-      if (!isOperation(value)) {
+      if (!isOriginalAttachmentNameOperation(value)) {
         continue;
       }
 
@@ -128,7 +138,7 @@ export class OriginalAttachmentNameHistory {
 
   private apply([key, operation]: OriginalAttachmentNameHistoryEntry): void {
     if (operation.kind === 'remove' || operation.kind === 'rename') {
-      this.applyLifecycle(operation);
+      this.applyLifecycle([key, operation]);
       return;
     }
     const identities = this.identities.get(operation.path) ?? new Set<string>();
@@ -146,7 +156,7 @@ export class OriginalAttachmentNameHistory {
     this.lastApplied = ordered.at(-1);
   }
 
-  private applyLifecycle(operation: OriginalAttachmentNameOperation): void {
+  private applyLifecycle([key, operation]: OriginalAttachmentNameHistoryEntry): void {
     const paths = operation.isFolder ? this.getKnownPathsInFolder(operation.path) : [operation.path];
     const observed = operation.observed && new Set(operation.observed);
     for (const path of paths) {
@@ -158,6 +168,7 @@ export class OriginalAttachmentNameHistory {
       if (observed && [...identities].every((id) => !observed.has(id))) {
         continue;
       }
+      this.currentMatchedKeys.add(key);
       this.identities.delete(path);
       this.currentNames.delete(path);
       this.folderPathIndex.delete(path);
@@ -192,29 +203,12 @@ export class OriginalAttachmentNameHistory {
 }
 
 /**
- * Detects an observation of the retired source-path kinds, which 17.1.0 recorded beside the names.
+ * Checks an untrusted record.
  *
- * @param value - An untrusted shared record.
- * @returns Whether the record is a `source` or `source-edit` observation.
+ * @param value - The record.
+ * @returns Whether it is an operation this version understands.
  */
-export function isRetiredSourcePathOperation(value: unknown): boolean {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const kind = (value as Partial<Record<'kind', unknown>>).kind;
-  return kind === 'source' || kind === 'source-edit';
-}
-
-function checkOptionalFields(record: Partial<Record<keyof OriginalAttachmentNameOperation, unknown>>): boolean {
-  return (record.isFolder === undefined || typeof record.isFolder === 'boolean')
-    && (record.observed === undefined || (Array.isArray(record.observed) && record.observed.every((id) => typeof id === 'string')));
-}
-
-function compareEntries([firstKey, first]: OriginalAttachmentNameHistoryEntry, [secondKey, second]: OriginalAttachmentNameHistoryEntry): number {
-  return first.time - second.time || (firstKey < secondKey ? -1 : Number(firstKey > secondKey));
-}
-
-function isOperation(value: unknown): value is OriginalAttachmentNameOperation {
+export function isOriginalAttachmentNameOperation(value: unknown): value is OriginalAttachmentNameOperation {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
@@ -238,6 +232,29 @@ function isOperation(value: unknown): value is OriginalAttachmentNameOperation {
       return false;
     }
   }
+}
+
+/**
+ * Detects an observation of the retired source-path kinds, which 17.1.0 recorded beside the names.
+ *
+ * @param value - An untrusted shared record.
+ * @returns Whether the record is a `source` or `source-edit` observation.
+ */
+export function isRetiredSourcePathOperation(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const kind = (value as Partial<Record<'kind', unknown>>).kind;
+  return kind === 'source' || kind === 'source-edit';
+}
+
+function checkOptionalFields(record: Partial<Record<keyof OriginalAttachmentNameOperation, unknown>>): boolean {
+  return (record.isFolder === undefined || typeof record.isFolder === 'boolean')
+    && (record.observed === undefined || (Array.isArray(record.observed) && record.observed.every((id) => typeof id === 'string')));
+}
+
+function compareEntries([firstKey, first]: OriginalAttachmentNameHistoryEntry, [secondKey, second]: OriginalAttachmentNameHistoryEntry): number {
+  return first.time - second.time || (firstKey < secondKey ? -1 : Number(firstKey > secondKey));
 }
 
 function isSameOperation(first: OriginalAttachmentNameOperation, second: OriginalAttachmentNameOperation): boolean {
