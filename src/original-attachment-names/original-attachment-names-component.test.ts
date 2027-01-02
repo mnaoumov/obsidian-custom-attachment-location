@@ -388,6 +388,20 @@ describe('OriginalAttachmentNamesComponent', () => {
       expect(get).not.toHaveBeenCalled();
     });
 
+    it('reads only the records the shared store gained since the last flush', async () => {
+      component.set('assets/a.pdf', 'a.pdf');
+      await component.flush();
+      const readAll = vi.spyOn(SharedDataStore.prototype, 'entriesInTimeSlices');
+      const readOne = vi.spyOn(SharedDataStore.prototype, 'get');
+      await component.flush();
+      expect(readOne).not.toHaveBeenCalled();
+      component.set('assets/b.pdf', 'b.pdf');
+      await component.flush();
+      expect(readOne).toHaveBeenCalledOnce();
+      expect(readAll).not.toHaveBeenCalled();
+      expect(component.size).toBe(2);
+    });
+
     it('touches no store when a record arrives after unload', async () => {
       component.set('assets/a.pdf', 'a.pdf');
       component.unload();

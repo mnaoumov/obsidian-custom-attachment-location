@@ -149,6 +149,14 @@ interface FoundAnchor {
   readonly folder: string;
 }
 
+/**
+ * How far into a shared store the history was merged.
+ */
+interface MergedSharedStore {
+  readonly revision: number;
+  readonly shared: SharedDataStore;
+}
+
 interface OriginalAttachmentNamesComponentConstructorParams {
   readonly app: App;
   readonly consoleDebugComponent: ConsoleDebugComponent;
@@ -241,6 +249,10 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
    */
   private isClosed = false;
   private local: LocalDataStore | undefined;
+  /**
+  What the history already took from the shared store.
+  */
+  private merged: MergedSharedStore | null = null;
   private readonly names = this.history.names;
   private readonly pending = new Map<string, JsonValue>();
   private persistence: Promise<void> = noopAsync();
@@ -440,7 +452,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
           this.anchorFolder = await this.resolveAnchorFolder(false);
           this.shared = await this.openShared();
           await this.deleteRetiredSourcePaths(this.shared);
-          this.history.merge(this.shared.entries());
+          await this.mergeShared(this.shared);
           await this.migrateLegacy();
         },
         operationName: 'Original name history: load'
@@ -560,7 +572,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
       await ensureNonNullable(this.local).set(REQUESTED_ROOTS_KEY, [...this.requestedTransportRoots]);
       await this.moveStore(folder);
       // `moveStore` reopened the store at the destination.
-      this.history.merge(this.shared.entries());
+      await this.mergeShared(this.shared);
     });
     this.persistence = run;
     await run;
@@ -675,7 +687,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
           this.shouldUseObsidianSync = options?.shouldUseObsidianSync === true;
         }
         this.syncEnabled = isEnabled;
-        this.history.merge(shared.entries());
+        await this.mergeShared(shared);
         if (!isEnabled) {
           await this.flushImpl();
         }
@@ -804,7 +816,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
     } else {
       await shared.synchronize();
     }
-    this.history.merge(shared.entries());
+    await this.mergeShared(shared);
     if (this.publishedSinceCompaction < COMPACTION_OPERATION_COUNT) {
       return;
     }
@@ -869,7 +881,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
   private handleDelete(file: TAbstractFile): void {
     if (this.isTransportPath(file.path)) {
       if (file instanceof TFolder) {
-        const attachmentPaths = [...this.names.keys()].filter((path) => path.startsWith(`${file.path}/`) && !this.isTransportPath(path));
+        const attachmentPaths = this.history.getKnownPathsInFolder(file.path).filter((path) => !this.isTransportPath(path));
         for (const path of attachmentPaths) {
           this.record({ kind: 'remove', path });
           this.saveDebounced();
@@ -897,7 +909,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
     }
     if (this.isTransportPath(file.path) || this.isTransportPath(oldPath)) {
       if (file instanceof TFolder) {
-        const attachmentPaths = [...this.names.keys()].filter((path) => path.startsWith(`${oldPath}/`) && !this.isTransportPath(path));
+        const attachmentPaths = this.history.getKnownPathsInFolder(oldPath).filter((path) => !this.isTransportPath(path));
         for (const path of attachmentPaths) {
           this.record({ kind: 'rename', path, target: `${file.path}${path.slice(oldPath.length)}` });
           this.saveDebounced();
@@ -961,6 +973,18 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
       }
     }
     return storeFolders.sort((a, b) => a.localeCompare(b));
+  }
+
+  /**
+   * Joins the records the store gained since the last call, or all of them when the store is another one.
+   *
+   * @param shared - The store to read.
+   */
+  private async mergeShared(shared: SharedDataStore): Promise<void> {
+    const revision = shared.revision;
+    const changedKeys = this.merged?.shared === shared ? shared.changedKeys(this.merged.revision) : null;
+    this.history.merge(changedKeys ? changedKeys.map((key) => [key, shared.get(key)]) : await shared.entriesInTimeSlices());
+    this.merged = { revision, shared };
   }
 
   private async migrateLegacy(): Promise<void> {
@@ -1116,9 +1140,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
   }
 
   private record(operation: Except<OriginalAttachmentNameOperation, 'time'>): void {
-    const paths = operation.isFolder
-      ? [...this.names.keys()].filter((path) => path.startsWith(`${operation.path}/`))
-      : [operation.path];
+    const paths = operation.isFolder ? this.history.getKnownPathsInFolder(operation.path) : [operation.path];
     const observed = paths.flatMap((path) => this.history.getObserved(path));
     const timed: OriginalAttachmentNameOperation = {
       ...operation,
@@ -1127,7 +1149,7 @@ export class OriginalAttachmentNamesComponent extends ComponentEx {
     };
 
     const key = activeWindow.crypto.randomUUID();
-    this.history.add(key, timed);
+    this.history.merge([[key, timed]]);
     this.pending.set(key, { ...timed });
   }
 
