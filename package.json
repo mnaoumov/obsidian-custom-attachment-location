@@ -66,7 +66,7 @@
     "typescript": "$typescript"
   },
   "dependencies": {
-    "@mnaoumov/obsidian-lib": "^15.3.1",
+    "@mnaoumov/obsidian-lib": "^16.0.0",
     "@mnaoumov/typescript-lib": "^4.2.2",
     "@noble/hashes": "^2.5.1"
   },
@@ -81,8 +81,8 @@
     "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/starlight": "^0.43.4",
     "@commitlint/cli": "^21.3.0",
-    "@mnaoumov/obsidian-dev-toolkit": "^19.6.1",
-    "@mnaoumov/typescript-dev-toolkit": "~18.1.0",
+    "@mnaoumov/obsidian-dev-toolkit": "^19.7.0",
+    "@mnaoumov/typescript-dev-toolkit": "^19.1.0",
     "@mnaoumov/typescript-test-toolkit": "^1.2.1",
     "@obsidian-typings/obsidian-public-latest": "^6.69.0",
     "@resvg/resvg-js": "^2.6.2",

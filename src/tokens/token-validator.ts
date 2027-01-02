@@ -1,6 +1,6 @@
 import type { App } from 'obsidian';
 
-import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
+import { PLACEHOLDER_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { getOsUnsafePathCharsRegExp } from '@mnaoumov/obsidian-lib/validation';
 import {
   trimEnd,
@@ -158,8 +158,8 @@ export class TokenValidator {
     const FAKE_SUBSTITUTION = new Substitutions({
       actionContext: ActionContext.ValidateTokens,
       app: this.app,
-      attachmentFileName: DUMMY_PATH,
-      noteFilePath: DUMMY_PATH,
+      attachmentFileName: PLACEHOLDER_PATH,
+      noteFilePath: PLACEHOLDER_PATH,
       pluginSettingsComponent: this.pluginSettingsComponent,
       tokenValidator: this
     });

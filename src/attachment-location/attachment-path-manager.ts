@@ -11,8 +11,8 @@ import type {
 
 import {
   AttachmentPathContext,
-  DUMMY_PATH,
-  getAvailablePathForAttachments
+  getAvailablePathForAttachments,
+  PLACEHOLDER_PATH
 } from '@mnaoumov/obsidian-lib/attachment-path';
 import {
   getAbstractFileOrNull,
@@ -343,7 +343,7 @@ export class AttachmentPathManager {
     let attachmentFileBaseName = params.attachmentFileBaseName;
     let attachmentFileStats = params.attachmentFileStats;
     let shouldSkipGeneratedAttachmentFileName = this.isGeneratedAttachmentFileNameSkipped(params.context, params.shouldSkipGeneratedAttachmentFileName);
-    const isPlaceholder = attachmentFileBaseName === DUMMY_PATH;
+    const isPlaceholder = attachmentFileBaseName === PLACEHOLDER_PATH;
 
     if (isPlaceholder) {
       const now = Math.trunc(Date.now());
@@ -878,7 +878,7 @@ export class AttachmentPathManager {
       shouldNotify: false
     });
     const path = join(directory, makeFileName({ fileBaseName: fittedBaseName, fileExtension: attachmentFileExtension }));
-    return path.replaceAll(DUMMY_PATH, () => PROMPT_TOKEN_PREVIEW);
+    return path.replaceAll(PLACEHOLDER_PATH, () => PROMPT_TOKEN_PREVIEW);
   }
 
   public takeInsertedLinkText(params: AttachmentPathManagerTakeInsertedLinkTextParams): null | string {
@@ -1115,7 +1115,7 @@ export class AttachmentPathManager {
     // Link generation is synchronous. Finish asynchronous tokens before handing the path to the importer.
     const template = this.pluginSettingsComponent.settings.insertedLinkText;
     const actionContext = attachmentPathContextToActionContext(params.context);
-    if (!template || !noteFilePath || attachmentFileBaseName === DUMMY_PATH || isImageExtension(params.attachmentFileExtension) || actionContext !== ActionContext.Unknown) {
+    if (!template || !noteFilePath || attachmentFileBaseName === PLACEHOLDER_PATH || isImageExtension(params.attachmentFileExtension) || actionContext !== ActionContext.Unknown) {
       return;
     }
     const text = await new Substitutions({

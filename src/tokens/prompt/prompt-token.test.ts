@@ -1,6 +1,6 @@
 import type { App } from 'obsidian';
 
-import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
+import { PLACEHOLDER_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
@@ -72,7 +72,7 @@ describe('PromptToken', () => {
       attachmentFileName: 'image.png',
       format: null
     }));
-    expect(result).toBe(DUMMY_PATH);
+    expect(result).toBe(PLACEHOLDER_PATH);
     expect(promptWithPreview).not.toHaveBeenCalled();
   });
 
@@ -80,10 +80,10 @@ describe('PromptToken', () => {
     const token = new PromptToken();
     const result = await token.evaluate(createContext({
       actionContext: ActionContext.SaveAttachment,
-      attachmentFileName: DUMMY_PATH,
+      attachmentFileName: PLACEHOLDER_PATH,
       format: null
     }));
-    expect(result).toBe(DUMMY_PATH);
+    expect(result).toBe(PLACEHOLDER_PATH);
     expect(promptWithPreview).not.toHaveBeenCalled();
   });
 

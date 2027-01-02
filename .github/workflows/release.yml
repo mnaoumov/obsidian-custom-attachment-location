@@ -31,7 +31,7 @@ permissions:
 
 jobs:
   release:
-    uses: mnaoumov/obsidian-dev-toolkit/.github/workflows/obsidian-plugin-release.yml@19.6.1
+    uses: mnaoumov/obsidian-dev-toolkit/.github/workflows/obsidian-plugin-release.yml@19.7.0
     with:
       bump: ${{ inputs.bump }}
       dry-run: ${{ inputs.dry-run }}
