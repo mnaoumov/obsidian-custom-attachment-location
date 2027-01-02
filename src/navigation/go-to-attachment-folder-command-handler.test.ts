@@ -10,7 +10,7 @@ import type {
 } from 'obsidian';
 import type { Mock } from 'vitest';
 
-import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
+import { PLACEHOLDER_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { initI18N } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { createFolderSafe } from '@mnaoumov/obsidian-lib/vault';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
@@ -172,13 +172,13 @@ describe('GoToAttachmentFolderCommandHandler', () => {
       getFolderByPath.mockReturnValue(createFolder());
       await toTestable(handler).executeFile(createFile('notes/note.md'));
       expect(getAttachmentFolderFullPathForPath).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-        attachmentFileName: DUMMY_PATH,
+        attachmentFileName: PLACEHOLDER_PATH,
         notePath: 'notes/note.md'
       }));
     });
 
     it('should refuse to navigate when the folder varies per attachment', async () => {
-      getAttachmentFolderFullPathForPath.mockResolvedValue(`notes/${DUMMY_PATH}`);
+      getAttachmentFolderFullPathForPath.mockResolvedValue(`notes/${PLACEHOLDER_PATH}`);
       await toTestable(handler).executeFile(createFile('notes/note.md'));
       expect(revealInFolder).not.toHaveBeenCalled();
       expect(getFolderByPath).not.toHaveBeenCalled();

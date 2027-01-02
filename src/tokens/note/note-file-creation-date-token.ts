@@ -1,4 +1,4 @@
-import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
+import { PLACEHOLDER_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { getFile } from '@mnaoumov/obsidian-lib/file-system';
 import { z } from 'zod';
 
@@ -22,7 +22,7 @@ export class NoteFileCreationDateToken extends TokenBase<Format> {
   }
 
   protected override evaluateImpl(context: TokenEvaluatorContext, format: Format): string {
-    if (context.noteFilePath === DUMMY_PATH) {
+    if (context.noteFilePath === PLACEHOLDER_PATH) {
       return formatDate(Date.now(), format);
     }
     const noteFile = getFile({

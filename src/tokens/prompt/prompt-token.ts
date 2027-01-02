@@ -1,4 +1,4 @@
-import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
+import { PLACEHOLDER_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { z } from 'zod';
 
 import type { TokenEvaluatorContext } from '../token-evaluator-context.ts';
@@ -23,8 +23,8 @@ export class PromptToken extends TokenBase<Format> {
   }
 
   protected override async evaluateImpl(context: TokenEvaluatorContext, format: Format): Promise<string> {
-    if (isNonInteractiveActionContext(context.actionContext) || context.attachmentFileName === DUMMY_PATH) {
-      return DUMMY_PATH;
+    if (isNonInteractiveActionContext(context.actionContext) || context.attachmentFileName === PLACEHOLDER_PATH) {
+      return PLACEHOLDER_PATH;
     }
 
     const promptResult = await promptWithPreview({

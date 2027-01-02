@@ -3,7 +3,7 @@ import type {
   TFile
 } from 'obsidian';
 
-import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
+import { PLACEHOLDER_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { getFile } from '@mnaoumov/obsidian-lib/file-system';
 import {
   castTo,
@@ -72,7 +72,7 @@ describe('NoteFileCreationDateToken', () => {
 
     const token = new NoteFileCreationDateToken();
     const context = createContext({ momentJsFormat: 'YYYY-MM-DD' });
-    context.noteFilePath = DUMMY_PATH;
+    context.noteFilePath = PLACEHOLDER_PATH;
     const result = token.evaluate(context);
     expect(result).toBe(moment(CTIME).format('YYYY-MM-DD'));
     expect(getFile).not.toHaveBeenCalled();

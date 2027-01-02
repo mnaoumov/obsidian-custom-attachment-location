@@ -5,7 +5,7 @@ import type {
   TFile
 } from 'obsidian';
 
-import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
+import { PLACEHOLDER_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { FileCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/file-command-handler';
 import { t } from '@mnaoumov/obsidian-lib/i18n/i18n';
 import { createFolderSafe } from '@mnaoumov/obsidian-lib/vault';
@@ -63,12 +63,12 @@ export class GoToAttachmentFolderCommandHandler extends FileCommandHandler {
 
   protected override async executeFile(file: TFile): Promise<void> {
     /*
-     * `DUMMY_PATH` is what keeps `{{prompt}}` from opening a modal — navigating to a folder must never
+     * `PLACEHOLDER_PATH` is what keeps `{{prompt}}` from opening a modal — navigating to a folder must never
      * ask the user to name an attachment that is not being saved.
      */
     const attachmentFolderPath = await this.attachmentPathManager.getAttachmentFolderFullPathForPath({
       actionContext: ActionContext.OpenFile,
-      attachmentFileName: DUMMY_PATH,
+      attachmentFileName: PLACEHOLDER_PATH,
       notePath: file.path
     });
 
@@ -77,7 +77,7 @@ export class GoToAttachmentFolderCommandHandler extends FileCommandHandler {
      * (`{{prompt}}` or `{{originalAttachmentFileName}}` in the folder template), so this note has no one
      * folder to go to.
      */
-    if (attachmentFolderPath.includes(DUMMY_PATH)) {
+    if (attachmentFolderPath.includes(PLACEHOLDER_PATH)) {
       this.pluginNoticeComponent.showNotice(t(($) => $.notice.attachmentFolderDependsOnAttachment, { notePath: file.path }));
       return;
     }

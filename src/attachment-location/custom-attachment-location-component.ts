@@ -1,6 +1,6 @@
 import type { App } from 'obsidian';
 
-import { DUMMY_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
+import { PLACEHOLDER_PATH } from '@mnaoumov/obsidian-lib/attachment-path';
 import { AllWindowsEventComponent } from '@mnaoumov/obsidian-lib/components/all-windows-event-component';
 import { LayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
 import { getLoadedLeafOfType } from '@mnaoumov/obsidian-lib/view-of-type';
@@ -275,7 +275,7 @@ export class CustomAttachmentLocationComponent extends LayoutReadyComponent {
     this.lastOpenFilePath = file.path;
     this._currentAttachmentFolderPath = await this.attachmentPathManager.getAttachmentFolderFullPathForPath({
       actionContext: ActionContext.OpenFile,
-      attachmentFileName: DUMMY_PATH,
+      attachmentFileName: PLACEHOLDER_PATH,
       notePath: file.path
     });
   }

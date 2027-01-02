@@ -5,7 +5,7 @@ import type {
 
 import {
   AttachmentPathContext,
-  DUMMY_PATH
+  PLACEHOLDER_PATH
 } from '@mnaoumov/obsidian-lib/attachment-path';
 import {
   getAbstractFileOrNull,
@@ -135,7 +135,7 @@ export class PluginApiImpl implements CustomAttachmentLocationApi {
    */
   public async getAttachmentFolderPath(params: PluginApiImplGetAttachmentFolderPathParams): Promise<null | string> {
     /*
-     * `DUMMY_PATH` for a caller that named no attachment, matching what the plugin itself passes when it has
+     * `PLACEHOLDER_PATH` for a caller that named no attachment, matching what the plugin itself passes when it has
      * none in hand — the folder template may read the attachment's name, and Obsidian's own placeholder is
      * what every other probe in this plugin resolves that with.
      */
@@ -143,7 +143,7 @@ export class PluginApiImpl implements CustomAttachmentLocationApi {
       ? null
       : await this.attachmentPathManager.getAttachmentFolderFullPathForPath({
         actionContext: ActionContext.ReadApi,
-        attachmentFileName: params.attachmentFileName ?? DUMMY_PATH,
+        attachmentFileName: params.attachmentFileName ?? PLACEHOLDER_PATH,
         notePath: params.notePath
       });
   }

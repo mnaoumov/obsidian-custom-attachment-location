@@ -11,7 +11,7 @@ import type { Mock } from 'vitest';
 
 import {
   AttachmentPathContext,
-  DUMMY_PATH
+  PLACEHOLDER_PATH
 } from '@mnaoumov/obsidian-lib/attachment-path';
 import {
   getAbstractFileOrNull,
@@ -210,7 +210,7 @@ describe('PluginApiImpl', () => {
     it('should stand the placeholder name in when the caller named no attachment', async () => {
       await pluginApi.getAttachmentFolderPath({ notePath: NOTE_PATH });
 
-      expect(getAttachmentFolderFullPathForPath).toHaveBeenCalledWith(expect.objectContaining({ attachmentFileName: DUMMY_PATH }));
+      expect(getAttachmentFolderFullPathForPath).toHaveBeenCalledWith(expect.objectContaining({ attachmentFileName: PLACEHOLDER_PATH }));
     });
 
     it('should pass the attachment name on when the caller supplied one', async () => {

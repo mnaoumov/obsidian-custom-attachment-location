@@ -12,8 +12,8 @@ import type {
 
 import {
   AttachmentPathContext,
-  DUMMY_PATH,
-  getAvailablePathForAttachments
+  getAvailablePathForAttachments,
+  PLACEHOLDER_PATH
 } from '@mnaoumov/obsidian-lib/attachment-path';
 import { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
 import {
@@ -465,7 +465,7 @@ describe('AttachmentPathManager', () => {
 
     it.each([
       { extension: 'png' },
-      { baseName: DUMMY_PATH },
+      { baseName: PLACEHOLDER_PATH },
       { notePath: null },
       { context: AttachmentPathContext.DeleteNote }
     ])('does not prepare aliases for images, placeholders, missing notes or deletion (%j)', async (options) => {
@@ -1411,7 +1411,7 @@ describe('AttachmentPathManager', () => {
       mockGetFileOrNull.mockReturnValue(null);
       isNoteMock.mockReturnValue(false);
       const result = await context.manager.getAvailablePathForAttachments({
-        attachmentFileBaseName: DUMMY_PATH,
+        attachmentFileBaseName: PLACEHOLDER_PATH,
         attachmentFileExtension: 'png',
         context: AttachmentPathContext.Unknown,
         notePathOrFile: null,
@@ -1449,7 +1449,7 @@ describe('AttachmentPathManager', () => {
       mockGetFileOrNull.mockReturnValue(noteFile);
       isNoteMock.mockReturnValue(true);
       const result = await context.manager.getAvailablePathForAttachments({
-        attachmentFileBaseName: DUMMY_PATH,
+        attachmentFileBaseName: PLACEHOLDER_PATH,
         attachmentFileExtension: 'png',
         context: AttachmentPathContext.Unknown,
         notePathOrFile: 'note.md',
@@ -1459,7 +1459,7 @@ describe('AttachmentPathManager', () => {
         shouldSkipGeneratedAttachmentFileName: true,
         shouldSkipMissingAttachmentFolderCreation: true
       });
-      expect(result).toBe(`assets/${DUMMY_PATH}.png`);
+      expect(result).toBe(`assets/${PLACEHOLDER_PATH}.png`);
     });
 
     it('should strip the import-files prefix and skip generated file name', async () => {
