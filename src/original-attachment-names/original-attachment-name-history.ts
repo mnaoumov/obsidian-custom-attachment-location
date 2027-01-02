@@ -38,7 +38,7 @@ type OriginalAttachmentNameHistoryEntry = readonly [key: string, operation: Orig
 
 /**
  * Keeps the synchronous lookup that the immutable shared operations, replayed in time order, add up to. Operations
- * newer than every applied one are applied on top; only an older one, delivered late by another device, replays the
+ * newer than every applied one are applied on top. An older one, usually delivered late by another device, replays the
  * history, which handles a rename delivered before the corresponding arrival. Removals remain in history so late
  * devices cannot resurrect it.
  */
