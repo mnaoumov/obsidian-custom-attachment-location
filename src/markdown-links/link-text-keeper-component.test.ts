@@ -114,7 +114,7 @@ describe('LinkTextKeeperComponent', () => {
   });
 
   function createReference(original: string): Reference {
-    return castTo<Reference>({ link: 'target', original });
+    return castTo<Reference>({ link: 'assets/Statement A.pdf', original });
   }
 
   function setBacklinks(path: string, links: string[]): void {
@@ -170,6 +170,27 @@ describe('LinkTextKeeperComponent', () => {
     await runOperations();
     expect(rememberFormerName).toHaveBeenCalledExactlyOnceWith({ fileName: 'Statement A.pdf', newPath: NEW_PATH, oldPath: OLD_PATH });
     expect(results).toStrictEqual(['[Statement A](<x1.pdf>)', '[Statement A.pdf](<x1.pdf>)', '[[x1.pdf|Statement A]]', '![Statement A|532](<x1.pdf>)', null, null]);
+  });
+
+  it('should put back a text with the extension that the update dropped from a wikilink', async () => {
+    await renameByTemplate(['[[assets/Statement A.pdf|Statement A.pdf]]']);
+    currentLinks = ['[[x1.pdf]]'];
+    await runOperations();
+    expect(results).toStrictEqual(['[[x1.pdf|Statement A.pdf]]']);
+  });
+
+  it('should leave a wikilink without a text alone when one had none before', async () => {
+    await renameByTemplate(['[[assets/Statement A.pdf|Statement A.pdf]]', '[[Statement A.pdf]]']);
+    currentLinks = ['[[x1.pdf]]'];
+    await runOperations();
+    expect(results).toStrictEqual([null]);
+  });
+
+  it('should put back a text with a size in a table', async () => {
+    await renameByTemplate([String.raw`![[Statement A.pdf\|Statement A\|532]]`]);
+    currentLinks = [String.raw`![[x1.pdf\|x1\|532]]`];
+    await runOperations();
+    expect(results).toStrictEqual([String.raw`![[x1.pdf\|Statement A\|532]]`]);
   });
 
   it('should leave the links to other files alone', async () => {

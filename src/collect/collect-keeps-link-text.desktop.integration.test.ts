@@ -50,7 +50,8 @@ const KEPT_LINES = [
   '- [Statement A](<target>)',
   '- [Statement B.pdf](<target>)',
   '- [[<target>|Statement C]]',
-  '- [my own text](<target>)'
+  '- [my own text](<target>)',
+  '- [[<target>|Statement E.pdf]]'
 ];
 
 describe('A generated attachment name and the texts of the links', () => {
@@ -123,7 +124,7 @@ async function runScenario(params: RunScenarioParams): Promise<LinkTextResult> {
 
       const SETTLE_DELAY_IN_MILLISECONDS = 2000;
       const RANDOM_NAME_TEMPLATE = '{{random:{length:12,letterCase:\'lower\'}}}';
-      const ATTACHMENT_LETTERS = ['A', 'B', 'C', 'D'];
+      const ATTACHMENT_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
       function isLocationSettings(value: unknown): value is LocationSettings {
         const record = value as null | Partial<LocationSettings>;
@@ -181,7 +182,8 @@ async function runScenario(params: RunScenarioParams): Promise<LinkTextResult> {
             '- [Statement A](<./note files/Statement A.pdf>)',
             '- [Statement B.pdf](<./note files/Statement B.pdf>)',
             `- [[${attachmentFolderPath}/Statement C.pdf|Statement C]]`,
-            '- [my own text](<./note files/Statement D.pdf>)'
+            '- [my own text](<./note files/Statement D.pdf>)',
+            `- [[${attachmentFolderPath}/Statement E.pdf|Statement E.pdf]]`
           ].join('\n')
         );
         await waitUntil({

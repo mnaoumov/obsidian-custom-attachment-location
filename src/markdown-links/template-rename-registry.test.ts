@@ -19,12 +19,12 @@ describe('templateRenameRegistry', () => {
     templateRenameRegistry.delete(OLD_PATH);
   });
 
-  it.each([NEW_PATH, 'assets/x1 1.pdf'])('should find an announced rename that ended at %s', (newPath) => {
+  it.each([NEW_PATH, 'assets/x1 1.pdf', 'assets/x1_2.pdf'])('should find an announced rename that ended at %s', (newPath) => {
     templateRenameRegistry.register(RENAME);
     expect(templateRenameRegistry.find({ newPath, oldPath: OLD_PATH })).toBe(RENAME);
   });
 
-  it.each(['other/x1.pdf', 'assets/Typed.pdf', 'assets/x1.png'])('should not take a rename to %s for the announced one', (newPath) => {
+  it.each(['other/x1.pdf', 'assets/Typed.pdf', 'assets/x1 map.pdf', 'assets/x1.png'])('should not take a rename to %s for the announced one', (newPath) => {
     templateRenameRegistry.register(RENAME);
     expect(templateRenameRegistry.find({ newPath, oldPath: OLD_PATH })).toBeNull();
   });

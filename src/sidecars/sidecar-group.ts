@@ -18,6 +18,8 @@ import {
 } from '@mnaoumov/typescript-lib/path';
 import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 
+import type { OriginalAttachmentNamesComponent } from '../original-attachment-names/original-attachment-names-component.ts';
+
 import {
   findSidecarBase,
   getSidecarPath
@@ -29,6 +31,7 @@ interface CopyWithSidecarsParams {
   readonly extensions: readonly string[];
   readonly newPath: string;
   readonly oldPathOrFile: string | TFile;
+  readonly originalAttachmentNamesComponent: OriginalAttachmentNamesComponent;
 }
 
 interface FindReusedCompanionsParams {
@@ -58,12 +61,15 @@ interface GetSidecarGroupPathsParams {
 
 /**
 Copies descendants using the base's actual destination and rolls back incomplete groups.
+
+Each copy gets the original name of its source, because a command may delete the source, and its record with it. A reused file keeps its own.
 */
 export async function copyWithSidecars(params: CopyWithSidecarsParams): Promise<string> {
   const { app, extensions } = params;
   const oldPath = typeof params.oldPathOrFile === 'string' ? params.oldPathOrFile : params.oldPathOrFile.path;
   const paths = extensions.length > 0 ? app.vault.getFiles().map((file) => file.path).filter((path) => dirname(path) === dirname(oldPath)) : [];
   const copiedPaths: string[] = [];
+  const sourcePathByCopiedPath = new Map<string, string>();
   try {
     const basePath = params.existingFile?.path ?? await copySafe({ app, newPath: params.newPath, oldPathOrFile: params.oldPathOrFile });
     if (basePath === oldPath) {
@@ -71,6 +77,7 @@ export async function copyWithSidecars(params: CopyWithSidecarsParams): Promise<
     }
     if (!params.existingFile) {
       copiedPaths.push(basePath);
+      sourcePathByCopiedPath.set(basePath, oldPath);
     }
     const destinations = getCompanionDestinations({ basePath, extensions, oldPath, paths });
     const reusedPaths = await findReusedCompanions({ app, destinations, shouldReuse: !!params.existingFile });
@@ -80,9 +87,13 @@ export async function copyWithSidecars(params: CopyWithSidecarsParams): Promise<
       }
       const copiedPath = await copySafe({ app, newPath: destinationPath, oldPathOrFile: sourcePath });
       copiedPaths.push(copiedPath);
+      sourcePathByCopiedPath.set(copiedPath, sourcePath);
       if (copiedPath !== destinationPath) {
         throw new Error(`Sidecar destination changed: ${destinationPath}`);
       }
+    }
+    for (const [copiedPath, sourcePath] of sourcePathByCopiedPath) {
+      params.originalAttachmentNamesComponent.rememberFormerName({ fileName: basename(sourcePath), newPath: copiedPath, oldPath: sourcePath });
     }
     return basePath;
   } catch (error) {

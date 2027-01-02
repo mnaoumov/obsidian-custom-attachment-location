@@ -16,6 +16,8 @@ After any rename, the link updaters take a text equal to the old file name for a
 - **The notes to restore are read synchronously inside the `rename` event**, while their links still show the old name. A renamed note is already at its new path then, so its relative links do not resolve, and its links come from its own cache.
 - **The restore is queued right after the event is over, on the queue all copies of `obsidian-lib` share**, which puts it behind the handler's job, and then waits for `fileManager.updateQueue`, where Obsidian's own update runs.
 - **A template with `{{attachmentFileName}}` in `insertedLinkText` opts out** (`shouldLinkTextFollowGeneratedName`): it asks for the current name. Our own `updateLink` calls pass the same answer as `shouldUpdateFileNameAlias`.
+- **A wikilink text with the extension can vanish instead of changing.** The updaters write `[[x1.pdf|x1.pdf]]` as `[[x1.pdf]]`, so a wikilink with no text gets the old name back, but only when every wikilink to the attachment in that note had a text before.
+- **The registry takes the announced name or that name with a duplicate suffix, nothing longer.** An announcement nobody carries out (a skipped or copied attachment) stays, and a looser match took a later rename by hand for it.
 - **Known limits.** A note that already shows the new name in some link is skipped, because its texts could not be told apart afterwards. A link rewrite the handler postpones past our job (its batch, or a busy vault) can still replace the text; the original name is in the store either way.
 
 `collect-keeps-link-text.desktop.integration.test.ts` covers a collect and a note rename with the real handler, its link updates on and off.

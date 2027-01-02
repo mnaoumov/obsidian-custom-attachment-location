@@ -163,7 +163,7 @@ function createBacklinks(map: Map<string, Reference[]>): CustomArrayDict<Referen
 }
 
 function createFile(path: string): TFile {
-  return strictProxy<TFile>({ name: path.split('/').at(-1) ?? path, path });
+  return strictProxy<TFile>({ path });
 }
 
 function createFolder(path: string): TFolder {

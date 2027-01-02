@@ -11,6 +11,12 @@ import {
 const MAX_EXPECTED_RENAMES = 1000;
 
 /**
+ * What a rename adds to the announced name when another file took that name first. The separator before the number is a
+ * setting (`duplicateNameSeparator`), a space by default.
+ */
+const DUPLICATE_SUFFIX_REG_EXP = /^(?:[^\p{L}\d]*\d+)?$/u;
+
+/**
  * A rename whose new name came from one of this plugin's file name templates.
  */
 export interface TemplateRename {
@@ -67,8 +73,13 @@ class TemplateRenameRegistry {
       return null;
     }
 
+    // Nothing more than that suffix is allowed: an announcement nobody carried out stays, and a name typed later may begin with the announced one.
     const extension = extname(expected.newPath);
-    return extname(params.newPath) === extension && basename(params.newPath).startsWith(basename(expected.newPath, extension)) ? expected : null;
+    const expectedBaseName = basename(expected.newPath, extension);
+    const baseName = basename(params.newPath, extension);
+    return extname(params.newPath) === extension && baseName.startsWith(expectedBaseName) && DUPLICATE_SUFFIX_REG_EXP.test(baseName.slice(expectedBaseName.length))
+      ? expected
+      : null;
   }
 
   /**

@@ -10,7 +10,8 @@ import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import {
   editReferences,
   extractReferenceFile,
-  replaceLinkCaption
+  replaceLinkCaption,
+  splitSubpath
 } from '@mnaoumov/obsidian-lib/link';
 import {
   getBacklinksForFileOrPath,
@@ -31,6 +32,7 @@ import {
   basename,
   extname
 } from '@mnaoumov/typescript-lib/path';
+import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import { TFile } from 'obsidian';
 
 import type { OriginalAttachmentNamesComponent } from '../original-attachment-names/original-attachment-names-component.ts';
@@ -41,9 +43,22 @@ import { shouldLinkTextFollowGeneratedName } from './link-text-policy.ts';
 import { templateRenameRegistry } from './template-rename-registry.ts';
 
 /**
- * The size an embed's text may end in: `photo|532`, `photo|532x400`.
+ * The size an embed's text may end in: `photo|532`, `photo|532x400`, and `photo\|532` in a table.
  */
-const SIZE_SUFFIX_REG_EXP = /\|\d+(?:x\d+)?$/;
+const SIZE_SUFFIX_REG_EXP = /\\?\|\d+(?:x\d+)?$/;
+
+/**
+ * A note or a canvas that showed the old name.
+ */
+interface Holder {
+  readonly file: TFile;
+
+  /**
+   * Whether a wikilink with no text lost it in the update. A text equal to the whole link, `[[x1.pdf|x1.pdf]]`, is
+   * written as `[[x1.pdf]]`. It is known only when every wikilink to the attachment had a text before.
+   */
+  readonly isMissingTextLost: boolean;
+}
 
 interface LinkTextKeeperComponentConstructorParams {
   readonly app: App;
@@ -57,10 +72,7 @@ interface LinkTextKeeperComponentConstructorParams {
  * The link texts of one attachment that wait to be put back.
  */
 interface PendingLinkTexts {
-  /**
-   * The notes and canvases that showed the old name.
-   */
-  readonly holderFiles: Set<TFile>;
+  readonly holders: Map<TFile, Holder>;
 
   /**
    * Every generated name the attachment got since. A second rename can come before the first one's links are settled.
@@ -77,6 +89,12 @@ interface PendingLinkTexts {
    */
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- Counted down as the queued operations end.
   operationCount: number;
+}
+
+interface RestoreLinkTextParams {
+  readonly holder: Holder;
+  readonly pending: PendingLinkTexts;
+  readonly reference: Reference;
 }
 
 /**
@@ -115,28 +133,28 @@ export class LinkTextKeeperComponent extends ComponentEx {
    *
    * @param rename - The announced rename.
    * @param newFileName - The name the attachment really got.
-   * @returns The files.
+   * @returns The notes and canvases.
    */
-  private findHolderFiles(rename: TemplateRename, newFileName: string): TFile[] {
+  private findHolders(rename: TemplateRename, newFileName: string): Holder[] {
+    const oldFileName = basename(rename.oldPath);
     // Synchronous, inside the vault's `rename` event: nothing has rewritten a link yet.
     const backlinks = getBacklinksForFileOrPath(this.app, rename.oldPath);
-    const referencesByPath = new Map<string, Reference[]>(backlinks.keys().map((path) => [path, backlinks.get(path) ?? []]));
+    const referencesByPath = new Map<string, Reference[]>(backlinks.keys().map((path) => [path, ensureNonNullable(backlinks.get(path))]));
 
     const noteCache = this.app.metadataCache.getCache(rename.notePath);
     if (noteCache) {
-      referencesByPath.set(rename.notePath, getReferences({ cache: noteCache }));
+      referencesByPath.set(rename.notePath, getReferences({ cache: noteCache }).filter((reference) => basename(splitSubpath(reference.link).linkPath) === oldFileName));
     }
 
-    const oldFileName = basename(rename.oldPath);
-    const holderFiles: TFile[] = [];
+    const holders: Holder[] = [];
     for (const [path, references] of referencesByPath) {
-      const holderFile = this.app.vault.getFileByPath(path);
+      const file = this.app.vault.getFileByPath(path);
       const linkTexts = references.map((reference) => getLinkText(reference));
-      if (holderFile && linkTexts.some((linkText) => isFileName(linkText, oldFileName)) && linkTexts.every((linkText) => !isFileName(linkText, newFileName))) {
-        holderFiles.push(holderFile);
+      if (file && linkTexts.some((linkText) => isFileName(linkText, oldFileName)) && linkTexts.every((linkText) => !isFileName(linkText, newFileName))) {
+        holders.push({ file, isMissingTextLost: linkTexts.includes(oldFileName) && references.every((reference) => !isWikilinkWithoutText(reference)) });
       }
     }
-    return holderFiles;
+    return holders;
   }
 
   private handleRename(file: TAbstractFile, oldPath: string): void {
@@ -154,15 +172,17 @@ export class LinkTextKeeperComponent extends ComponentEx {
     }
 
     const pending = this.pendingLinkTexts.get(file) ?? {
-      holderFiles: new Set<TFile>(),
+      holders: new Map<TFile, Holder>(),
       newFileNames: new Set<string>(),
       oldFileName,
       operationCount: 0
     };
-    for (const holderFile of this.findHolderFiles(rename, file.name)) {
-      pending.holderFiles.add(holderFile);
+    for (const holder of this.findHolders(rename, file.name)) {
+      if (!pending.holders.has(holder.file)) {
+        pending.holders.set(holder.file, holder);
+      }
     }
-    if (pending.holderFiles.size === 0) {
+    if (pending.holders.size === 0) {
       return;
     }
 
@@ -195,7 +215,8 @@ export class LinkTextKeeperComponent extends ComponentEx {
   }
 
   private async restoreLinkTexts(file: TFile, pending: PendingLinkTexts): Promise<void> {
-    for (const holderFile of pending.holderFiles) {
+    for (const holder of pending.holders.values()) {
+      const holderFile = holder.file;
       if (this.app.vault.getFileByPath(holderFile.path) !== holderFile) {
         continue;
       }
@@ -204,7 +225,7 @@ export class LinkTextKeeperComponent extends ComponentEx {
         app: this.app,
         pathOrFile: holderFile,
         pluginNoticeComponent: this.pluginNoticeComponent,
-        referenceConverter: (reference) => extractReferenceFile({ app: this.app, reference, sourcePathOrFile: holderFile }) === file ? restoreLinkText(reference, pending) : null,
+        referenceConverter: (reference) => extractReferenceFile({ app: this.app, reference, sourcePathOrFile: holderFile }) === file ? restoreLinkText({ holder, pending, reference }) : null,
         resourceLockComponent: this.resourceLockComponent
       });
     }
@@ -225,7 +246,17 @@ function isFileName(linkText: string, fileName: string): boolean {
   return name === fileName || name === basename(fileName, extname(fileName));
 }
 
-function restoreLinkText(reference: Reference, pending: PendingLinkTexts): null | string {
+function isWikilinkWithoutText(reference: Reference): boolean {
+  const parseLinkResult = parseLink(getRawLink(reference));
+  return !!parseLinkResult?.isWikilink && parseLinkResult.alias === undefined;
+}
+
+function restoreLinkText(params: RestoreLinkTextParams): null | string {
+  const { holder, pending, reference } = params;
+  if (isWikilinkWithoutText(reference)) {
+    return holder.isMissingTextLost ? getRawLink(reference).replace(/\]\]$/, () => `|${pending.oldFileName}]]`) : null;
+  }
+
   const linkText = getLinkText(reference);
   const newFileName = [...pending.newFileNames].find((fileName) => isFileName(linkText, fileName));
   if (newFileName === undefined) {

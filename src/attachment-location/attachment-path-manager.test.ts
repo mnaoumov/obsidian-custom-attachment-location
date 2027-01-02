@@ -1221,9 +1221,9 @@ describe('AttachmentPathManager', () => {
       });
     }
 
-    async function getProperPath(attachmentFile: TFile): Promise<null | string> {
+    async function getProperPath(attachmentFile: TFile, actionContext = ActionContext.CollectAttachments): Promise<null | string> {
       return await context.manager.getProperAttachmentPath({
-        actionContext: ActionContext.CollectAttachments,
+        actionContext,
         attachmentFile,
         noteFilePath: 'note.md',
         reference: castTo<Reference>({ link: 'x', original: 'x' }),
@@ -1260,6 +1260,15 @@ describe('AttachmentPathManager', () => {
 
     it('should move it onto the proper path once that path is free', async () => {
       await expect(getProperPath(createParkedFile('img 1'))).resolves.toBe('assets/img.png');
+    });
+
+    it.each([
+      [ActionContext.CollectAttachments, true],
+      [ActionContext.PlanCollectAttachments, false]
+    ])('should announce the rename a collect makes, and not the one a plan previews (%s)', async (actionContext, isAnnounced) => {
+      templateRenameRegistry.delete('assets/photo.png');
+      await expect(getProperPath(createParkedFile('photo'), actionContext)).resolves.toBe('assets/img.png');
+      expect(templateRenameRegistry.find({ newPath: 'assets/img.png', oldPath: 'assets/photo.png' }) !== null).toBe(isAnnounced);
     });
 
     it('should honour the configured duplicate separator', async () => {

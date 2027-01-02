@@ -641,20 +641,12 @@ export class AttachmentCollector {
                     existingFile: identicalFile,
                     extensions: pluginSettingsComponent.settings.sidecarExtensions,
                     newPath: result.newAttachmentPath,
-                    oldPathOrFile: result.oldAttachmentPath
+                    oldPathOrFile: result.oldAttachmentPath,
+                    originalAttachmentNamesComponent: attachmentPathManager.originalAttachmentNamesComponent
                   })
                 };
-                const copiedAttachmentPath = ensureNonNullable(result.newAttachmentPath);
-                // A file that was already there has a history of its own.
-                if (!identicalFile) {
-                  attachmentPathManager.originalAttachmentNamesComponent.rememberFormerName({
-                    fileName: basename(result.oldAttachmentPath),
-                    newPath: copiedAttachmentPath,
-                    oldPath: result.oldAttachmentPath
-                  });
-                }
                 movedAttachments.set(result.oldAttachmentPath, {
-                  newAttachmentPath: copiedAttachmentPath,
+                  newAttachmentPath: ensureNonNullable(result.newAttachmentPath),
                   wasCopied: true
                 });
                 await editReferences({

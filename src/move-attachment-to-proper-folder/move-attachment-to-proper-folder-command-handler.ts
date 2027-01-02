@@ -295,16 +295,9 @@ export class MoveAttachmentToProperFolderCommandHandler extends AbstractFileComm
         existingFile: identicalFile,
         extensions: this.pluginSettingsComponent.settings.sidecarExtensions,
         newPath: newAttachmentPath,
-        oldPathOrFile: attachmentFile
+        oldPathOrFile: attachmentFile,
+        originalAttachmentNamesComponent: this.attachmentPathManager.originalAttachmentNamesComponent
       });
-      // The original is deleted below when nothing else uses it, and its record with it. A file that was already there has a history of its own.
-      if (!identicalFile) {
-        this.attachmentPathManager.originalAttachmentNamesComponent.rememberFormerName({
-          fileName: attachmentFile.name,
-          newPath: copiedAttachmentPath,
-          oldPath: attachmentFile.path
-        });
-      }
 
       for (const relinkedNotePath of relinkedNotePaths) {
         await this.relinkNote({
