@@ -244,6 +244,7 @@ describe('ExternallyCreatedAttachmentHandlerComponent', () => {
       attachmentFile,
       identicalFile,
       pluginNoticeComponent: null,
+      pluginSettingsComponent: expect.objectContaining({ settings: expect.any(PluginSettings) as PluginSettings }) as PluginSettingsComponent,
       resourceLockComponent: null
     });
   });

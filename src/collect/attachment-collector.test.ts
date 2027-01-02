@@ -84,6 +84,7 @@ import type { HandedOverSettings } from '../advanced-rename-and-delete-handler/a
 import type { HandedOverSettingsComponent } from '../advanced-rename-and-delete-handler/handed-over-settings-component.ts';
 import type { AttachmentPathManager } from '../attachment-location/attachment-path-manager.ts';
 import type { NetworkImageDownloader } from '../network-images/network-image-downloader.ts';
+import type { OriginalAttachmentNamesComponent } from '../original-attachment-names/original-attachment-names-component.ts';
 import type { CustomAttachmentLocationApi } from '../plugin-api/plugin-api.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 import type { PluginSettings } from '../settings/plugin-settings.ts';
@@ -146,6 +147,7 @@ interface SettingsLike {
   collectedAttachmentFileName: string;
   readonly emptyFolderBehavior: EmptyFolderBehavior;
   readonly getTimeoutInMilliseconds: () => number;
+  readonly insertedLinkText: string;
   readonly isAttachmentUnitFolder: (path: string) => boolean;
   readonly isExcludedFromAttachmentCollecting: (path: string) => boolean;
   readonly isExcludedFromMultipleNotesCheck: (path: string) => boolean;
@@ -256,6 +258,7 @@ const shouldConfirmMock = vi.mocked(confirm);
 const mockAddToQueue = vi.mocked(addToQueue);
 const mockAddToQueueAndWait = vi.mocked(addToQueueAndWait);
 const mockCleanupEmptyFolders = vi.mocked(cleanupEmptyFolders);
+const mockRememberFormerName = vi.fn<OriginalAttachmentNamesComponent['rememberFormerName']>();
 const mockCopySafe = vi.mocked(copySafe);
 const mockRenameSafe = vi.mocked(renameSafe);
 const mockGetCanvasReferences = vi.mocked(getCanvasReferences);
@@ -406,6 +409,7 @@ describe('AttachmentCollector', () => {
       collectedAttachmentFileName: '',
       emptyFolderBehavior: EmptyFolderBehavior.DeleteWithEmptyParents,
       getTimeoutInMilliseconds: vi.fn<() => number>().mockReturnValue(1000),
+      insertedLinkText: '',
       isAttachmentUnitFolder: vi.fn<(path: string) => boolean>().mockReturnValue(false),
       isExcludedFromAttachmentCollecting: vi.fn<(path: string) => boolean>().mockReturnValue(false),
       isExcludedFromMultipleNotesCheck: vi.fn<(path: string) => boolean>().mockReturnValue(false),
@@ -448,7 +452,8 @@ describe('AttachmentCollector', () => {
     getSequenceNumberMap = vi.fn<AttachmentPathManager['getSequenceNumberMap']>().mockResolvedValue(new Map());
     attachmentPathManager = strictProxy<AttachmentPathManager>({
       getProperAttachmentPath: (params) => getProperAttachmentPath(params),
-      getSequenceNumberMap: (noteFilePath) => getSequenceNumberMap(noteFilePath)
+      getSequenceNumberMap: (noteFilePath) => getSequenceNumberMap(noteFilePath),
+      originalAttachmentNamesComponent: strictProxy<OriginalAttachmentNamesComponent>({ rememberFormerName: mockRememberFormerName })
     });
     abortSignalComponent = strictProxy<AbortSignalComponent>({
       abortSignal: new AbortController().signal
@@ -707,6 +712,7 @@ describe('AttachmentCollector', () => {
         attachmentFile,
         identicalFile,
         pluginNoticeComponent,
+        pluginSettingsComponent,
         resourceLockComponent,
         skippedCanvasPaths: new Set(['note.md'])
       });
@@ -1297,6 +1303,8 @@ describe('AttachmentCollector', () => {
         });
         expect(matchingResult).toBe('![](attachments/img.png)');
         expect(nonMatchingResult).toBeUndefined();
+        expect(mockUpdateLink).toHaveBeenCalledWith(expect.objectContaining({ shouldUpdateFileNameAlias: false }));
+        expect(mockRememberFormerName).toHaveBeenCalledExactlyOnceWith({ fileName: 'img.png', newPath: 'attachments/img.png', oldPath: 'img.png' });
       });
 
       it('should point the note at an identical copy already at the destination instead of copying again', async () => {
@@ -1318,6 +1326,7 @@ describe('AttachmentCollector', () => {
         expect(mockCopySafe).not.toHaveBeenCalled();
         // The other notes still use the original, so nothing is merged or trashed.
         expect(mockMergeIntoIdenticalAttachment).not.toHaveBeenCalled();
+        expect(mockRememberFormerName).not.toHaveBeenCalled();
         expect(mockUpdateLink).toHaveBeenCalledWith(expect.objectContaining({ newTargetPathOrFile: 'attachments/img.png' }));
         expect(matchingResult).toBe('![](attachments/img.png)');
       });
@@ -1583,7 +1592,8 @@ describe('AttachmentCollector', () => {
         expect(mockUpdateLink).toHaveBeenCalledWith(expect.objectContaining({
           newTargetPathOrFile: 'attachments/img.png',
           oldTargetPathOrFile: 'img.png',
-          reference: textRef.originalReference
+          reference: textRef.originalReference,
+          shouldUpdateFileNameAlias: false
         }));
         expect(mockApplyFileChanges).toHaveBeenCalledTimes(1);
         const applyParams = castTo<ApplyFileChangesParamsLike>(mockApplyFileChanges.mock.calls[0]?.[0]);

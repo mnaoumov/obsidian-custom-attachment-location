@@ -25,6 +25,7 @@ import type { PluginSettingsComponent } from '../settings/plugin-settings-compon
 
 import { readImportedAttachmentContent } from '../attachment-saving/imported-attachment-content.ts';
 import { translationsMap } from '../i18n/locales/translations-map.ts';
+import { templateRenameRegistry } from '../markdown-links/template-rename-registry.ts';
 import { PluginSettings } from '../settings/plugin-settings.ts';
 import { ActionContext } from '../tokens/token-evaluator-context.ts';
 import { SidecarAttachmentsComponent } from './sidecar-attachments-component.ts';
@@ -171,6 +172,18 @@ describe('sidecar attachment operations', () => {
     expect(app.vault.getFileByPath('renamed.mkv.p7s')).not.toBeNull();
     expect(app.vault.getFileByPath('renamed.srt')).not.toBeNull();
     expect(app.vault.getFileByPath('assets/video.srt')).toBeNull();
+  });
+
+  it('announces a companion move when a template renamed its base', async () => {
+    const base = await app.vault.create('assets/report.html', 'base');
+    await app.vault.create('assets/report.html.p7s', 'signature');
+    const register = vi.spyOn(templateRenameRegistry, 'register');
+    templateRenameRegistry.register({ newPath: 'assets/x1.html', notePath: 'note.md', oldPath: 'assets/report.html' });
+    await app.vault.rename(base, 'assets/x1.html');
+    expect(register).toHaveBeenLastCalledWith({ newPath: 'assets/x1.html.p7s', notePath: 'note.md', oldPath: 'assets/report.html.p7s' });
+    templateRenameRegistry.delete('assets/report.html');
+    templateRenameRegistry.delete('assets/report.html.p7s');
+    register.mockRestore();
   });
 
   it('refuses an occupied companion destination before moving the base', async () => {

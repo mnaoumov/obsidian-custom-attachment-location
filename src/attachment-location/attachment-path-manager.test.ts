@@ -58,6 +58,7 @@ import type { TokenValidator } from '../tokens/token-validator.ts';
 import { NewAttachmentOperation } from '../attachment-saving/new-attachment-operation.ts';
 import { selfWriteRegistry } from '../externally-created-attachments/self-write-registry.ts';
 import { translationsMap } from '../i18n/locales/translations-map.ts';
+import { templateRenameRegistry } from '../markdown-links/template-rename-registry.ts';
 import { PluginSettings } from '../settings/plugin-settings.ts';
 import { promptWithPreview } from '../tokens/prompt/prompt-with-preview-modal.ts';
 import { Substitutions } from '../tokens/substitutions.ts';
@@ -1203,6 +1204,7 @@ describe('AttachmentPathManager', () => {
       });
 
       expect(result).toBe('assets/new-note-img.png');
+      expect(templateRenameRegistry.find({ newPath: 'assets/new-note-img.png', oldPath: attachmentFile.path })?.notePath).toBe('new-note.md');
       expect(context.expectArrival).not.toHaveBeenCalled();
       expect(context.reportUnknown).not.toHaveBeenCalled();
     });
@@ -1219,9 +1221,9 @@ describe('AttachmentPathManager', () => {
       });
     }
 
-    async function getProperPath(attachmentFile: TFile): Promise<null | string> {
+    async function getProperPath(attachmentFile: TFile, actionContext = ActionContext.CollectAttachments): Promise<null | string> {
       return await context.manager.getProperAttachmentPath({
-        actionContext: ActionContext.CollectAttachments,
+        actionContext,
         attachmentFile,
         noteFilePath: 'note.md',
         reference: castTo<Reference>({ link: 'x', original: 'x' }),
@@ -1258,6 +1260,15 @@ describe('AttachmentPathManager', () => {
 
     it('should move it onto the proper path once that path is free', async () => {
       await expect(getProperPath(createParkedFile('img 1'))).resolves.toBe('assets/img.png');
+    });
+
+    it.each([
+      [ActionContext.CollectAttachments, true],
+      [ActionContext.PlanCollectAttachments, false]
+    ])('should announce the rename a collect makes, and not the one a plan previews (%s)', async (actionContext, isAnnounced) => {
+      templateRenameRegistry.delete('assets/photo.png');
+      await expect(getProperPath(createParkedFile('photo'), actionContext)).resolves.toBe('assets/img.png');
+      expect(templateRenameRegistry.find({ newPath: 'assets/img.png', oldPath: 'assets/photo.png' }) !== null).toBe(isAnnounced);
     });
 
     it('should honour the configured duplicate separator', async () => {
@@ -1306,6 +1317,7 @@ describe('AttachmentPathManager', () => {
 
     it('should rename the attachment in its own folder, by the rename template', async () => {
       await expect(getRenamedPath(createAttachment('notes/assets/Pasted image.png'))).resolves.toBe('notes/assets/renamed-2.png');
+      expect(templateRenameRegistry.find({ newPath: 'notes/assets/renamed-2.png', oldPath: 'notes/assets/Pasted image.png' })).not.toBeNull();
       expect(context.getAvailablePath).toHaveBeenCalledWith('notes/assets/renamed-2', 'png');
     });
 

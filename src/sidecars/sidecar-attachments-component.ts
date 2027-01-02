@@ -25,6 +25,7 @@ import {
   wrapContentRead
 } from '../attachment-saving/imported-attachment-content.ts';
 import { selfWriteRegistry } from '../externally-created-attachments/self-write-registry.ts';
+import { templateRenameRegistry } from '../markdown-links/template-rename-registry.ts';
 import {
   ActionContext,
   isNonInteractiveActionContext
@@ -202,6 +203,8 @@ export class SidecarAttachmentsComponent extends MonkeyAroundComponent {
         }
         const oldPath = file.path;
         const companions = this.getCompanionMoves(file, newPath);
+        // Read before the base moves, because its `rename` event uses the announcement up.
+        const baseRename = templateRenameRegistry.find({ newPath, oldPath });
         for (const move of companions) {
           if (await app.vault.exists(move.newPath) && move.file.path !== move.newPath) {
             throw new Error(t(($) => $.notice.sidecarDestinationExists, { path: move.newPath }));
@@ -212,6 +215,9 @@ export class SidecarAttachmentsComponent extends MonkeyAroundComponent {
         try {
           for (const move of companions) {
             this.moving.add(move.file);
+            if (baseRename) {
+              templateRenameRegistry.register({ newPath: move.newPath, notePath: baseRename.notePath, oldPath: move.oldPath });
+            }
             try {
               await app.fileManager.renameFile(move.file, move.newPath);
               moved.push(move);

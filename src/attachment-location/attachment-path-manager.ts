@@ -63,6 +63,7 @@ import {
   codeNode,
   translateFragment
 } from '../i18n/translate-fragment.ts';
+import { templateRenameRegistry } from '../markdown-links/template-rename-registry.ts';
 import { AttachmentOperation } from '../settings/attachment-operation.ts';
 import {
   formatString,
@@ -73,6 +74,7 @@ import {
   ActionContext,
   attachmentPathContextToActionContext,
   isCollectActionContext,
+  isNonInteractiveActionContext,
   TemplatePart
 } from '../tokens/token-evaluator-context.ts';
 import {
@@ -116,6 +118,12 @@ const MAX_NOTE_REFERENCE_RESOLUTIONS = 100;
  * What the settings preview shows where `{{prompt}}` would ask: the token itself, since the answer is the user's.
  */
 const PROMPT_TOKEN_PREVIEW = '{{prompt}}';
+
+interface AnnounceNoteRenameParams {
+  readonly existingAttachmentFile: null | TFile;
+  readonly newPath: string;
+  readonly notePath: string | undefined;
+}
 
 interface AttachmentPathManagerCleanKeptFileBaseNameParams {
   readonly fileBaseName: string;
@@ -457,6 +465,11 @@ export class AttachmentPathManager {
       });
     }
 
+    if (params.context === AttachmentPathContext.RenameNote) {
+      // Before the query check below: `Advanced Rename and Delete Handler` asks that way, and then renames the attachment itself.
+      announceNoteRename({ existingAttachmentFile: resolvedOriginalAttachmentFileName.existingAttachmentFile, newPath: attachmentPath, notePath: noteFilePath });
+    }
+
     /*
      * Claim every path this resolver hands out, so the externally-created-attachment handler does not
      * process a file the plugin itself just named. It covers the core save flows that resolve here and
@@ -743,6 +756,9 @@ export class AttachmentPathManager {
       return null;
     }
 
+    if (!isNonInteractiveActionContext(params.actionContext)) {
+      templateRenameRegistry.register({ newPath: newAttachmentPath, notePath: params.noteFilePath, oldPath: params.attachmentFile.path });
+    }
     return newAttachmentPath;
   }
 
@@ -792,11 +808,11 @@ export class AttachmentPathManager {
     }
 
     // A change of case alone is a rename of this very file, so the name is not taken.
-    if (properPath.toLowerCase() === attachmentFile.path.toLowerCase()) {
-      return properPath;
-    }
-
-    return this.app.vault.getAvailablePath(join(folderPath, basename(newAttachmentFileName, `.${attachmentFile.extension}`)), attachmentFile.extension);
+    const newAttachmentPath = properPath.toLowerCase() === attachmentFile.path.toLowerCase()
+      ? properPath
+      : this.app.vault.getAvailablePath(join(folderPath, basename(newAttachmentFileName, `.${attachmentFile.extension}`)), attachmentFile.extension);
+    templateRenameRegistry.register({ newPath: newAttachmentPath, notePath: params.noteFilePath, oldPath: attachmentFile.path });
+    return newAttachmentPath;
   }
 
   public async getSequenceNumberMap(noteFilePath: string): Promise<Map<string, number>> {
@@ -1281,6 +1297,12 @@ export class AttachmentPathManager {
     }
 
     return { cursorLine, sequenceNumberByAttachmentPath };
+  }
+}
+
+function announceNoteRename(params: AnnounceNoteRenameParams): void {
+  if (params.existingAttachmentFile && params.notePath !== undefined) {
+    templateRenameRegistry.register({ newPath: params.newPath, notePath: params.notePath, oldPath: params.existingAttachmentFile.path });
   }
 }
 

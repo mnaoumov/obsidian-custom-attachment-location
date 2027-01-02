@@ -60,4 +60,10 @@ caption: Turn off the template and insert the same example
 await require('/demoSetup.ts').insertOriginalNameLinkDemo(app, false);
 ```
 
+## When a pattern renames the attachment later
+
+A link text equal to the attachment's file name, with or without the extension, normally follows a rename. It does not follow a name that one of this plugin's patterns generated, because that would erase the only readable name: after a collect, a rename of attachments, or a note rename that renames its attachments, `[Statement](<Statement.pdf>)` still says `Statement`. This holds for a blank **Inserted link text** as well. A wikilink with no text of its own, `[[Statement.pdf]]`, shows its target, so it does show the new name.
+
+The exception is a template that contains `{{attachmentFileName}}`. It asks for the current name, so those texts change to the generated one.
+
 Relevant setting: `insertedLinkText` (see [06 Settings](<./06 Settings.md>)).

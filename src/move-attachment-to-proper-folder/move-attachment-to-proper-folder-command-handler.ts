@@ -34,6 +34,7 @@ import type { PluginSettingsComponent } from '../settings/plugin-settings-compon
 
 import { findIdenticalAttachmentFile } from '../attachment-location/identical-attachment.ts';
 import { buildBulkOperationSummary } from '../bulk-operations/bulk-operation-summary.ts';
+import { shouldLinkTextFollowGeneratedName } from '../markdown-links/link-text-policy.ts';
 import { MoveAttachmentToProperFolderUsedByMultipleNotesMode } from '../settings/plugin-settings.ts';
 import {
   copyWithSidecars,
@@ -294,7 +295,8 @@ export class MoveAttachmentToProperFolderCommandHandler extends AbstractFileComm
         existingFile: identicalFile,
         extensions: this.pluginSettingsComponent.settings.sidecarExtensions,
         newPath: newAttachmentPath,
-        oldPathOrFile: attachmentFile
+        oldPathOrFile: attachmentFile,
+        originalAttachmentNamesComponent: this.attachmentPathManager.originalAttachmentNamesComponent
       });
 
       for (const relinkedNotePath of relinkedNotePaths) {
@@ -393,7 +395,8 @@ export class MoveAttachmentToProperFolderCommandHandler extends AbstractFileComm
             newSourcePathOrFile: noteFile,
             newTargetPathOrFile: params.newAttachmentPath,
             oldTargetPathOrFile: params.attachmentFile,
-            reference: link
+            reference: link,
+            shouldUpdateFileNameAlias: shouldLinkTextFollowGeneratedName(this.pluginSettingsComponent.settings)
           })
           : undefined;
       },
