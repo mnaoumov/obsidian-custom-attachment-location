@@ -252,6 +252,25 @@ describe('LinkTextKeeperComponent', () => {
     finishFirst?.();
   });
 
+  it('should keep what the first rename saw in a note that the second one finds again', async () => {
+    let finishFirst: (() => void) | undefined;
+    mockAddToQueueAndWait.mockImplementationOnce(({ operationFunction }) => {
+      operations.push(operationFunction);
+      return new Promise<void>((resolve) => {
+        finishFirst = resolve;
+      });
+    });
+    await renameByTemplate(['[Statement A](<target>)', '[[assets/Statement A.pdf|Statement A.pdf]]']);
+    // By now the update dropped the text of the wikilink, so the second rename alone could not know that there was one.
+    setBacklinks('note.md', ['[x1](<target>)', '[[x1.pdf]]']);
+    templateRenameRegistry.register({ newPath: 'assets/x2.pdf', notePath: 'missing.md', oldPath: NEW_PATH });
+    await rename('assets/x2.pdf');
+    currentLinks = ['[[x2.pdf]]'];
+    await operations.at(-1)?.(new AbortController().signal);
+    expect(results).toStrictEqual(['[[x2.pdf|Statement A.pdf]]']);
+    finishFirst?.();
+  });
+
   it('should read the link inside a canvas text node', async () => {
     const textNodeReference = castTo<Reference>({
       isCanvas: true,
