@@ -31,7 +31,7 @@ The `./` means "relative to the folder of the note you are editing", and `{{note
 
 No image to hand? You can ask the plugin where a paste **would** go without pasting anything. The button calls the same function Obsidian calls when you paste, so the answer is the real one:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Where would a pasted image go?
 ---
@@ -55,35 +55,35 @@ Open **Settings -> Community plugins -> `Custom Attachment Location`** and edit 
 
 Each is a button, since token patterns are exactly the kind of string that is easy to mistype. Press one, then ask where a paste would go:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: One shared folder (`assets`)
 ---
 await require('/demoSetup.ts').changeSettings(app, { attachmentFolderPath: 'assets' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: A folder next to each note (`./attachments`)
 ---
 await require('/demoSetup.ts').changeSettings(app, { attachmentFolderPath: './attachments' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Per-note, then split by year
 ---
 await require('/demoSetup.ts').changeSettings(app, { attachmentFolderPath: './assets/{{noteFileName}}/{{date:{momentJsFormat:\'YYYY\'}}}' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Where would a pasted image go now?
 ---
 await require('/demoSetup.ts').previewAttachmentPath(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Restore this vault's default patterns
 ---
@@ -109,14 +109,14 @@ Each of Obsidian's four options lands where Obsidian itself puts it:
 
 **Collect attachments** follows it too, unless you gave collecting a folder of its own (see [05 Collect attachments](<./05 Collect attachments.md>)).
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Follow Obsidian's own setting
 ---
 await require('/demoSetup.ts').changeSettings(app, { shouldFollowObsidianAttachmentLocation: true });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Where would a paste go, following Obsidian?
 ---

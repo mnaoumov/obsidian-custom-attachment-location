@@ -29,7 +29,7 @@ Every demo on this page works the same way. A set-up button creates a folder of 
 
 This one creates `Collect demo/`: a note, `Collect demo`, embedding `loose/image.png` - an attachment sitting outside the folder the settings name.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the collect demo
 ---
@@ -38,7 +38,7 @@ await require('/demoSetup.ts').setUpCollectDemo(app, 'basic');
 
 Collect it. The image moves to `assets/Collect demo/image.png`, the folder **Location for new attachments** (`./assets/{{noteFileName}}`) gives the note.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect the attachments of Collect demo
 ---
@@ -47,7 +47,7 @@ await require('/demoSetup.ts').collectInDemo(app, 'basic');
 
 Now change **Location for new attachments** to `./attachments` and collect again. The image follows the new pattern to `attachments/image.png`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Change the location to ./attachments and collect again
 ---
@@ -80,7 +80,7 @@ Two things worth knowing:
 
 The set-up button creates `Destination demo/` with **Location for new attachments** set to its `_Attachments` folder and **Collected attachment folder path** empty. Its note, `Example Note`, embeds `_Attachments/image.png`, as if you had pasted it there.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the destination demo
 ---
@@ -89,7 +89,7 @@ await require('/demoSetup.ts').setUpCollectDemo(app, 'destination');
 
 Collect the note. The image stays in `_Attachments`, because both settings resolve to the same folder.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect with no destination of its own
 ---
@@ -98,7 +98,7 @@ await require('/demoSetup.ts').collectInDemo(app, 'destination');
 
 Set **Collected attachment folder path** to `./{{noteFileName}}.assets` and collect again. The image moves into `Example Note.assets/` beside the note.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Give collecting its own destination and collect again
 ---
@@ -109,7 +109,7 @@ await demoSetup.collectInDemo(app, 'destination');
 
 Paste another image. It still lands in `_Attachments`, untouched by the collect destination. The button saves a sample image under the folder and the name a paste would get.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Save a new image the way a paste would
 ---
@@ -153,7 +153,7 @@ Turn on **Skip collecting attachments referenced by a raw path** (`shouldSkipCol
 
 The set-up button creates `Raw path demo/` with an image and two notes: `raw-ref` shows the image through raw HTML, an `<img src=...>` tag Obsidian does not index, and `Embed` embeds it the ordinary way. The setting starts **off**.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the raw-path demo with the setting off
 ---
@@ -162,7 +162,7 @@ await require('/demoSetup.ts').setUpCollectDemo(app, 'rawPath');
 
 Collect `Embed`. The image moves to `assets/Embed/`, even though `raw-ref` still points at the old path, so the raw HTML now shows nothing.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Embed with the setting off
 ---
@@ -171,14 +171,14 @@ await require('/demoSetup.ts').collectInDemo(app, 'rawPath');
 
 Start over with the setting **on** and collect again. The image is left where it is, and a notice reports that it is referenced by a raw path.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Start over with the setting on
 ---
 await require('/demoSetup.ts').setUpCollectDemo(app, 'rawPath', { shouldSkipCollectingAttachmentsReferencedByRawPath: true });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Embed with the setting on
 ---
@@ -197,7 +197,7 @@ The files are compared by content, not by name. Two different images that happen
 
 The set-up button creates `Dedupe demo/` holding the same image twice under the same name, `a/image.png` and `b/image.png`, each embedded from its own note. It sets **Location for new attachments** to the demo's `_Attachments` folder, leaves **Rename collected attachments** off so the names survive, and starts with the setting **off**.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the dedupe demo with the setting off
 ---
@@ -206,7 +206,7 @@ await require('/demoSetup.ts').setUpCollectDemo(app, 'dedupe');
 
 Collect both notes. `_Attachments` ends up holding `image.png` and `image 1.png`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Note A and Note B with the setting off
 ---
@@ -215,14 +215,14 @@ await require('/demoSetup.ts').collectInDemo(app, 'dedupe', ['a/Note A.md', 'b/N
 
 Start over with the setting **on** and collect both again. `_Attachments` holds one `image.png`, both notes embed it, and the second copy is in the trash.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Start over with deduplication on
 ---
 await require('/demoSetup.ts').setUpCollectDemo(app, 'dedupe', { shouldDeduplicateIdenticalAttachments: true });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Note A and Note B with deduplication on
 ---
@@ -254,7 +254,7 @@ Two things worth knowing:
 
 The set-up button creates `Unit folder demo/` with `saved-page/page_files/logo.png` and `saved-page/page_files/style.css`, and a note, `Saved page`, embedding only `logo.png`. **Attachment unit folders** starts empty.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the unit-folder demo with the setting empty
 ---
@@ -263,7 +263,7 @@ await require('/demoSetup.ts').setUpCollectDemo(app, 'unitFolder');
 
 Collect the note. Only `logo.png` moves, to `assets/Saved page/`, and `style.css` is stranded.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Saved page with no unit folder
 ---
@@ -272,14 +272,14 @@ await require('/demoSetup.ts').collectInDemo(app, 'unitFolder');
 
 Start over with `saved-page/page_files` listed under **Attachment unit folders** and collect again. The whole `page_files` folder moves to `assets/Saved page/page_files/`, `style.css` included.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Start over with page_files as a unit folder
 ---
 await require('/demoSetup.ts').setUpCollectDemo(app, 'unitFolder', { attachmentUnitFolderPaths: ['Materials/05 Collect attachments/Unit folder demo/saved-page/page_files'] });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Saved page with the unit folder
 ---
@@ -312,7 +312,7 @@ Five things worth knowing:
 
 **Note priorities** belongs to **`Advanced Rename and Delete Handler`** since 12.0.0, so it is set in that plugin's settings tab. The set-up button creates `Note priorities demo/` with `shared.png` embedded by a note, `Note`, and by a drawing, `Drawing.excalidraw.md`. **Note priorities** starts empty and **Collect attachment used by multiple notes mode** is `Skip`. The drawing is a plain file with the drawing's extension, so `Excalidraw` does not need to be installed.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the note-priorities demo
 ---
@@ -321,7 +321,7 @@ await require('/demoSetup.ts').setUpCollectDemo(app, 'priorities');
 
 Collect `Note` with the list empty. The image is left alone: two notes reference it, nothing ranks them, and the mode says skip.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Note with no priorities
 ---
@@ -330,7 +330,7 @@ await require('/demoSetup.ts').collectInDemo(app, 'priorities');
 
 Set **Note priorities** to `.md` then `.excalidraw.md`, and collect the *drawing*. The image moves into the markdown note's attachment folder, `assets/Note/`, because `Note` outranks the drawing, and a notice names `Note`, with a link to open it, so you can see who really owns the image.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Rank .md above .excalidraw.md and collect the drawing
 ---
@@ -341,7 +341,7 @@ await demoSetup.collectInDemo(app, 'priorities', ['Drawing.excalidraw.md']);
 
 Collect `Note` itself. The image is already in its folder, so nothing moves and nothing is reported.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Note now that it owns the image
 ---
@@ -350,7 +350,7 @@ await require('/demoSetup.ts').collectInDemo(app, 'priorities');
 
 Embed the image in a *second* markdown note, set the mode to `Prompt` so the plugin asks instead of skipping, and collect `Note` again. The two markdown notes now tie, so the dialog appears and names those two. The drawing, which the list ranked below them, is not on it. The dialog is left open for you to answer.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Add a second markdown note and collect into a tie
 ---
@@ -373,7 +373,7 @@ This is the mirror image of `excludePathsFromMultipleNotesCheck`. That one names
 
 The set-up button creates `Shared type demo/` with two files, `shared.af` and `shared.png`, each linked from two ordinary notes, `Note A` and `Note B`. The mode is **Skip** and the extension list starts empty.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the shared-type demo with no extension listed
 ---
@@ -382,7 +382,7 @@ await require('/demoSetup.ts').setUpCollectDemo(app, 'extensions');
 
 Collect `Note A`. Nothing moves: both files are referenced by two notes, and the mode says skip.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Note A with no extension listed
 ---
@@ -391,14 +391,14 @@ await require('/demoSetup.ts').collectInDemo(app, 'extensions');
 
 Start over with `af` listed under **Exclude extensions from multiple notes check** and collect again. `shared.af` moves into `assets/Note A/`, and the link in `Note B` follows it. `shared.png` is skipped again, so the list exempts the types you named rather than switching the check off.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Start over with af listed
 ---
 await require('/demoSetup.ts').setUpCollectDemo(app, 'extensions', { excludeExtensionsFromMultipleNotesCheck: ['af'] });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Collect Note A with af listed
 ---
@@ -411,7 +411,7 @@ Manual equivalent: link two files from two notes, run **Collect attachments in c
 
 The demos on this page change settings that apply to the whole vault: the location for new attachments, the collect destination, and every switch above, plus **Note priorities** in **`Advanced Rename and Delete Handler`**. This button puts all of them back to the values this vault ships with.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Restore the collect settings
 ---

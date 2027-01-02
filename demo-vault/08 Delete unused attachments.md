@@ -27,7 +27,7 @@ It is deliberately careful, because it deletes your data:
 
 Click the button below. It creates a note `Delete unused demo` whose attachment folder holds two images: `keep.png` (embedded in the note) and `orphan.png` (referenced by nothing).
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the delete-unused demo
 ---
@@ -87,7 +87,7 @@ Two things it will not do:
 
 Click the button below. It creates a note whose attachment folder holds two unit folders: `page_files/` (a drawing plus the image it embeds - nothing outside points at either) and `kept_files/` (an image the note embeds, plus a sibling nothing references).
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the unit-folder delete demo
 ---
@@ -157,7 +157,7 @@ It applies to the **whole-vault command only**. The per-note and per-folder comm
 
 Click the button below. It creates `Ownerless demo/` holding two attachment folders: `Kept note/` (whose note exists and embeds its image) and `Gone note/` (whose note does **not** exist - the case this is about).
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the ownerless-attachment demo
 ---
@@ -209,7 +209,7 @@ If exactly one note is left referencing the attachment, it wins outright. If sev
 
 Click the button below. It creates `Shared A/` holding a note and `Shared A/attachments/shared.png`, plus `Shared B/` whose note embeds that same image.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the shared-attachment deletion demo
 ---
