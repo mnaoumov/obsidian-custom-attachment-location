@@ -83,4 +83,6 @@ The next time Obsidian starts, the plugin removes the **Excluded files** entries
 
 ## Recovery
 
+The shared history holds the names, and the renames and removals of files that have one. A rename or removal of any other file, such as a note, stays on the device that saw it for up to 30 days, in case the file's original name arrives late from another device. Only then is it shared.
+
 Names captured while synchronization is disabled remain in the same local causal store and are merged when you enable it again. The legacy `original-attachment-names.json` remains untouched as recovery input. Original source paths are not recorded. A broken or incomplete transition fails closed so it cannot silently start a new independent writer: finish synchronization or restore the conflicting files from backup before retrying. Keep the history folder, its device logs and snapshots together; current attachment names alone cannot reconstruct their history.

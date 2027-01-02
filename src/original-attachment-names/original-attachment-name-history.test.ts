@@ -136,6 +136,19 @@ describe('OriginalAttachmentNameHistory', () => {
     }
   });
 
+  it.each(Array.from({ length: 20 }, (_, index) => index + 1))('names every rename and removal the lookup needs, whatever order they arrive in (seed %i)', (seed) => {
+    const MAX_BATCH_LENGTH = 6;
+    const random = createRandom(seed);
+    const entries = createRandomEntries(random);
+    const history = new OriginalAttachmentNameHistory();
+    for (let start = 0; start < entries.length; start += MAX_BATCH_LENGTH) {
+      history.merge(entries.slice(start, start + MAX_BATCH_LENGTH));
+    }
+    const needed = entries.filter(([key, operation]) => operation.fileName !== undefined || history.matchedKeys.has(key));
+    expect(needed.length).toBeLessThan(entries.length);
+    expect(replayInFull(needed)).toStrictEqual(replayInFull(entries));
+  });
+
   it('replays the history when a known record arrives with another value', () => {
     const history = new OriginalAttachmentNameHistory();
     history.merge([['a', { fileName: 'first.pdf', kind: 'arrival', path: 'a.pdf', time: 1 }]]);
