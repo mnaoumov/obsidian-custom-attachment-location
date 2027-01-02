@@ -29,7 +29,7 @@ If the attachment sits in an **attachment unit folder** (see [06 Settings](<./06
 
 The first button creates `Materials/10 Navigation/` with a note, `Navigation demo`, and an image it embeds, saved in that note's attachment folder, `assets/Navigation demo/`. It also puts back this vault's location pattern, `./assets/{{noteFileName}}`, in case another note changed it, and opens the note.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set up the navigation demo
 ---
@@ -38,7 +38,7 @@ await require('/demoSetup.ts').setUpNavigationDemo(app);
 
 Run `Go to attachment folder` on the note. The file explorer highlights `Materials/10 Navigation/assets/Navigation demo/`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Go to the attachment folder of Navigation demo
 ---
@@ -47,7 +47,7 @@ await require('/demoSetup.ts').goToNavigationDemoAttachmentFolder(app);
 
 Open the image and run `Go to owning note` on it. You are back in `Navigation demo`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open the image and go to its owning note
 ---

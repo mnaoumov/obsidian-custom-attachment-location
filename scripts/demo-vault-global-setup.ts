@@ -13,7 +13,7 @@ import {
 } from './helpers/advanced-rename-and-delete-handler-seed.ts';
 import { getPluginSettingsPopulate } from './helpers/plugin-settings-seed.ts';
 
-// `CodeScript Toolkit` is what turns a ```code-button fence into a button, and its root-relative
+// `CodeScript Toolkit` is what turns a ```codescript-toolkit-button fence into a button, and its root-relative
 // `require('/demoSetup.ts')` into a call. In real use the in-vault `demo-vault-helper` installs it from
 // the community registry on first launch — a GUI step, and `.obsidian/plugins/*` is gitignored, so the
 // installed copy exists on exactly the one machine that did it and is invisible to a fresh clone, a new
@@ -41,10 +41,9 @@ async function populate(): Promise<PopulateFilesParams> {
       demoVaultPath: join(getRootFolder() ?? process.cwd(), 'demo-vault'),
       injectPlugins: [{
         data: CODE_SCRIPT_TOOLKIT_SETTINGS,
-        // The demo vault's scripts wait on a plugin API through the `@mnaoumov/obsidian-lib` copy `CodeScript Toolkit`
-        // serves. This plugin publishes on obsidian-lib 6's registry, which it bundles only from 15.0.0, so an older copy
-        // left installed in a warm checkout is re-downloaded rather than reused.
-        minVersion: '15.0.0',
+        // The notes use the `codescript-toolkit-button` block, which `CodeScript Toolkit` knows only from 16.1.0, so an
+        // older copy left installed in a warm checkout is re-downloaded rather than reused.
+        minVersion: '16.1.0',
         pluginId: CODE_SCRIPT_TOOLKIT_PLUGIN_ID
       }]
     })),

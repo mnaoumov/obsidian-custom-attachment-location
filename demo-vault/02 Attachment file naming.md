@@ -15,7 +15,7 @@ So a pasted image is saved as something like `file-20251231093015123.png` instea
 
 No image to hand? The button saves a sample image as an attachment of this note, under the folder and the name a paste would give it, and names the file it saved. It puts this vault's patterns back first, in case another note changed them:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Restore this vault's patterns and save a sample image
 ---
@@ -39,35 +39,35 @@ Open **Settings -> Community plugins -> `Custom Attachment Location`** and edit 
 
 The first two are buttons; `{{prompt}}` is left to set by hand, since it interrupts every paste until you change it back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Name after the note plus the date
 ---
 await require('/demoSetup.ts').changeSettings(app, { generatedAttachmentFileName: '{{noteFileName}}-{{date:{momentJsFormat:\'YYYYMMDD\'}}}' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Keep the original file name
 ---
 await require('/demoSetup.ts').changeSettings(app, { generatedAttachmentFileName: '{{originalAttachmentFileName}}' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Where would a pasted image go, and what would it be called?
 ---
 await require('/demoSetup.ts').previewAttachmentPath(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Save a sample image with the current pattern
 ---
 await require('/demoSetup.ts').saveSampleAttachment(app, { kind: 'image' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Restore this vault's default patterns
 ---
@@ -119,7 +119,7 @@ A detached signature belongs beside the document it signs. When `document.html` 
 
 Renaming or moving a base file inside Obsidian carries its companions, including ones no note links to. An occupied companion destination refuses the group move before changing the base. Importing paired files together is the most reliable way to retain their relationship; batch matches are scoped to their source directory. A signature imported later can use a unique base in the note's destination folder, including its remembered arrival name. If no such base can be established, its own name is kept. Files imported as a group keep their bytes, so image conversion cannot invalidate a detached signature. Naming alone does not check a signature's validity.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Import an HTML document and its companion with one random name
 ---

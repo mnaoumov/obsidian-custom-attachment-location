@@ -27,7 +27,7 @@ After registering them, you can use `{{alpha}}` and `{{bravo:{formatKey:'charlie
 
 The first button does steps 1 and 2 with the example above. It replaces whatever is in **Custom tokens**, so copy your own tokens somewhere first if you have any. It also restarts the plugin once: the settings tab registers a token as you type it, but a token saved any other way is only registered when the plugin loads.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Register alpha and bravo, and name attachments with {{alpha}}
 ---
@@ -36,14 +36,14 @@ await require('/demoSetup.ts').registerExampleTokens(app);
 
 The next two stand in for step 3. One asks where a pasted image would go and what it would be called, and the other saves a sample image as an attachment of this note under that name:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: What would a pasted image be called?
 ---
 await require('/demoSetup.ts').previewAttachmentPath(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Save a sample image named by {{alpha}}
 ---
@@ -52,7 +52,7 @@ await require('/demoSetup.ts').saveSampleAttachment(app, { kind: 'image' });
 
 The name is this note's name, the app id, `defaultFormatValue` and the API version, run together. To put things back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Remove the example tokens
 ---
@@ -94,21 +94,21 @@ Then:
 
 The first button registers the token and does both steps. The other two save a sample image and a sample PDF as attachments of this note: the image gets this note's name and a timestamp, and the PDF keeps its name, `report-2026.pdf`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Register imagesOnly and turn on its two settings
 ---
 await require('/demoSetup.ts').registerImagesOnlyToken(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Save a sample image through imagesOnly
 ---
 await require('/demoSetup.ts').saveSampleAttachment(app, { kind: 'image' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Save a sample PDF through imagesOnly
 ---

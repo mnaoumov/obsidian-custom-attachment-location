@@ -13,7 +13,7 @@ Notes are deliberately left alone: a link from one note to another keeps Obsidia
 
 The first button does step 1:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set Inserted link text to the attachment name
 ---
@@ -22,14 +22,14 @@ await require('/demoSetup.ts').changeSettings(app, { insertedLinkText: '{{attach
 
 The second does steps 2 to 4. It creates `Materials/07 Link display text/` with `report-2026.pdf`, a note, `Other note`, and a note, `Link display demo`, into which it writes the link Obsidian generates to each - the same call a drop and a link suggestion make. It opens that note and names both links in a notice. Press it with the template blank, then set, to see the difference:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Insert a PDF link and a note link
 ---
 await require('/demoSetup.ts').insertLinksForDisplayTextDemo(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear the template again
 ---
@@ -46,14 +46,14 @@ The template is empty by default. It applies when an attachment is imported, inc
 
 Drop a PDF into a note after enabling the setting to try it yourself. These buttons create an isolated sample PDF and insert the link through the same destination resolver and link generator that imports use. Each resets its sample folder and configures the patterns it needs.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Rename a PDF and show its original name
 ---
 await require('/demoSetup.ts').insertOriginalNameLinkDemo(app, true);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn off the template and insert the same example
 ---
